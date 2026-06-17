@@ -1,0 +1,58 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+7:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+13:I[4417,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ToggleWordWrapButton"]
+14:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+15:"$Sreact.suspense"
+5:T5af,## setup-authgate.sh
+
+The setup script automatically installs and configures everything you need to run Authgate on your server in under 10 minutes.
+
+### What You Need
+
+- A Debian 12 server with root access
+- A domain name (e.g., `auth.yourproject.com`) already pointing to your server's IP address
+- Your email address (for SSL certificate notifications)
+
+By default, Authgate uses ports 80 and 443. Make sure these are open on your server, or [configure custom ports](/configuration/environment-variables#port-configuration-optional) if needed.
+
+### Installation Steps
+
+1. Upload the Authgate files to your server
+2. Run the setup script:
+
+```bash
+sudo ./scripts/setup-authgate.sh
+```
+
+3. Answer the prompts. The script will ask you for:
+   - Admin username and password (for logging into Authgate)
+   - Your domain name
+   - Your email address (for SSL certificate)
+
+Most settings have sensible defaults - you can just press Enter to use them. Security keys are generated automatically.
+
+The installation takes about 5-10 minutes. When it's done, you'll see a success message with your Authgate URL.
+
+### After Installation
+
+Visit `https://your-domain.com` and log in with the admin credentials you created. You're ready to start configuring your project!
+
+Documentation is available at `https://your-domain.com/docs` - this matches your installed Authgate version.
+
+If something goes wrong, the script creates a log file that you can check for errors.0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"setup-authgate.sh","id":"setup-authgatesh","depth":2},{"value":"What You Need","id":"what-you-need","depth":3},{"value":"Installation Steps","id":"installation-steps","depth":3},{"value":"After Installation","id":"after-installation","depth":3}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Setup Script","filePath":"content/installation/setup-script.mdx","timestamp":1766573833000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"setup-authgatesh","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["setup-authgate.sh",["$","$L6",null,{"id":"setup-authgatesh"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The setup script automatically installs and configures everything you need to run Authgate on your server in under 10 minutes."}],"\n",["$","h3",null,{"id":"what-you-need","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["What You Need",["$","$L6",null,{"id":"what-you-need"}]]}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"A Debian 12 server with root access"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["A domain name (e.g., ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"auth.yourproject.com"}],") already pointing to your server’s IP address"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Your email address (for SSL certificate notifications)"}],"\n"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["By default, Authgate uses ports 80 and 443. Make sure these are open on your server, or ",["$","$L7",null,{"href":"/configuration/environment-variables#port-configuration-optional","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"configure custom ports"}]," if needed."]}],"\n","$L8","\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11"]}]]}]]}]}],null,"$L12"]}],"loading":null,"isPartial":false}
+8:["$","h3",null,{"id":"installation-steps","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Installation Steps",["$","$L6",null,{"id":"installation-steps"}]]}]
+9:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Upload the Authgate files to your server"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Run the setup script:"}],"\n"]}]
+a:["$","div",null,{"data-pagefind-ignore":"all","className":"nextra-code x:relative x:not-first:mt-[1.25em]","children":["$undefined",["$","pre",null,{"className":"x:group x:focus-visible:nextra-focus x:overflow-x-auto x:subpixel-antialiased x:text-[.9em] x:bg-white x:dark:bg-black x:py-4 x:ring-1 x:ring-inset x:ring-gray-300 x:dark:ring-neutral-700 x:contrast-more:ring-gray-900 x:contrast-more:dark:ring-gray-50 x:contrast-more:contrast-150 x:rounded-md not-prose","tabIndex":"0","children":[["$","div",null,{"className":"x:group-hover:opacity-100 x:group-focus:opacity-100 x:opacity-0 x:transition x:focus-within:opacity-100 x:flex x:gap-1 x:absolute x:right-4 x:top-2","children":[["$","$L13",null,{"children":["$","svg",null,{"viewBox":"0 0 24 24","fill":"currentColor","height":"1em","children":["$","path",null,{"d":"M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13.25c1.1 0 2 .9 2 2s-.9 2-2 2H15v-2l-3 3l3 3v-2h2c2.21 0 4-1.79 4-4s-1.79-4-4-4z"}]}]}],false]}],["$","code",null,{"className":"nextra-code","dir":"ltr","children":["$","span",null,{"children":[["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"sudo"}],["$","span",null,{"style":{"--shiki-light":"#032F62","--shiki-dark":"#9ECBFF"},"children":" ./scripts/setup-authgate.sh"}]]}]}]]}]]}]
+b:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","start":"3","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["Answer the prompts. The script will ask you for:","\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Admin username and password (for logging into Authgate)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Your domain name"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Your email address (for SSL certificate)"}],"\n"]}],"\n"]}],"\n"]}]
+c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Most settings have sensible defaults - you can just press Enter to use them. Security keys are generated automatically."}]
+d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The installation takes about 5-10 minutes. When it’s done, you’ll see a success message with your Authgate URL."}]
+e:["$","h3",null,{"id":"after-installation","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["After Installation",["$","$L6",null,{"id":"after-installation"}]]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Visit ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"https://your-domain.com"}]," and log in with the admin credentials you created. You’re ready to start configuring your project!"]}]
+10:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Documentation is available at ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"https://your-domain.com/docs"}]," - this matches your installed Authgate version."]}]
+11:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"If something goes wrong, the script creates a log file that you can check for errors."}]
+12:["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]
+16:null

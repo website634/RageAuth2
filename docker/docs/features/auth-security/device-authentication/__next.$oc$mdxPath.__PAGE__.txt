@@ -1,0 +1,66 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+17:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+18:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+19:"$Sreact.suspense"
+5:T8d1,## Device Authentication
+
+Limit users to a specific number of devices using hardware IDs to prevent account sharing.
+
+Device authentication is enabled by default and restricts each user to a specific number of devices. When enabled, users must provide a **hardware ID** (like a MAC address or CPU ID) when logging in.
+
+## Device Registration
+
+Devices are automatically registered when a user:
+
+- **Signs up** - The hardware ID is saved during account creation
+- **Logs in** from a new device
+- **Activates a license** from a new device (if device authentication is enabled)
+
+If the user has already registered the maximum number of devices, the operation from a new device will fail with an error.
+
+If you want to free up a device slot for a user, you can unregister their device in the Authgate dashboard.
+
+## Session & Device Limit
+
+Users can register up to their allowed number of devices and have a limited number of active sessions across all devices.
+
+As an admin, you can adjust these limits in the user details page. See [Device Restrictions](../users#device-restrictions) for more information.
+
+Logging in again on a registered device revokes old sessions for that device.
+
+## Error Handling
+
+When device authentication is enabled, you may encounter these errors:
+
+| Error                                             | Meaning                              | Solution                              |
+| ------------------------------------------------- | ------------------------------------ | ------------------------------------- |
+| `Device authentication is required`               | No `hardware_id` provided            | Include hardware ID in login          |
+| `Maximum number of devices reached`               | User has registered too many devices | Admin must unregister a device first  |
+| `Maximum number of simultaneous sessions reached` | Too many active sessions             | User must log out from another device |
+
+## Important Notes
+
+- **Consistent IDs**: Make sure your hardware ID generation is consistent across app restarts
+- **Works with All Auth Methods**: Device authentication works with [Token Auth](./token-auth) and [Legacy Auth](./legacy-auth)
+- **Not Anonymous**: Device authentication doesn't apply to anonymous users0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Device Authentication","id":"device-authentication","depth":2},{"value":"Device Registration","id":"device-registration","depth":2},{"value":"Session & Device Limit","id":"session--device-limit","depth":2},{"value":"Error Handling","id":"error-handling","depth":2},{"value":"Important Notes","id":"important-notes","depth":2}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Device Authentication","filePath":"content/features/auth-security/device-authentication.mdx","timestamp":1766573833000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"device-authentication","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Device Authentication",["$","$L6",null,{"id":"device-authentication"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Limit users to a specific number of devices using hardware IDs to prevent account sharing."}],"\n","$L7","\n","$L8","\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15"]}]]}]]}]}],null,"$L16"]}],"loading":null,"isPartial":false}
+7:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Device authentication is enabled by default and restricts each user to a specific number of devices. When enabled, users must provide a ",["$","strong",null,{"children":"hardware ID"}]," (like a MAC address or CPU ID) when logging in."]}]
+8:["$","h2",null,{"id":"device-registration","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Device Registration",["$","$L6",null,{"id":"device-registration"}]]}]
+9:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Devices are automatically registered when a user:"}]
+a:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Signs up"}]," - The hardware ID is saved during account creation"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Logs in"}]," from a new device"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Activates a license"}]," from a new device (if device authentication is enabled)"]}],"\n"]}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"If the user has already registered the maximum number of devices, the operation from a new device will fail with an error."}]
+c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"If you want to free up a device slot for a user, you can unregister their device in the Authgate dashboard."}]
+d:["$","h2",null,{"id":"session--device-limit","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Session & Device Limit",["$","$L6",null,{"id":"session--device-limit"}]]}]
+e:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Users can register up to their allowed number of devices and have a limited number of active sessions across all devices."}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["As an admin, you can adjust these limits in the user details page. See ",["$","$L17",null,{"href":"../users#device-restrictions","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Device Restrictions"}]," for more information."]}]
+10:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Logging in again on a registered device revokes old sessions for that device."}]
+11:["$","h2",null,{"id":"error-handling","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Error Handling",["$","$L6",null,{"id":"error-handling"}]]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When device authentication is enabled, you may encounter these errors:"}]
+13:["$","table",null,{"className":"x:block x:overflow-x-auto nextra-scrollbar x:not-first:mt-[1.25em] x:p-0","children":[["$","thead",null,{"children":["$","tr",null,{"children":[["$","th",null,{"children":"Error","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:font-semibold x:dark:border-gray-600"}],["$","th",null,{"children":"Meaning","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:font-semibold x:dark:border-gray-600"}],["$","th",null,{"children":"Solution","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:font-semibold x:dark:border-gray-600"}]],"className":"x:m-0 x:border-t x:border-gray-300 x:p-0 x:dark:border-gray-600 x:even:bg-gray-100 x:even:dark:bg-gray-600/20"}]}],["$","tbody",null,{"children":[["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"className":"nextra-code","dir":"ltr","children":"Device authentication is required"}],"className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}],["$","td",null,{"children":["No ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"hardware_id"}]," provided"],"className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}],["$","td",null,{"children":"Include hardware ID in login","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}]],"className":"x:m-0 x:border-t x:border-gray-300 x:p-0 x:dark:border-gray-600 x:even:bg-gray-100 x:even:dark:bg-gray-600/20"}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"className":"nextra-code","dir":"ltr","children":"Maximum number of devices reached"}],"className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}],["$","td",null,{"children":"User has registered too many devices","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}],["$","td",null,{"children":"Admin must unregister a device first","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}]],"className":"x:m-0 x:border-t x:border-gray-300 x:p-0 x:dark:border-gray-600 x:even:bg-gray-100 x:even:dark:bg-gray-600/20"}],["$","tr",null,{"children":[["$","td",null,{"children":["$","code",null,{"className":"nextra-code","dir":"ltr","children":"Maximum number of simultaneous sessions reached"}],"className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}],["$","td",null,{"children":"Too many active sessions","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}],["$","td",null,{"children":"User must log out from another device","className":"x:m-0 x:border x:border-gray-300 x:px-4 x:py-2 x:dark:border-gray-600"}]],"className":"x:m-0 x:border-t x:border-gray-300 x:p-0 x:dark:border-gray-600 x:even:bg-gray-100 x:even:dark:bg-gray-600/20"}]]}]]}]
+14:["$","h2",null,{"id":"important-notes","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Important Notes",["$","$L6",null,{"id":"important-notes"}]]}]
+15:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Consistent IDs"}],": Make sure your hardware ID generation is consistent across app restarts"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Works with All Auth Methods"}],": Device authentication works with ",["$","$L17",null,{"href":"./token-auth","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Token Auth"}]," and ",["$","$L17",null,{"href":"./legacy-auth","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Legacy Auth"}]]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Not Anonymous"}],": Device authentication doesn’t apply to anonymous users"]}],"\n"]}]
+16:["$","$L18",null,{"children":["$","$19",null,{"name":"Next.MetadataOutlet","children":"$@1a"}]}]
+1a:null

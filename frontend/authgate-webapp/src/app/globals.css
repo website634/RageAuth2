@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.sidebar-transition {
+  transition: margin-left 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+
+.sidebar-backdrop-transition {
+  transition:
+    opacity 0.3s cubic-bezier(1, 0.5, 0.8, 1),
+    visibility 0.3s;
+}
+
+.auth-wrapper-loading-screen-transition {
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s,
+    max-height 0.5s;
+}
+
+@layer base {
+  :root {
+    --primary-color: 75 107 251;
+    /* 4b6bfb */
+    --primary-color-focus: 25 66 250;
+    /* 1942fa */
+  }
+}

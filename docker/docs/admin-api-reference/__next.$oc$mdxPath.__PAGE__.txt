@@ -1,0 +1,70 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+7:I[4417,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ToggleWordWrapButton"]
+16:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+17:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+18:"$Sreact.suspense"
+5:T462,# Admin API Reference
+
+The Admin API lets you manage users and licenses programmatically from your own backend or tools.
+
+## Base URL
+
+```
+http://your-authgate-domain.com/api/admin
+```
+
+## Authentication
+
+All Admin API requests require your **Admin API Key** as a Bearer token:
+
+```
+Authorization: Bearer your_admin_api_key
+```
+
+You can find your Admin API Key in the Authgate dashboard under Application Settings.
+
+## When to Use This API
+
+The Admin API is for **server-to-server** communication. Use it when:
+
+- Building custom admin tools or dashboards
+- Integrating with external systems (e.g., Discord bots)
+- Automating user management tasks
+- Pushing files from CI/CD pipelines (see [Manage Files](/admin-api-reference/files))
+
+**Important:** Never expose your Admin API Key in client applications. It should only be used from your backend servers.
+
+## Error Responses
+
+Common error responses:
+
+- `401` - Invalid or missing Admin API Key
+- `404` - Resource not found
+- `409` - Conflict (e.g., cannot adjust time for a lifetime membership)
+
+All errors follow this format:
+
+```json
+{
+  "detail": "Error message"
+}
+```0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Base URL","id":"base-url","depth":2},{"value":"Authentication","id":"authentication","depth":2},{"value":"When to Use This API","id":"when-to-use-this-api","depth":2},{"value":"Error Responses","id":"error-responses","depth":2}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Admin API Reference","filePath":"content/admin-api-reference/index.mdx","timestamp":1766573833000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h1",null,{"className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-bold x:mt-2 x:text-4xl","children":["Admin API Reference","$undefined"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The Admin API lets you manage users and licenses programmatically from your own backend or tools."}],"\n",["$","h2",null,{"id":"base-url","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Base URL",["$","$L6",null,{"id":"base-url"}]]}],"\n",["$","div",null,{"data-pagefind-ignore":"all","className":"nextra-code x:relative x:not-first:mt-[1.25em]","children":["$undefined",["$","pre",null,{"className":"x:group x:focus-visible:nextra-focus x:overflow-x-auto x:subpixel-antialiased x:text-[.9em] x:bg-white x:dark:bg-black x:py-4 x:ring-1 x:ring-inset x:ring-gray-300 x:dark:ring-neutral-700 x:contrast-more:ring-gray-900 x:contrast-more:dark:ring-gray-50 x:contrast-more:contrast-150 x:rounded-md not-prose","tabIndex":"0","children":[["$","div",null,{"className":"x:group-hover:opacity-100 x:group-focus:opacity-100 x:opacity-0 x:transition x:focus-within:opacity-100 x:flex x:gap-1 x:absolute x:right-4 x:top-2","children":[["$","$L7",null,{"children":["$","svg",null,{"viewBox":"0 0 24 24","fill":"currentColor","height":"1em","children":["$","path",null,{"d":"M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13.25c1.1 0 2 .9 2 2s-.9 2-2 2H15v-2l-3 3l3 3v-2h2c2.21 0 4-1.79 4-4s-1.79-4-4-4z"}]}]}],false]}],["$","code",null,{"className":"nextra-code","dir":"ltr","children":["$","span",null,{"children":["$","span",null,{"children":"http://your-authgate-domain.com/api/admin"}]}]}]]}]]}],"\n",["$","h2",null,{"id":"authentication","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Authentication","$L8"]}],"\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14"]}]]}]]}]}],null,"$L15"]}],"loading":null,"isPartial":false}
+8:["$","$L6",null,{"id":"authentication"}]
+9:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["All Admin API requests require your ",["$","strong",null,{"children":"Admin API Key"}]," as a Bearer token:"]}]
+a:["$","div",null,{"data-pagefind-ignore":"all","className":"nextra-code x:relative x:not-first:mt-[1.25em]","children":["$undefined",["$","pre",null,{"className":"x:group x:focus-visible:nextra-focus x:overflow-x-auto x:subpixel-antialiased x:text-[.9em] x:bg-white x:dark:bg-black x:py-4 x:ring-1 x:ring-inset x:ring-gray-300 x:dark:ring-neutral-700 x:contrast-more:ring-gray-900 x:contrast-more:dark:ring-gray-50 x:contrast-more:contrast-150 x:rounded-md not-prose","tabIndex":"0","children":[["$","div",null,{"className":"x:group-hover:opacity-100 x:group-focus:opacity-100 x:opacity-0 x:transition x:focus-within:opacity-100 x:flex x:gap-1 x:absolute x:right-4 x:top-2","children":[["$","$L7",null,{"children":["$","svg",null,{"viewBox":"0 0 24 24","fill":"currentColor","height":"1em","children":["$","path",null,{"d":"M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13.25c1.1 0 2 .9 2 2s-.9 2-2 2H15v-2l-3 3l3 3v-2h2c2.21 0 4-1.79 4-4s-1.79-4-4-4z"}]}]}],false]}],["$","code",null,{"className":"nextra-code","dir":"ltr","children":["$","span",null,{"children":["$","span",null,{"children":"Authorization: Bearer your_admin_api_key"}]}]}]]}]]}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"You can find your Admin API Key in the Authgate dashboard under Application Settings."}]
+c:["$","h2",null,{"id":"when-to-use-this-api","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["When to Use This API",["$","$L6",null,{"id":"when-to-use-this-api"}]]}]
+d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["The Admin API is for ",["$","strong",null,{"children":"server-to-server"}]," communication. Use it when:"]}]
+e:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Building custom admin tools or dashboards"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Integrating with external systems (e.g., Discord bots)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Automating user management tasks"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["Pushing files from CI/CD pipelines (see ",["$","$L16",null,{"href":"/admin-api-reference/files","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Manage Files"}],")"]}],"\n"]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":[["$","strong",null,{"children":"Important:"}]," Never expose your Admin API Key in client applications. It should only be used from your backend servers."]}]
+10:["$","h2",null,{"id":"error-responses","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Error Responses",["$","$L6",null,{"id":"error-responses"}]]}]
+11:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Common error responses:"}]
+12:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","code",null,{"className":"nextra-code","dir":"ltr","children":"401"}]," - Invalid or missing Admin API Key"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","code",null,{"className":"nextra-code","dir":"ltr","children":"404"}]," - Resource not found"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","code",null,{"className":"nextra-code","dir":"ltr","children":"409"}]," - Conflict (e.g., cannot adjust time for a lifetime membership)"]}],"\n"]}]
+13:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"All errors follow this format:"}]
+14:["$","div",null,{"data-pagefind-ignore":"all","className":"nextra-code x:relative x:not-first:mt-[1.25em]","children":["$undefined",["$","pre",null,{"className":"x:group x:focus-visible:nextra-focus x:overflow-x-auto x:subpixel-antialiased x:text-[.9em] x:bg-white x:dark:bg-black x:py-4 x:ring-1 x:ring-inset x:ring-gray-300 x:dark:ring-neutral-700 x:contrast-more:ring-gray-900 x:contrast-more:dark:ring-gray-50 x:contrast-more:contrast-150 x:rounded-md not-prose","tabIndex":"0","children":[["$","div",null,{"className":"x:group-hover:opacity-100 x:group-focus:opacity-100 x:opacity-0 x:transition x:focus-within:opacity-100 x:flex x:gap-1 x:absolute x:right-4 x:top-2","children":[["$","$L7",null,{"children":["$","svg",null,{"viewBox":"0 0 24 24","fill":"currentColor","height":"1em","children":["$","path",null,{"d":"M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13.25c1.1 0 2 .9 2 2s-.9 2-2 2H15v-2l-3 3l3 3v-2h2c2.21 0 4-1.79 4-4s-1.79-4-4-4z"}]}]}],false]}],["$","code",null,{"className":"nextra-code","dir":"ltr","children":[["$","span",null,{"children":["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"{"}]}],"\n",["$","span",null,{"children":[["$","span",null,{"style":{"--shiki-light":"#005CC5","--shiki-dark":"#79B8FF"},"children":"  \"detail\""}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":": "}],["$","span",null,{"style":{"--shiki-light":"#032F62","--shiki-dark":"#9ECBFF"},"children":"\"Error message\""}]]}],"\n",["$","span",null,{"children":["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"}"}]}]]}]]}]]}]
+15:["$","$L17",null,{"children":["$","$18",null,{"name":"Next.MetadataOutlet","children":"$@19"}]}]
+19:null

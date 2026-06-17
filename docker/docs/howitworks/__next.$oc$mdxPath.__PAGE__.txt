@@ -1,0 +1,91 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+7:I[41498,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Mermaid"]
+16:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+17:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+18:"$Sreact.suspense"
+5:T6b9,---
+title: How it Works
+---
+
+## Architecture
+
+```mermaid
+%%{init: {'theme':'base', 'themeVariables': {'primaryColor':'#000','primaryTextColor':'#fff','primaryBorderColor':'#fff','lineColor':'#fff','secondaryColor':'#000','tertiaryColor':'#000'}}}%%
+graph LR;
+    A[Application];
+    B[Frontend Service];
+    C[Backend Service];
+    D[Background Worker];
+    E[SQL Database];
+    F[Redis Cache];
+    G[Redis Queue];
+    H[File Storage];
+
+    A --> C;
+    B --> C;
+    C --> E;
+    C --> F;
+    C --> G;
+    C --> H;
+    G --> D;
+    D --> E;
+    D --> H;
+
+    class B,C,D authgateService;
+    class E,F,G,H infrastructure;
+
+    classDef authgateService fill:#4b6bfb,stroke:#fff,stroke-width:1px,color:#fff;
+    classDef infrastructure fill:#fbbf24,stroke:#fff,stroke-width:1px,color:#000;
+```
+
+### Application
+
+This is your application. You can integrate it with Authgate using the [SDKs](/sdk) available in Python and C++. You can also use the [REST API](/api-reference) directly to communicate with Authgate.
+
+### Frontend Service
+
+The frontend is the part that you see, the web interface.
+
+It relies on the backend to:
+
+- Manage users, licenses, variables and files
+- Configure communication with the app (API key, API secret, etc.)
+- Show analytics
+
+### Backend Service
+
+This is the "brain" of Authgate. It makes sure that only authorized users can access your app.
+
+Your app communicates securely with the backend to:
+
+- Login users
+- Check what users are allowed to do
+- Activate licenses
+- Download files
+
+### Background Worker
+
+The background worker is responsible for tasks that need to be done in the background, such as:
+
+- Generating licenses in bulk
+- Updating user subscriptions in bulk
+- Encryption of files0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Architecture","id":"architecture","depth":2},{"value":"Application","id":"application","depth":3},{"value":"Frontend Service","id":"frontend-service","depth":3},{"value":"Backend Service","id":"backend-service","depth":3},{"value":"Background Worker","id":"background-worker","depth":3}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"How it Works","filePath":"content/howitworks.mdx","timestamp":1766573833000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"architecture","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Architecture",["$","$L6",null,{"id":"architecture"}]]}],"\n",["$","$L7",null,{"chart":"%%{init: {'theme':'base', 'themeVariables': {'primaryColor':'#000','primaryTextColor':'#fff','primaryBorderColor':'#fff','lineColor':'#fff','secondaryColor':'#000','tertiaryColor':'#000'}}}%%\\ngraph LR;\\n    A[Application];\\n    B[Frontend Service];\\n    C[Backend Service];\\n    D[Background Worker];\\n    E[SQL Database];\\n    F[Redis Cache];\\n    G[Redis Queue];\\n    H[File Storage];\\n\\n    A --> C;\\n    B --> C;\\n    C --> E;\\n    C --> F;\\n    C --> G;\\n    C --> H;\\n    G --> D;\\n    D --> E;\\n    D --> H;\\n\\n    class B,C,D authgateService;\\n    class E,F,G,H infrastructure;\\n\\n    classDef authgateService fill:#4b6bfb,stroke:#fff,stroke-width:1px,color:#fff;\\n    classDef infrastructure fill:#fbbf24,stroke:#fff,stroke-width:1px,color:#000;"}],"\n","$L8","\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14"]}]]}]]}]}],null,"$L15"]}],"loading":null,"isPartial":false}
+8:["$","h3",null,{"id":"application","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Application",["$","$L6",null,{"id":"application"}]]}]
+9:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["This is your application. You can integrate it with Authgate using the ",["$","$L16",null,{"href":"/sdk","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"SDKs"}]," available in Python and C++. You can also use the ",["$","$L16",null,{"href":"/api-reference","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"REST API"}]," directly to communicate with Authgate."]}]
+a:["$","h3",null,{"id":"frontend-service","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Frontend Service",["$","$L6",null,{"id":"frontend-service"}]]}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The frontend is the part that you see, the web interface."}]
+c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"It relies on the backend to:"}]
+d:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Manage users, licenses, variables and files"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Configure communication with the app (API key, API secret, etc.)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Show analytics"}],"\n"]}]
+e:["$","h3",null,{"id":"backend-service","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Backend Service",["$","$L6",null,{"id":"backend-service"}]]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"This is the “brain” of Authgate. It makes sure that only authorized users can access your app."}]
+10:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Your app communicates securely with the backend to:"}]
+11:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Login users"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Check what users are allowed to do"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Activate licenses"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Download files"}],"\n"]}]
+12:["$","h3",null,{"id":"background-worker","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Background Worker",["$","$L6",null,{"id":"background-worker"}]]}]
+13:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The background worker is responsible for tasks that need to be done in the background, such as:"}]
+14:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Generating licenses in bulk"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Updating user subscriptions in bulk"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Encryption of files"}],"\n"]}]
+15:["$","$L17",null,{"children":["$","$18",null,{"name":"Next.MetadataOutlet","children":"$@19"}]}]
+19:null

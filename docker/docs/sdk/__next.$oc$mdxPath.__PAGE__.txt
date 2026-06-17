@@ -1,0 +1,45 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+7:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+f:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+10:"$Sreact.suspense"
+5:T497,## SDK Overview
+
+The Authgate SDK allows you to integrate your application with your Authgate instance. Instead of making raw HTTP requests, you can use our simple, single-file client libraries.
+
+### Available SDKs
+
+We provide SDK clients for the following languages:
+
+- **[C++](/sdk/cplusplus)** - Single-file C++ client for C++ applications
+- **[Python](/sdk/python)** - Single-file Python client for Python applications
+
+### What You Get
+
+Each SDK is a **single file** that you copy directly into your project. No complex dependencies or package managers required.
+
+All SDKs support:
+
+- **User authentication** - Login with username/password or license codes
+- **License management** - Activate licenses and check membership status
+- **Server-side variables** - Access configuration values from your server
+- **File downloads** - Download and decrypt files stored on your Authgate instance
+- **Automatic decryption** - Built-in support for encrypted files using AES-GCM
+
+### Getting Started
+
+1. Choose the SDK for your programming language
+2. Copy the SDK file into your project
+3. Configure it with your Authgate instance URL and API credentials
+4. Start making API calls0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"SDK Overview","id":"sdk-overview","depth":2},{"value":"Available SDKs","id":"available-sdks","depth":3},{"value":"What You Get","id":"what-you-get","depth":3},{"value":"Getting Started","id":"getting-started","depth":3}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Index","filePath":"content/sdk/index.mdx","timestamp":1766522574000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"sdk-overview","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["SDK Overview",["$","$L6",null,{"id":"sdk-overview"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The Authgate SDK allows you to integrate your application with your Authgate instance. Instead of making raw HTTP requests, you can use our simple, single-file client libraries."}],"\n",["$","h3",null,{"id":"available-sdks","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Available SDKs",["$","$L6",null,{"id":"available-sdks"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"We provide SDK clients for the following languages:"}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":["$","$L7",null,{"href":"/sdk/cplusplus","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"C++"}]}]," - Single-file C++ client for C++ applications"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":["$","$L7",null,{"href":"/sdk/python","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Python"}]}]," - Single-file Python client for Python applications"]}],"\n"]}],"\n",["$","h3",null,{"id":"what-you-get","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["What You Get","$L8"]}],"\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld"]}]]}]]}]}],null,"$Le"]}],"loading":null,"isPartial":false}
+8:["$","$L6",null,{"id":"what-you-get"}]
+9:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Each SDK is a ",["$","strong",null,{"children":"single file"}]," that you copy directly into your project. No complex dependencies or package managers required."]}]
+a:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"All SDKs support:"}]
+b:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"User authentication"}]," - Login with username/password or license codes"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"License management"}]," - Activate licenses and check membership status"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Server-side variables"}]," - Access configuration values from your server"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"File downloads"}]," - Download and decrypt files stored on your Authgate instance"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Automatic decryption"}]," - Built-in support for encrypted files using AES-GCM"]}],"\n"]}]
+c:["$","h3",null,{"id":"getting-started","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Getting Started",["$","$L6",null,{"id":"getting-started"}]]}]
+d:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Choose the SDK for your programming language"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Copy the SDK file into your project"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Configure it with your Authgate instance URL and API credentials"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Start making API calls"}],"\n"]}]
+e:["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]
+11:null

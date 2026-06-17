@@ -1,0 +1,70 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+15:I[4417,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ToggleWordWrapButton"]
+16:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+17:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+18:"$Sreact.suspense"
+5:T51d,## Domain and SSL Setup
+
+Authgate requires a domain name and SSL certificate to run securely.
+
+### Domain Requirements
+
+You need a domain (or subdomain) that points to your server's IP address. For example:
+
+- `auth.yourproject.com`
+- `yourproject.com`
+
+**Before installing Authgate**, set up an A record in your domain's DNS settings:
+
+```
+Type: A
+Name: auth (or your chosen subdomain) or @ (for root domain yourproject.com)
+Value: Your server's IP address
+TTL: 3600 (or automatic)
+```
+
+Wait a few minutes for DNS to propagate. You can check if it's working by pinging your domain:
+
+```bash
+ping auth.yourproject.com
+```
+
+### SSL Certificates
+
+#### Automatic Setup (Recommended)
+
+If you use the [setup script](../installation/setup-script), SSL certificates are generated automatically using Let's Encrypt. The script will:
+
+1. Ask for your email address (for certificate renewal notifications)
+2. Generate a free SSL certificate for your domain
+3. Install it in the correct location
+
+No additional configuration needed!
+
+#### Manual Setup
+
+If you're doing a [manual installation](../installation/docker-compose), you need to provide your own SSL certificates.
+
+Place these two files in the `docker/ssl/` folder:
+
+- `certificate.crt` - Your SSL certificate (full chain)
+- `certificate.key` - Your private key0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Domain and SSL Setup","id":"domain-and-ssl-setup","depth":2},{"value":"Domain Requirements","id":"domain-requirements","depth":3},{"value":"SSL Certificates","id":"ssl-certificates","depth":3},{"value":"Automatic Setup (Recommended)","id":"automatic-setup-recommended","depth":4},{"value":"Manual Setup","id":"manual-setup","depth":4}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Domain Ssl","filePath":"content/configuration/domain-ssl.mdx","timestamp":1766573833000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"domain-and-ssl-setup","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Domain and SSL Setup",["$","$L6",null,{"id":"domain-and-ssl-setup"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Authgate requires a domain name and SSL certificate to run securely."}],"\n",["$","h3",null,{"id":"domain-requirements","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Domain Requirements",["$","$L6",null,{"id":"domain-requirements"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"You need a domain (or subdomain) that points to your server’s IP address. For example:"}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["$","code",null,{"className":"nextra-code","dir":"ltr","children":"auth.yourproject.com"}]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["$","code",null,{"className":"nextra-code","dir":"ltr","children":"yourproject.com"}]}],"\n"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":[["$","strong",null,{"children":"Before installing Authgate"}],", set up an A record in your domain’s DNS settings:"]}],"\n",["$","div",null,{"data-pagefind-ignore":"all","className":"nextra-code x:relative x:not-first:mt-[1.25em]","children":["$undefined",["$","pre",null,{"className":"x:group x:focus-visible:nextra-focus x:overflow-x-auto x:subpixel-antialiased x:text-[.9em] x:bg-white x:dark:bg-black x:py-4 x:ring-1 x:ring-inset x:ring-gray-300 x:dark:ring-neutral-700 x:contrast-more:ring-gray-900 x:contrast-more:dark:ring-gray-50 x:contrast-more:contrast-150 x:rounded-md not-prose","tabIndex":"0","children":["$L7","$L8"]}]]}],"\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13"]}]]}]]}]}],null,"$L14"]}],"loading":null,"isPartial":false}
+7:["$","div",null,{"className":"x:group-hover:opacity-100 x:group-focus:opacity-100 x:opacity-0 x:transition x:focus-within:opacity-100 x:flex x:gap-1 x:absolute x:right-4 x:top-2","children":[["$","$L15",null,{"children":["$","svg",null,{"viewBox":"0 0 24 24","fill":"currentColor","height":"1em","children":["$","path",null,{"d":"M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13.25c1.1 0 2 .9 2 2s-.9 2-2 2H15v-2l-3 3l3 3v-2h2c2.21 0 4-1.79 4-4s-1.79-4-4-4z"}]}]}],false]}]
+8:["$","code",null,{"className":"nextra-code","dir":"ltr","children":[["$","span",null,{"children":["$","span",null,{"children":"Type: A"}]}],"\n",["$","span",null,{"children":["$","span",null,{"children":"Name: auth (or your chosen subdomain) or @ (for root domain yourproject.com)"}]}],"\n",["$","span",null,{"children":["$","span",null,{"children":"Value: Your server's IP address"}]}],"\n",["$","span",null,{"children":["$","span",null,{"children":"TTL: 3600 (or automatic)"}]}]]}]
+9:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Wait a few minutes for DNS to propagate. You can check if it’s working by pinging your domain:"}]
+a:["$","div",null,{"data-pagefind-ignore":"all","className":"nextra-code x:relative x:not-first:mt-[1.25em]","children":["$undefined",["$","pre",null,{"className":"x:group x:focus-visible:nextra-focus x:overflow-x-auto x:subpixel-antialiased x:text-[.9em] x:bg-white x:dark:bg-black x:py-4 x:ring-1 x:ring-inset x:ring-gray-300 x:dark:ring-neutral-700 x:contrast-more:ring-gray-900 x:contrast-more:dark:ring-gray-50 x:contrast-more:contrast-150 x:rounded-md not-prose","tabIndex":"0","children":[["$","div",null,{"className":"x:group-hover:opacity-100 x:group-focus:opacity-100 x:opacity-0 x:transition x:focus-within:opacity-100 x:flex x:gap-1 x:absolute x:right-4 x:top-2","children":[["$","$L15",null,{"children":["$","svg",null,{"viewBox":"0 0 24 24","fill":"currentColor","height":"1em","children":["$","path",null,{"d":"M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13.25c1.1 0 2 .9 2 2s-.9 2-2 2H15v-2l-3 3l3 3v-2h2c2.21 0 4-1.79 4-4s-1.79-4-4-4z"}]}]}],false]}],["$","code",null,{"className":"nextra-code","dir":"ltr","children":["$","span",null,{"children":[["$","span",null,{"style":{"--shiki-light":"#6F42C1","--shiki-dark":"#B392F0"},"children":"ping"}],["$","span",null,{"style":{"--shiki-light":"#032F62","--shiki-dark":"#9ECBFF"},"children":" auth.yourproject.com"}]]}]}]]}]]}]
+b:["$","h3",null,{"id":"ssl-certificates","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["SSL Certificates",["$","$L6",null,{"id":"ssl-certificates"}]]}]
+c:["$","h4",null,{"id":"automatic-setup-recommended","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-xl","children":["Automatic Setup (Recommended)",["$","$L6",null,{"id":"automatic-setup-recommended"}]]}]
+d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["If you use the ",["$","$L16",null,{"href":"../installation/setup-script","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"setup script"}],", SSL certificates are generated automatically using Let’s Encrypt. The script will:"]}]
+e:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Ask for your email address (for certificate renewal notifications)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Generate a free SSL certificate for your domain"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Install it in the correct location"}],"\n"]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"No additional configuration needed!"}]
+10:["$","h4",null,{"id":"manual-setup","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-xl","children":["Manual Setup",["$","$L6",null,{"id":"manual-setup"}]]}]
+11:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["If you’re doing a ",["$","$L16",null,{"href":"../installation/docker-compose","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"manual installation"}],", you need to provide your own SSL certificates."]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Place these two files in the ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"docker/ssl/"}]," folder:"]}]
+13:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","code",null,{"className":"nextra-code","dir":"ltr","children":"certificate.crt"}]," - Your SSL certificate (full chain)"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","code",null,{"className":"nextra-code","dir":"ltr","children":"certificate.key"}]," - Your private key"]}],"\n"]}]
+14:["$","$L17",null,{"children":["$","$18",null,{"name":"Next.MetadataOutlet","children":"$@19"}]}]
+19:null

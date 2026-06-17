@@ -1,0 +1,89 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+1e:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+1f:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+20:"$Sreact.suspense"
+5:T860,## Files
+
+Store files on the server and distribute them to your application.
+
+### Why Use Files?
+
+You may want to distribute files to your application through Authgate for various reasons:
+
+- Provide updates
+- Download assets
+- Enable premium features in a secure way
+
+### Public vs Private Files
+
+The visibility of files behaves the same way as with variables. Private files are only accessible to authenticated users, while public files are accessible to anyone with your API key and secret.
+
+### Encryption
+
+Files can be stored with or without encryption:
+
+**Plain Storage**
+
+Files are stored as-is on the server.
+
+**Encrypted Storage**
+
+- Files are encrypted on the server using AES-256 (GCM)
+- Automatically decrypted in-memory by the SDK after download
+- Extra security layer for sensitive content
+
+Choose encryption when uploading the file. You can't change it later without re-uploading.
+
+### Uploading Files
+
+1. Go to Files in your dashboard
+2. Click "Upload file"
+3. Choose your file or drag and drop it
+4. Enter a name
+5. Choose public or private
+6. Choose encrypted or plain storage
+7. Upload
+
+The file is processed in the background. You'll see the storage status update when ready.
+
+### Managing Files from CI/CD
+
+Besides the dashboard, you can upload, replace, list, and delete files programmatically through the [Admin API](../admin-api-reference/files), authenticated with your Admin API Key. This is ideal for CI/CD pipelines that push new builds to Authgate automatically — including an upsert-by-name endpoint so a pipeline can push by a stable file name without tracking file IDs.
+
+Each file shows a **source** badge in the files table indicating whether it was last written from the Dashboard or the Admin API, so you can tell CI-managed files apart from manually uploaded ones.
+
+### Downloading Files
+
+You can download files from the dashboard by clicking the download button. The file will be served as-is (no automatic decryption).
+
+Your application downloads files through the API using the file ID. The Authgate SDK handles authentication and decryption automatically.
+
+See [SDK documentation](../sdk) for examples.0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Files","id":"files","depth":2},{"value":"Why Use Files?","id":"why-use-files","depth":3},{"value":"Public vs Private Files","id":"public-vs-private-files","depth":3},{"value":"Encryption","id":"encryption","depth":3},{"value":"Uploading Files","id":"uploading-files","depth":3},{"value":"Managing Files from CI/CD","id":"managing-files-from-cicd","depth":3},{"value":"Downloading Files","id":"downloading-files","depth":3}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Files","filePath":"content/features/files.mdx","timestamp":1766522574000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"files","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Files",["$","$L6",null,{"id":"files"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Store files on the server and distribute them to your application."}],"\n",["$","h3",null,{"id":"why-use-files","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Why Use Files?","$L7"]}],"\n","$L8","\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15","\n","$L16","\n","$L17","\n","$L18","\n","$L19","\n","$L1a","\n","$L1b","\n","$L1c"]}]]}]]}]}],null,"$L1d"]}],"loading":null,"isPartial":false}
+7:["$","$L6",null,{"id":"why-use-files"}]
+8:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"You may want to distribute files to your application through Authgate for various reasons:"}]
+9:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Provide updates"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Download assets"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Enable premium features in a secure way"}],"\n"]}]
+a:["$","h3",null,{"id":"public-vs-private-files","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Public vs Private Files",["$","$L6",null,{"id":"public-vs-private-files"}]]}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The visibility of files behaves the same way as with variables. Private files are only accessible to authenticated users, while public files are accessible to anyone with your API key and secret."}]
+c:["$","h3",null,{"id":"encryption","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Encryption",["$","$L6",null,{"id":"encryption"}]]}]
+d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Files can be stored with or without encryption:"}]
+e:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Plain Storage"}]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Files are stored as-is on the server."}]
+10:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Encrypted Storage"}]}]
+11:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Files are encrypted on the server using AES-256 (GCM)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Automatically decrypted in-memory by the SDK after download"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Extra security layer for sensitive content"}],"\n"]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Choose encryption when uploading the file. You can’t change it later without re-uploading."}]
+13:["$","h3",null,{"id":"uploading-files","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Uploading Files",["$","$L6",null,{"id":"uploading-files"}]]}]
+14:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Go to Files in your dashboard"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Click “Upload file”"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Choose your file or drag and drop it"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Enter a name"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Choose public or private"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Choose encrypted or plain storage"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Upload"}],"\n"]}]
+15:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The file is processed in the background. You’ll see the storage status update when ready."}]
+16:["$","h3",null,{"id":"managing-files-from-cicd","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Managing Files from CI/CD",["$","$L6",null,{"id":"managing-files-from-cicd"}]]}]
+17:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Besides the dashboard, you can upload, replace, list, and delete files programmatically through the ",["$","$L1e",null,{"href":"../admin-api-reference/files","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Admin API"}],", authenticated with your Admin API Key. This is ideal for CI/CD pipelines that push new builds to Authgate automatically — including an upsert-by-name endpoint so a pipeline can push by a stable file name without tracking file IDs."]}]
+18:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Each file shows a ",["$","strong",null,{"children":"source"}]," badge in the files table indicating whether it was last written from the Dashboard or the Admin API, so you can tell CI-managed files apart from manually uploaded ones."]}]
+19:["$","h3",null,{"id":"downloading-files","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Downloading Files",["$","$L6",null,{"id":"downloading-files"}]]}]
+1a:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"You can download files from the dashboard by clicking the download button. The file will be served as-is (no automatic decryption)."}]
+1b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Your application downloads files through the API using the file ID. The Authgate SDK handles authentication and decryption automatically."}]
+1c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["See ",["$","$L1e",null,{"href":"../sdk","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"SDK documentation"}]," for examples."]}]
+1d:["$","$L1f",null,{"children":["$","$20",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+21:null

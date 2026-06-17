@@ -1,0 +1,5 @@
+// @ts-ignore
+export const API_URL: string = `${process.env.NEXT_PUBLIC_API_URL}/api/ui/admin`;
+export const DOCS_URL: string = process.env.NEXT_PUBLIC_DOCS_URL || "/docs";
+export const SCREENSHOT_MODE: boolean = process.env.NEXT_PUBLIC_SCREENSHOT_MODE === "true";
+export const SCREENSHOT_MODE_HIDE_SIDEBAR: boolean = process.env.NEXT_PUBLIC_SCREENSHOT_MODE_HIDE_SIDEBAR === "true";

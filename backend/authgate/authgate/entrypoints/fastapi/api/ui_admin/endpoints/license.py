@@ -1,0 +1,254 @@
+from uuid import UUID
+from fastapi import APIRouter, HTTPException
+from fastapi.exceptions import RequestValidationError
+from pydantic import BaseModel, PositiveInt
+from authgate import views
+from authgate.adapters.background_tasks import create_and_run_task
+from authgate.domain.protection import commands
+from authgate.domain.protection import exceptions as domain_exceptions
+from authgate.entrypoints.fastapi import pydantic_models
+from authgate.entrypoints.fastapi.dependencies import (
+    Executor,
+    SqlAlchemyUnitOfWork,
+    TaskBackend,
+    TaskRepository,
+)
+from authgate.service_layer import exceptions as service_exceptions
+from .tasks import Task, get_task
+
+CODE_ALREADY_TAKEN_MESSAGE = "This code is already taken"
+LICENSE_ALREADY_ACTIVATED_MESSAGE = "This license has already been activated"
+NO_UPGRADE_POSSIBLE_MESSAGE = (
+    "No upgrade possible. User already has a lifetime membership"
+)
+
+
+class CreateLicenseRequest(BaseModel):
+    code: str
+    is_credentials_license: bool
+    limited_to_minutes: PositiveInt | None
+
+
+class UpdateLicenseRequest(BaseModel):
+    code: str
+    is_credentials_license: bool
+    limited_to_minutes: PositiveInt | None
+
+
+class ActivateLicenseRequest(BaseModel):
+    user_id: UUID
+
+
+class GenerateLicensesInBulkRequest(BaseModel):
+    is_credentials_license: bool
+    limited_to_minutes: PositiveInt | None
+    number_of_licenses: PositiveInt
+
+
+class BulkDeleteLicensesRequest(BaseModel):
+    license_ids: list[UUID]
+    revoke_granted_time: bool
+
+
+class License(BaseModel):
+    id: UUID
+    application_id: UUID
+    code: str
+    is_credentials_license: bool
+    limited_to_minutes: int | None
+    activated_by_user_id: UUID | None
+
+
+router = APIRouter()
+
+
+@router.post(
+    "/{application_id}/licenses",
+    status_code=200,
+    responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
+)
+async def create_license(
+    executor: Executor,
+    uow: SqlAlchemyUnitOfWork,
+    license_data: CreateLicenseRequest,
+    application_id: str,
+) -> License:
+    code_already_exists = views.ui_admin.check_license_exists_by_code(
+        application_id, license_data.code, uow
+    )
+    if code_already_exists:
+        raise RequestValidationError(
+            [{"loc": ["body", "code"], "msg": CODE_ALREADY_TAKEN_MESSAGE}]
+        )
+
+    obj_id = executor.handle(
+        commands.CreateLicense(
+            application_id=application_id,
+            code=license_data.code,
+            is_credentials_license=license_data.is_credentials_license,
+            limited_to_minutes=license_data.limited_to_minutes,
+        ),
+    )
+
+    return await get_license(uow, obj_id, application_id)
+
+
+@router.put(
+    "/{application_id}/licenses/{id}",
+    status_code=200,
+    responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
+)
+async def update_license(
+    executor: Executor,
+    uow: SqlAlchemyUnitOfWork,
+    license_data: UpdateLicenseRequest,
+    id: UUID,
+    application_id: str,
+) -> License:
+    try:
+        executor.handle(
+            commands.UpdateLicense(
+                id=id,
+                application_id=application_id,
+                code=license_data.code,
+                is_credentials_license=license_data.is_credentials_license,
+                limited_to_minutes=license_data.limited_to_minutes,
+            ),
+        )
+    except service_exceptions.ActivatedLicenseImmutable:
+        raise RequestValidationError(
+            [{"loc": ["body"], "msg": "This license has already been activated"}]
+        )
+    except service_exceptions.LicenseCodeTaken:
+        raise RequestValidationError(
+            [{"loc": ["body", "code"], "msg": CODE_ALREADY_TAKEN_MESSAGE}]
+        )
+
+    return await get_license(uow, id, application_id)
+
+
+@router.get(
+    "/{application_id}/licenses/{id}",
+    status_code=200,
+    responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
+)
+async def get_license(
+    uow: SqlAlchemyUnitOfWork,
+    id: UUID,
+    application_id: str,
+) -> License:
+    rv = views.ui_admin.get_license(application_id, id, uow)
+    if not rv:
+        raise HTTPException(404)
+    return rv
+
+
+@router.get(
+    "/{application_id}/licenses",
+    status_code=200,
+)
+async def list_licenses(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+) -> list[License]:
+    return views.ui_admin.list_licenses(application_id, uow)
+
+
+@router.delete(
+    "/{application_id}/licenses/{id}",
+    status_code=204,
+    responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
+)
+async def delete_license(
+    executor: Executor,
+    id: UUID,
+    application_id: str,
+    revoke_granted_time: bool,
+) -> None:
+    executor.handle(
+        commands.DeleteLicense(
+            id=id,
+            application_id=application_id,
+            revoke_granted_time=revoke_granted_time,
+        ),
+    )
+
+    return None
+
+
+@router.post(
+    "/{application_id}/licenses/{id}/activate",
+    status_code=200,
+    responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
+)
+async def activate_license(
+    executor: Executor,
+    uow: SqlAlchemyUnitOfWork,
+    data: ActivateLicenseRequest,
+    id: UUID,
+    application_id: str,
+) -> License:
+    try:
+        executor.handle(
+            commands.ActivateLicenseAsAdmin(
+                application_id=application_id, license_id=id, user_id=data.user_id
+            )
+        )
+    except domain_exceptions.LicenseAlreadyActivated:
+
+        raise RequestValidationError(
+            [{"loc": ["body", "user_id"], "msg": LICENSE_ALREADY_ACTIVATED_MESSAGE}]
+        )
+    except domain_exceptions.NoUpgradePossible:
+        raise RequestValidationError(
+            [{"loc": ["body", "user_id"], "msg": NO_UPGRADE_POSSIBLE_MESSAGE}]
+        )
+
+    return await get_license(uow, id, application_id)
+
+
+@router.post(
+    "/{application_id}/licenses/tasks/generate_bulk",
+    status_code=200,
+    responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
+)
+async def generate_licenses_in_bulk(
+    task_backend: TaskBackend,
+    application_id: UUID,
+    data: GenerateLicensesInBulkRequest,
+    uow: SqlAlchemyUnitOfWork,
+    task_repository: TaskRepository,
+) -> Task:
+    cmd = commands.GenerateLicensesInBulk(
+        application_id=application_id,
+        is_credentials_license=data.is_credentials_license,
+        limited_to_minutes=data.limited_to_minutes,
+        number_of_licenses=data.number_of_licenses,
+    )
+
+    task = create_and_run_task(cmd, task_backend, task_repository)
+
+    return await get_task(task.id, uow)
+
+
+@router.post(
+    "/{application_id}/licenses/tasks/bulk_delete_licenses",
+    status_code=200,
+    responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
+)
+async def bulk_delete_licenses(
+    task_backend: TaskBackend,
+    application_id: UUID,
+    data: BulkDeleteLicensesRequest,
+    uow: SqlAlchemyUnitOfWork,
+    task_repository: TaskRepository,
+) -> Task:
+    cmd = commands.BulkDeleteLicenses(
+        application_id=application_id,
+        license_ids=data.license_ids,
+        revoke_granted_time=data.revoke_granted_time,
+    )
+
+    task = create_and_run_task(cmd, task_backend, task_repository)
+
+    return await get_task(task.id, uow)

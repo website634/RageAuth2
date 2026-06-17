@@ -1,0 +1,79 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+1a:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+1b:I[4417,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ToggleWordWrapButton"]
+1c:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+1d:"$Sreact.suspense"
+5:T670,## Server-Sided Variables
+
+Variables are key-value pairs stored on the server that your application can retrieve. They're useful for protecting sensitive values and managing application settings remotely.
+
+### Why Use Variables?
+
+Instead of hardcoding values in your application (where they can be reverse-engineered), store them on the server:
+
+- Keep third-party API keys secure
+- Turn features on/off or change configuration without updating your app
+- Store anything you don't want to be visible in your compiled code
+
+### Public vs Private Variables
+
+**Private Variables**
+
+- Only accessible to authenticated users
+- Require a valid session token to retrieve
+- Best for sensitive data
+
+**Public Variables**
+
+- Only work with anonymous access enabled (see [Anonymous Access](./auth-security/anonymous-access))
+- Accessible to anyone with your API key and secret
+- No user authentication required
+- Use for general configuration or public stuff (e.g. current version number)
+
+### Accessing Variables
+
+Your application retrieves variables through the API. See [SDK documentation](../../sdk) for examples.
+
+### Use Cases
+
+**Example: Third-Party API Key Protection**
+
+Instead of hardcoding:
+
+```cpp
+string api_key = "sk_live_abc123"; // Visible in reverse engineering
+```
+
+Store it as a private variable and retrieve it at runtime.
+
+**Example: Feature Flags**
+
+Create a variable `enable_beta_feature` with value `true` or `false`. Check it in your app to enable/disable features remotely.
+
+**Example: Remote Configuration**
+
+Store server URLs, timeout values, or other settings as variables. Update them without releasing a new version of your app.0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Server-Sided Variables","id":"server-sided-variables","depth":2},{"value":"Why Use Variables?","id":"why-use-variables","depth":3},{"value":"Public vs Private Variables","id":"public-vs-private-variables","depth":3},{"value":"Accessing Variables","id":"accessing-variables","depth":3},{"value":"Use Cases","id":"use-cases","depth":3}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Server Sided Variables","filePath":"content/features/server-sided-variables.mdx","timestamp":1766522574000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"server-sided-variables","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Server-Sided Variables",["$","$L6",null,{"id":"server-sided-variables"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Variables are key-value pairs stored on the server that your application can retrieve. They’re useful for protecting sensitive values and managing application settings remotely."}],"\n",["$","h3",null,{"id":"why-use-variables","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Why Use Variables?",["$","$L6",null,{"id":"why-use-variables"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Instead of hardcoding values in your application (where they can be reverse-engineered), store them on the server:"}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Keep third-party API keys secure"}],"\n","$L7","\n","$L8","\n"]}],"\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15","\n","$L16","\n","$L17","\n","$L18"]}]]}]]}]}],null,"$L19"]}],"loading":null,"isPartial":false}
+7:["$","li",null,{"className":"x:my-[.5em]","children":"Turn features on/off or change configuration without updating your app"}]
+8:["$","li",null,{"className":"x:my-[.5em]","children":"Store anything you don’t want to be visible in your compiled code"}]
+9:["$","h3",null,{"id":"public-vs-private-variables","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Public vs Private Variables",["$","$L6",null,{"id":"public-vs-private-variables"}]]}]
+a:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Private Variables"}]}]
+b:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Only accessible to authenticated users"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Require a valid session token to retrieve"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Best for sensitive data"}],"\n"]}]
+c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Public Variables"}]}]
+d:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["Only work with anonymous access enabled (see ",["$","$L1a",null,{"href":"./auth-security/anonymous-access","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Anonymous Access"}],")"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Accessible to anyone with your API key and secret"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"No user authentication required"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Use for general configuration or public stuff (e.g. current version number)"}],"\n"]}]
+e:["$","h3",null,{"id":"accessing-variables","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Accessing Variables",["$","$L6",null,{"id":"accessing-variables"}]]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Your application retrieves variables through the API. See ",["$","$L1a",null,{"href":"../../sdk","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"SDK documentation"}]," for examples."]}]
+10:["$","h3",null,{"id":"use-cases","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Use Cases",["$","$L6",null,{"id":"use-cases"}]]}]
+11:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Example: Third-Party API Key Protection"}]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Instead of hardcoding:"}]
+13:["$","div",null,{"data-pagefind-ignore":"all","className":"nextra-code x:relative x:not-first:mt-[1.25em]","children":["$undefined",["$","pre",null,{"className":"x:group x:focus-visible:nextra-focus x:overflow-x-auto x:subpixel-antialiased x:text-[.9em] x:bg-white x:dark:bg-black x:py-4 x:ring-1 x:ring-inset x:ring-gray-300 x:dark:ring-neutral-700 x:contrast-more:ring-gray-900 x:contrast-more:dark:ring-gray-50 x:contrast-more:contrast-150 x:rounded-md not-prose","tabIndex":"0","children":[["$","div",null,{"className":"x:group-hover:opacity-100 x:group-focus:opacity-100 x:opacity-0 x:transition x:focus-within:opacity-100 x:flex x:gap-1 x:absolute x:right-4 x:top-2","children":[["$","$L1b",null,{"children":["$","svg",null,{"viewBox":"0 0 24 24","fill":"currentColor","height":"1em","children":["$","path",null,{"d":"M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13.25c1.1 0 2 .9 2 2s-.9 2-2 2H15v-2l-3 3l3 3v-2h2c2.21 0 4-1.79 4-4s-1.79-4-4-4z"}]}]}],false]}],["$","code",null,{"className":"nextra-code","dir":"ltr","children":["$","span",null,{"children":[["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":"string api_key "}],["$","span",null,{"style":{"--shiki-light":"#D73A49","--shiki-dark":"#F97583"},"children":"="}],["$","span",null,{"style":{"--shiki-light":"#032F62","--shiki-dark":"#9ECBFF"},"children":" \"sk_live_abc123\""}],["$","span",null,{"style":{"--shiki-light":"#24292E","--shiki-dark":"#E1E4E8"},"children":";"}],["$","span",null,{"style":{"--shiki-light":"#6A737D","--shiki-dark":"#6A737D"},"children":" // Visible in reverse engineering"}]]}]}]]}]]}]
+14:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Store it as a private variable and retrieve it at runtime."}]
+15:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Example: Feature Flags"}]}]
+16:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Create a variable ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"enable_beta_feature"}]," with value ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"true"}]," or ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"false"}],". Check it in your app to enable/disable features remotely."]}]
+17:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Example: Remote Configuration"}]}]
+18:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Store server URLs, timeout values, or other settings as variables. Update them without releasing a new version of your app."}]
+19:["$","$L1c",null,{"children":["$","$1d",null,{"name":"Next.MetadataOutlet","children":"$@1e"}]}]
+1e:null

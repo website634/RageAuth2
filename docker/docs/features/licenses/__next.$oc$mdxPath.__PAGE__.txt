@@ -1,0 +1,93 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+1f:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+20:"$Sreact.suspense"
+5:T75d,## Licenses
+
+Licenses are keys that your users can activate to extend their membership or create their account.
+
+### License Durations
+
+**Time-Based Licenses**
+
+- Grant access for a specific duration
+- Duration is specified in days, hours, and minutes
+- When activated, adds time to the user's membership
+- Example: "30d" = 30 days of access
+
+**Lifetime Licenses**
+
+- Grant permanent access
+- User's membership never expires
+- Perfect for one-time purchases
+
+### Credentials Licenses
+
+A credentials license is special - it allows users to sign up with just the license code:
+
+- **Regular License** - Can only be activated by existing users to extend their membership
+- **Credentials License** - Creates a new user account when activated (username = license code)
+
+Use credentials licenses when selling your software directly. Users just need to enter their license key to get started.
+
+### Creating Licenses
+
+**Single License:**
+
+1. Go to Licenses in your dashboard
+2. Click "Add license"
+
+**Bulk Generation:**
+
+1. Click "Add license" → "Generate licenses in bulk"
+2. Specify quantity and settings
+3. Wait for generation to complete
+4. Copy all codes at once
+
+Bulk generation runs in the background - you can continue working while licenses are being created.
+
+### License States
+
+- **Unactivated** - License hasn't been used yet
+- **Activated** - License has been redeemed by a user or by an admin on behalf of the user
+
+Once activated, a license cannot be used again or deactivated. Each license is single-use.
+
+### How Activation Works
+
+When a user activates a license:
+
+1. If it's a credentials license, a new account is created
+2. The license duration is added to the user's membership
+3. For lifetime licenses, the user's membership becomes permanent
+4. The license is marked as activated
+
+An admin can also activate a license on behalf of a user from the license details page.0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Licenses","id":"licenses","depth":2},{"value":"License Durations","id":"license-durations","depth":3},{"value":"Credentials Licenses","id":"credentials-licenses","depth":3},{"value":"Creating Licenses","id":"creating-licenses","depth":3},{"value":"License States","id":"license-states","depth":3},{"value":"How Activation Works","id":"how-activation-works","depth":3}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Licenses","filePath":"content/features/licenses.mdx","timestamp":1766522574000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"licenses","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Licenses",["$","$L6",null,{"id":"licenses"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Licenses are keys that your users can activate to extend their membership or create their account."}],"\n",["$","h3",null,{"id":"license-durations","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["License Durations",["$","$L6",null,{"id":"license-durations"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Time-Based Licenses"}]}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n","$L7","\n","$L8","\n","$L9","\n","$La","\n"]}],"\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15","\n","$L16","\n","$L17","\n","$L18","\n","$L19","\n","$L1a","\n","$L1b","\n","$L1c","\n","$L1d"]}]]}]]}]}],null,"$L1e"]}],"loading":null,"isPartial":false}
+7:["$","li",null,{"className":"x:my-[.5em]","children":"Grant access for a specific duration"}]
+8:["$","li",null,{"className":"x:my-[.5em]","children":"Duration is specified in days, hours, and minutes"}]
+9:["$","li",null,{"className":"x:my-[.5em]","children":"When activated, adds time to the user’s membership"}]
+a:["$","li",null,{"className":"x:my-[.5em]","children":"Example: “30d” = 30 days of access"}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Lifetime Licenses"}]}]
+c:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Grant permanent access"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"User’s membership never expires"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Perfect for one-time purchases"}],"\n"]}]
+d:["$","h3",null,{"id":"credentials-licenses","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Credentials Licenses",["$","$L6",null,{"id":"credentials-licenses"}]]}]
+e:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"A credentials license is special - it allows users to sign up with just the license code:"}]
+f:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Regular License"}]," - Can only be activated by existing users to extend their membership"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Credentials License"}]," - Creates a new user account when activated (username = license code)"]}],"\n"]}]
+10:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Use credentials licenses when selling your software directly. Users just need to enter their license key to get started."}]
+11:["$","h3",null,{"id":"creating-licenses","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Creating Licenses",["$","$L6",null,{"id":"creating-licenses"}]]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Single License:"}]}]
+13:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Go to Licenses in your dashboard"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Click “Add license”"}],"\n"]}]
+14:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Bulk Generation:"}]}]
+15:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Click “Add license” → “Generate licenses in bulk”"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Specify quantity and settings"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Wait for generation to complete"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Copy all codes at once"}],"\n"]}]
+16:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Bulk generation runs in the background - you can continue working while licenses are being created."}]
+17:["$","h3",null,{"id":"license-states","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["License States",["$","$L6",null,{"id":"license-states"}]]}]
+18:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Unactivated"}]," - License hasn’t been used yet"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Activated"}]," - License has been redeemed by a user or by an admin on behalf of the user"]}],"\n"]}]
+19:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Once activated, a license cannot be used again or deactivated. Each license is single-use."}]
+1a:["$","h3",null,{"id":"how-activation-works","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["How Activation Works",["$","$L6",null,{"id":"how-activation-works"}]]}]
+1b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When a user activates a license:"}]
+1c:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"If it’s a credentials license, a new account is created"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The license duration is added to the user’s membership"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"For lifetime licenses, the user’s membership becomes permanent"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The license is marked as activated"}],"\n"]}]
+1d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"An admin can also activate a license on behalf of a user from the license details page."}]
+1e:["$","$L1f",null,{"children":["$","$20",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+21:null

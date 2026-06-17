@@ -1,0 +1,69 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+17:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+18:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+19:"$Sreact.suspense"
+5:T76f,## Token Auth
+
+Token-based authentication is the **recommended** way to authenticate users in your applications with Authgate.
+
+It is a two-step process:
+
+1. **Login**: Your app sends user credentials (username/password or license code) to Authgate once
+2. **Use Token**: Authgate returns a session token that your app uses for all future requests
+
+Think of it like checking in at a hotel. You prove who you are once at the reception. Then you walk around with your room key.
+
+Sessions expire after 5 minutes. The API clients automatically retrieve a new token when the old one expires.
+
+
+## How to Use It
+
+Use `TokenAuthStrategy` in your application. For complete implementation examples, see the [SDK documentation](/sdk).
+
+## How It Works Behind the Scenes
+
+When you call `client.login()`:
+
+1. The API client sends your user's credentials to the `/auth/login` endpoint
+2. Authgate validates the credentials and creates a session
+3. Authgate returns a session token (a long random string)
+4. The API client stores this token in memory
+5. For every request, the client sends the token in the `Authorization: Bearer <token>` header
+
+If the token expires (401 error), the API client automatically:
+
+- Uses your stored credentials to get a new token
+- Retries the failed request with the new token
+- All of this happens in the background!
+
+## Disabling Token Auth
+
+Token Auth is more secure than [Legacy Auth](./legacy-auth) because credentials are only sent once during login, not with every request. It is on by default.
+
+If for any reason you need to disable it, you can do so in the application settings in the Authgate dashboard.
+
+## Important Notes
+
+- **Store Credentials Securely**: Even though tokens are used for requests, your app needs to store the original credentials to refresh tokens
+- **One Application**: Tokens are tied to your application - you can't use a token from one app in another0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Token Auth","id":"token-auth","depth":2},{"value":"How to Use It","id":"how-to-use-it","depth":2},{"value":"How It Works Behind the Scenes","id":"how-it-works-behind-the-scenes","depth":2},{"value":"Disabling Token Auth","id":"disabling-token-auth","depth":2},{"value":"Important Notes","id":"important-notes","depth":2}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Token Auth","filePath":"content/features/auth-security/token-auth.mdx","timestamp":1766522574000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"token-auth","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Token Auth",["$","$L6",null,{"id":"token-auth"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Token-based authentication is the ",["$","strong",null,{"children":"recommended"}]," way to authenticate users in your applications with Authgate."]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"It is a two-step process:"}],"\n",["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Login"}],": Your app sends user credentials (username/password or license code) to Authgate once"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["$L7",": Authgate returns a session token that your app uses for all future requests"]}],"\n"]}],"\n","$L8","\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15"]}]]}]]}]}],null,"$L16"]}],"loading":null,"isPartial":false}
+7:["$","strong",null,{"children":"Use Token"}]
+8:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Think of it like checking in at a hotel. You prove who you are once at the reception. Then you walk around with your room key."}]
+9:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Sessions expire after 5 minutes. The API clients automatically retrieve a new token when the old one expires."}]
+a:["$","h2",null,{"id":"how-to-use-it","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["How to Use It",["$","$L6",null,{"id":"how-to-use-it"}]]}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Use ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"TokenAuthStrategy"}]," in your application. For complete implementation examples, see the ",["$","$L17",null,{"href":"/sdk","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"SDK documentation"}],"."]}]
+c:["$","h2",null,{"id":"how-it-works-behind-the-scenes","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["How It Works Behind the Scenes",["$","$L6",null,{"id":"how-it-works-behind-the-scenes"}]]}]
+d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["When you call ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"client.login()"}],":"]}]
+e:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["The API client sends your user’s credentials to the ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"/auth/login"}]," endpoint"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Authgate validates the credentials and creates a session"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Authgate returns a session token (a long random string)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The API client stores this token in memory"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["For every request, the client sends the token in the ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"Authorization: Bearer <token>"}]," header"]}],"\n"]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"If the token expires (401 error), the API client automatically:"}]
+10:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Uses your stored credentials to get a new token"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Retries the failed request with the new token"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"All of this happens in the background!"}],"\n"]}]
+11:["$","h2",null,{"id":"disabling-token-auth","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Disabling Token Auth",["$","$L6",null,{"id":"disabling-token-auth"}]]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Token Auth is more secure than ",["$","$L17",null,{"href":"./legacy-auth","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Legacy Auth"}]," because credentials are only sent once during login, not with every request. It is on by default."]}]
+13:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"If for any reason you need to disable it, you can do so in the application settings in the Authgate dashboard."}]
+14:["$","h2",null,{"id":"important-notes","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Important Notes",["$","$L6",null,{"id":"important-notes"}]]}]
+15:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Store Credentials Securely"}],": Even though tokens are used for requests, your app needs to store the original credentials to refresh tokens"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"One Application"}],": Tokens are tied to your application - you can’t use a token from one app in another"]}],"\n"]}]
+16:["$","$L18",null,{"children":["$","$19",null,{"name":"Next.MetadataOutlet","children":"$@1a"}]}]
+1a:null

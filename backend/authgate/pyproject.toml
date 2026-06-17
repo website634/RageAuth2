@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authgate"
+version = "0.0.1"
+description = "Backend for Authgate"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "sqlalchemy",
+    "psycopg[binary]",
+    "alembic",
+    "passlib[bcrypt]",
+    "pydantic-extra-types",
+    "pyjwt",
+    "python-multipart",
+    "tzdata",
+    "cryptography",
+    "redis[hiredis]",
+    "fakeredis",            # TODO: Move this to dev dependencies after switching to real redis
+    "rq",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pip-tools",
+    "pre-commit",
+    "uvicorn[standard]",
+    "pytest",
+    "freezegun",
+    "httpx",
+    "factory_boy",
+    "python-dotenv",
+    "black",
+    "pytest-asyncio",
+]
+
+[tool.setuptools]
+packages = ["authgate"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["ignore::DeprecationWarning:passlib.*"]
+asyncio_mode = "auto"
+markers = ["slow: marks tests as slow (deselect with '-m \"not slow\"')"]

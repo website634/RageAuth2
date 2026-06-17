@@ -1,0 +1,114 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+9:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+a:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+1e:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+1f:"$Sreact.suspense"
+21:I[83441,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Image"]
+5:Tbf1,import Image from "next/image";
+
+## Users
+
+Users are the people who access your application. Each user has credentials, a membership status, and optional device restrictions.
+
+### Credentials Types
+
+Authgate supports two types of user credentials:
+
+**Username/Password Users**
+
+- Traditional sign up and login with username and password
+- Password can be changed
+- Users can extend their membership with a new license code
+
+**License Code Users**
+
+- Sign up and login using a [Credentials License](./licenses#credentials-licenses)
+- Credentials can't be changed
+- The membership is active until the license expires
+
+### Membership Status
+
+Every user has a membership that can be either:
+
+- **Active** - User can access your application
+- **Inactive** - User is blocked from accessing your application
+
+Memberships can be:
+
+- **Time-based** - Active until a specific date/time
+- **Lifetime** - Active forever
+
+#### Adjusting Memberships in Bulk
+
+You can select multiple users and adjust their memberships at once:
+
+<Image src="/images/bulk-adjust-memberships.png" alt="Bulk adjust memberships dialog" width={600} height={600} />
+
+**Duration Adjustments:**
+
+- **Extend** - Add time to memberships (e.g., "3d 4h 30m" = 3 days, 4 hours, 30 minutes). Useful for compensating downtime or giving bonuses
+- **Reduce** - Subtract time from memberships (useful for refunds or corrections)
+
+**Lifetime Access:**
+
+- **Grant Lifetime Access** - Make memberships permanent for selected users
+- **Remove Lifetime Access** - Revoke lifetime status and revert to time-based
+
+**Optional Reason:**
+
+- Add a note explaining why you're making this adjustment (helps with record-keeping)
+
+**Important:**
+
+- You can't extend/reduce duration and grant lifetime at the same time
+- You can't grant and remove lifetime access simultaneously
+- Users who already have lifetime can't be upgraded further (unless you remove their lifetime first)
+
+### Device Restrictions
+
+Control how many devices a user can register:
+
+- **Number of Devices** - Maximum number of devices this user can register
+- **Number of Simultaneous Sessions** - Number of devices that can be logged in concurrently
+
+When [device authentication](./auth-security/device-authentication) is enabled, users register their device (identified by hardware ID) automatically during sign-up, login, or license activation. This prevents account sharing and ensures user accounts are used on authorized devices only.
+
+### IP Address Tracking
+
+Authgate automatically tracks all IP addresses that users connect from. This information:
+
+- Powers the automatic cross-ban protection system
+- Is displayed in the user details page for admin reference
+- Updates automatically every time a user makes an authenticated request
+
+IP addresses are tracked with a "last seen at" timestamp to show when each IP was most recently used.
+
+### Banning Users
+
+You can ban users to immediately block their access to your application. See the [Ban System](./bans) documentation for details on how banning works and its automatic protection features.0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Users","id":"users","depth":2},{"value":"Credentials Types","id":"credentials-types","depth":3},{"value":"Membership Status","id":"membership-status","depth":3},{"value":"Adjusting Memberships in Bulk","id":"adjusting-memberships-in-bulk","depth":4},{"value":"Device Restrictions","id":"device-restrictions","depth":3},{"value":"IP Address Tracking","id":"ip-address-tracking","depth":3},{"value":"Banning Users","id":"banning-users","depth":3}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Users","filePath":"content/features/users.mdx","timestamp":1766573833000},"sourceCode":"$5","children":["$L6","$L7"]}]]}]}],null,"$L8"]}],"loading":null,"isPartial":false}
+6:["$","div",null,{"id":"nextra-skip-nav"}]
+7:["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"users","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Users",["$","$L9",null,{"id":"users"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Users are the people who access your application. Each user has credentials, a membership status, and optional device restrictions."}],"\n",["$","h3",null,{"id":"credentials-types","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Credentials Types",["$","$L9",null,{"id":"credentials-types"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Authgate supports two types of user credentials:"}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Username/Password Users"}]}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Traditional sign up and login with username and password"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Password can be changed"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Users can extend their membership with a new license code"}],"\n"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"License Code Users"}]}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["Sign up and login using a ",["$","$La",null,{"href":"./licenses#credentials-licenses","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Credentials License"}]]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Credentials can’t be changed"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The membership is active until the license expires"}],"\n"]}],"\n",["$","h3",null,{"id":"membership-status","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Membership Status",["$","$L9",null,{"id":"membership-status"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Every user has a membership that can be either:"}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Active"}]," - User can access your application"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Inactive"}]," - User is blocked from accessing your application"]}],"\n"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Memberships can be:"}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Time-based"}]," - Active until a specific date/time"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Lifetime"}]," - Active forever"]}],"\n"]}],"\n",["$","h4",null,{"id":"adjusting-memberships-in-bulk","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-xl","children":["Adjusting Memberships in Bulk",["$","$L9",null,{"id":"adjusting-memberships-in-bulk"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"You can select multiple users and adjust their memberships at once:"}],"\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15","\n","$L16","\n","$L17","\n","$L18","\n","$L19","\n","$L1a","\n","$L1b","\n","$L1c","\n","$L1d"]}]
+8:["$","$L1e",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@20"}]}]
+b:["$","$L21",null,{"src":"/images/bulk-adjust-memberships.png","alt":"Bulk adjust memberships dialog","width":600,"height":600}]
+c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Duration Adjustments:"}]}]
+d:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Extend"}]," - Add time to memberships (e.g., “3d 4h 30m” = 3 days, 4 hours, 30 minutes). Useful for compensating downtime or giving bonuses"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Reduce"}]," - Subtract time from memberships (useful for refunds or corrections)"]}],"\n"]}]
+e:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Lifetime Access:"}]}]
+f:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Grant Lifetime Access"}]," - Make memberships permanent for selected users"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Remove Lifetime Access"}]," - Revoke lifetime status and revert to time-based"]}],"\n"]}]
+10:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Optional Reason:"}]}]
+11:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Add a note explaining why you’re making this adjustment (helps with record-keeping)"}],"\n"]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Important:"}]}]
+13:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"You can’t extend/reduce duration and grant lifetime at the same time"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"You can’t grant and remove lifetime access simultaneously"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Users who already have lifetime can’t be upgraded further (unless you remove their lifetime first)"}],"\n"]}]
+14:["$","h3",null,{"id":"device-restrictions","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Device Restrictions",["$","$L9",null,{"id":"device-restrictions"}]]}]
+15:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Control how many devices a user can register:"}]
+16:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Number of Devices"}]," - Maximum number of devices this user can register"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Number of Simultaneous Sessions"}]," - Number of devices that can be logged in concurrently"]}],"\n"]}]
+17:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["When ",["$","$La",null,{"href":"./auth-security/device-authentication","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"device authentication"}]," is enabled, users register their device (identified by hardware ID) automatically during sign-up, login, or license activation. This prevents account sharing and ensures user accounts are used on authorized devices only."]}]
+18:["$","h3",null,{"id":"ip-address-tracking","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["IP Address Tracking",["$","$L9",null,{"id":"ip-address-tracking"}]]}]
+19:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Authgate automatically tracks all IP addresses that users connect from. This information:"}]
+1a:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Powers the automatic cross-ban protection system"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Is displayed in the user details page for admin reference"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Updates automatically every time a user makes an authenticated request"}],"\n"]}]
+1b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"IP addresses are tracked with a “last seen at” timestamp to show when each IP was most recently used."}]
+1c:["$","h3",null,{"id":"banning-users","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Banning Users",["$","$L9",null,{"id":"banning-users"}]]}]
+1d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["You can ban users to immediately block their access to your application. See the ",["$","$La",null,{"href":"./bans","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Ban System"}]," documentation for details on how banning works and its automatic protection features."]}]
+20:null

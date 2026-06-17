@@ -1,0 +1,1092 @@
+from __future__ import annotations
+import abc
+import enum
+import secrets
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
+from . import _utils, exceptions, interfaces
+
+REQUEST_SIGNING_WINDOW_SECONDS = 10
+
+
+@dataclass
+class ApplicationKeys:
+    api_key: str
+    api_secret: str
+    files_encryption_key: bytes
+    request_signing_key: bytes
+    response_signing_key: bytes
+    admin_api_key: str
+
+
+def regenerate_api_secret(application):
+    application.keys = ApplicationKeys(
+        api_key=application.keys.api_key,
+        api_secret=_utils.generate_api_secret(),
+        files_encryption_key=application.keys.files_encryption_key,
+        request_signing_key=application.keys.request_signing_key,
+        response_signing_key=application.keys.response_signing_key,
+        admin_api_key=application.keys.admin_api_key,
+    )
+
+
+def regenerate_files_encryption_key(application):
+    application.keys = ApplicationKeys(
+        api_key=application.keys.api_key,
+        api_secret=application.keys.api_secret,
+        files_encryption_key=_utils.generate_key(),
+        request_signing_key=application.keys.request_signing_key,
+        response_signing_key=application.keys.response_signing_key,
+        admin_api_key=application.keys.admin_api_key,
+    )
+
+
+def regenerate_request_signing_key(application):
+    application.keys = ApplicationKeys(
+        api_key=application.keys.api_key,
+        api_secret=application.keys.api_secret,
+        files_encryption_key=application.keys.files_encryption_key,
+        request_signing_key=_utils.generate_key(),
+        response_signing_key=application.keys.response_signing_key,
+        admin_api_key=application.keys.admin_api_key,
+    )
+
+
+def regenerate_response_signing_key(application):
+    application.keys = ApplicationKeys(
+        api_key=application.keys.api_key,
+        api_secret=application.keys.api_secret,
+        files_encryption_key=application.keys.files_encryption_key,
+        request_signing_key=application.keys.request_signing_key,
+        response_signing_key=_utils.generate_key(),
+        admin_api_key=application.keys.admin_api_key,
+    )
+
+
+def regenerate_admin_api_key(application):
+    application.keys = ApplicationKeys(
+        api_key=application.keys.api_key,
+        api_secret=application.keys.api_secret,
+        files_encryption_key=application.keys.files_encryption_key,
+        request_signing_key=application.keys.request_signing_key,
+        response_signing_key=application.keys.response_signing_key,
+        admin_api_key=_utils.generate_admin_api_key(),
+    )
+
+
+class Application:
+    def __init__(self, id, name, variables, keys, settings):
+        self.id = id
+        self.name = name
+        self.variables = variables
+        self.keys = keys
+        self.settings = settings
+        self.events = []
+
+    def add_variable(self, name, value, is_public):
+        if len(self.variables) >= 50:
+            raise exceptions.VariableLimitReached()
+        if name in [v.name for v in self.variables]:
+            raise exceptions.VariableNameTaken()
+        obj = Variable(self.id, name, value, is_public)
+        self.variables.append(obj)
+        return obj
+
+    def edit_variable(self, current_name, name, value, is_public):
+        var = None
+        for v in self.variables:
+            if v.name == current_name:
+                var = v
+            if v.name == name and v != var:
+                raise exceptions.VariableNameTaken()
+        if not var:
+            raise exceptions.VariableNotFound()
+        idx = self.variables.index(var)
+        self.variables[idx].name = name
+        self.variables[idx].value = value
+        self.variables[idx].is_public = is_public
+        return self.variables[idx]
+
+    def delete_variable(self, name):
+        var = next(filter(lambda v: v.name == name, self.variables), None)
+        if not var:
+            raise exceptions.VariableNotFound()
+        idx = self.variables.index(var)
+        del self.variables[idx]
+
+
+class BanStatus(str, enum.Enum):
+    BANNED = "banned"
+    UNBANNED = "unbanned"
+
+
+class BanType(str, enum.Enum):
+    USER = "user"
+    IP_ADDRESS = "ip_address"
+    HARDWARE_ID = "hardware_id"
+    LICENSE = "license"
+
+
+class DecidedBy(str, enum.Enum):
+    ADMIN = "admin"
+    SYSTEM = "system"
+
+
+class BanDecision:
+    def __init__(
+        self, sequence, ban_id, application_id, status, reason, decided_by, decided_at
+    ):
+        self.sequence = sequence
+        self.ban_id = ban_id
+        self.application_id = application_id
+        self.status = status
+        self.reason = reason
+        self.decided_by = decided_by
+        self.decided_at = decided_at
+
+
+class Ban:
+    def __init__(self, id, application_id, type, identifier, decisions, is_deleted):
+        self.id = id
+        self.application_id = application_id
+        self.type = type
+        self.identifier = identifier
+        self.decisions = decisions
+        self.is_deleted = is_deleted
+        self.events = []
+
+    def _get_next_sequence(self):
+        if not self.decisions:
+            return 1
+        return max(e.sequence for e in self.decisions) + 1
+
+    @property
+    def status(self):
+        if not self.decisions:
+            return BanStatus.BANNED
+        latest = max(self.decisions, key=lambda e: e.sequence)
+        return latest.status
+
+    @property
+    def is_active(self):
+        return self.status == BanStatus.BANNED
+
+    def report(self, reason, decided_by):
+        self.decisions.append(
+            BanDecision(
+                sequence=self._get_next_sequence(),
+                ban_id=self.id,
+                application_id=self.application_id,
+                status=BanStatus.BANNED,
+                reason=reason,
+                decided_by=decided_by,
+                decided_at=datetime.now(UTC),
+            )
+        )
+
+    def unban(self, reason, decided_by):
+        self.decisions.append(
+            BanDecision(
+                sequence=self._get_next_sequence(),
+                ban_id=self.id,
+                application_id=self.application_id,
+                status=BanStatus.UNBANNED,
+                reason=reason,
+                decided_by=decided_by,
+                decided_at=datetime.now(UTC),
+            )
+        )
+
+
+@dataclass
+class ApplicationSettings:
+    allow_anonymous_access: bool
+    enable_token_auth: bool
+    enable_request_signing: bool
+    enable_response_signing: bool
+    enable_legacy_auth: bool
+    use_device_authentication: bool
+
+
+@dataclass()
+class Variable:
+    application_id: UUID
+    name: str
+    value: str
+    is_public: bool
+
+
+class ProcessingStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class StorageStatus(str, enum.Enum):
+    NOT_STORED = "NOT_STORED"
+    STORED_PLAIN = "STORED_PLAIN"
+    STORED_ENCRYPTED = "STORED_ENCRYPTED"
+
+
+class FileSource(str, enum.Enum):
+    DASHBOARD = "DASHBOARD"
+    ADMIN_API = "ADMIN_API"
+
+
+class File:
+    def __init__(
+        self,
+        id,
+        application_id,
+        name,
+        is_public,
+        processing_status,
+        mime_type,
+        original_filename,
+        store_encrypted,
+        size_bytes,
+        storage_path,
+        storage_status,
+        source,
+    ):
+        self.id = id
+        self.application_id = application_id
+        self.name = name
+        self.is_public = is_public
+        self.processing_status = processing_status
+        self.mime_type = mime_type
+        self.original_filename = original_filename
+        self.store_encrypted = store_encrypted
+        self.size_bytes = size_bytes
+        self.storage_path = storage_path
+        self.storage_status = storage_status
+        self.source = source
+        self.events = []
+
+    def mark_pending(self):
+        self.processing_status = ProcessingStatus.PENDING
+
+    def mark_processing(self):
+        self.processing_status = ProcessingStatus.PROCESSING
+
+    def mark_completed(self):
+        self.processing_status = ProcessingStatus.COMPLETED
+
+    def mark_failed(self):
+        self.processing_status = ProcessingStatus.FAILED
+
+    def mark_stored_plain(self, storage_path, size_bytes):
+        self.storage_path = storage_path
+        self.size_bytes = size_bytes
+        self.storage_status = StorageStatus.STORED_PLAIN
+        self.mark_completed()
+
+    def mark_stored_encrypted(self, size_bytes):
+        self.size_bytes = size_bytes
+        self.storage_status = StorageStatus.STORED_ENCRYPTED
+        self.mark_completed()
+
+
+class Credentials(abc.ABC):
+    def __init__(self, type):
+        self.type = type
+
+    @abc.abstractmethod
+    def anonymized(self):
+        pass
+
+
+class UsernamePasswordCredentials(Credentials):
+    def __init__(self, username, password):
+        super().__init__("username_password")
+        self.username = username
+        self.password = password
+
+    def anonymized(self):
+        return UsernamePasswordCredentials(
+            username=f"{self.username}_deleted_{uuid4().hex[:8]}",
+            password=self.password,
+        )
+
+
+class LicenseCodeCredentials(Credentials):
+    def __init__(self, license_code):
+        super().__init__("license_code")
+        self.license_code = license_code
+
+    def anonymized(self):
+        return LicenseCodeCredentials(
+            license_code=f"{self.license_code}_deleted_{uuid4().hex[:8]}"
+        )
+
+
+class Device:
+    def __init__(self, id, user_id, application_id, hardware_id, registered_at):
+        self.id = id
+        self.hardware_id = hardware_id
+        self.user_id = user_id
+        self.application_id = application_id
+        self.registered_at = registered_at
+
+
+class KnownIpAddress:
+    def __init__(self, id, user_id, application_id, ip_address, last_seen_at):
+        self.id = id
+        self.user_id = user_id
+        self.application_id = application_id
+        self.ip_address = ip_address
+        self.last_seen_at = last_seen_at
+
+    def update_last_seen_at(self, last_seen_at):
+        self.last_seen_at = last_seen_at
+
+
+class User:
+    def __init__(
+        self,
+        id,
+        application_id,
+        credentials,
+        allowed_number_of_devices,
+        allowed_number_of_simultaneous_sessions,
+        registered_devices,
+        known_ip_addresses,
+        membership,
+        is_deleted,
+    ):
+        self.id = id
+        self.application_id = application_id
+        self.credentials = credentials
+        self.allowed_number_of_devices = allowed_number_of_devices
+        self.allowed_number_of_simultaneous_sessions = (
+            allowed_number_of_simultaneous_sessions
+        )
+        self.registered_devices = registered_devices
+        self.known_ip_addresses = known_ip_addresses
+        self.membership = membership
+        self.is_deleted = is_deleted
+        self.events = []
+
+    def register_device(self, hardware_id):
+        if len(self.registered_devices) >= self.allowed_number_of_devices:
+            raise exceptions.MaximumNumberOfDevicesReached()
+        if any(d.hardware_id == hardware_id for d in self.registered_devices):
+            raise exceptions.DeviceAlreadyRegistered()
+        device = Device(
+            uuid4(), self.id, self.application_id, hardware_id, datetime.now(UTC)
+        )
+        self.registered_devices.append(device)
+        return device
+
+    def get_registered_device_by_hardware_id(self, hardware_id):
+        return next(
+            filter(lambda d: d.hardware_id == hardware_id, self.registered_devices),
+            None,
+        )
+
+    def unregister_device(self, device_id, session_repository):
+        device = next(
+            filter(lambda d: d.id == device_id, self.registered_devices), None
+        )
+        if not device:
+            raise exceptions.DeviceNotRegistered()
+        active_sessions = session_repository.get_active_sessions_for_user(self.id)
+        sessions_to_delete = [s for s in active_sessions if s.device_id == device_id]
+        for session in sessions_to_delete:
+            session_repository.delete(session)
+        self.registered_devices.remove(device)
+
+    def anonymize_credentials(self):
+        self.credentials = self.credentials.anonymized()
+
+    def record_ip_address(self, ip_address):
+        now = datetime.now(UTC)
+        existing_ip = next(
+            (kip for kip in self.known_ip_addresses if kip.ip_address == ip_address),
+            None,
+        )
+        if existing_ip:
+            existing_ip.update_last_seen_at(now)
+        else:
+            new_known_ip = KnownIpAddress(
+                uuid4(), self.application_id, self.id, ip_address, now
+            )
+            self.known_ip_addresses.append(new_known_ip)
+
+
+class Membership:
+    def __init__(
+        self, id, user_id, application_id, adjustments, active_until, is_lifetime
+    ):
+        self.id = id
+        self.user_id = user_id
+        self.application_id = application_id
+        self.adjustments = adjustments
+        self.active_until = active_until
+        self.is_lifetime = is_lifetime
+
+    @property
+    def is_active(self):
+        if self.is_lifetime:
+            return True
+        if self.active_until is None:
+            return False
+        return self.active_until >= datetime.now(UTC)
+
+    def adjust(self, adjustment):
+        if self.is_lifetime and not adjustment.revokes_lifetime_access:
+            raise exceptions.NoUpgradePossible()
+        self.adjustments.append(adjustment)
+        if adjustment.grants_lifetime_access:
+            self.is_lifetime = True
+            self.active_until = None
+        elif adjustment.revokes_lifetime_access:
+            self.is_lifetime = False
+        if adjustment.minutes is not None:
+            if self.is_active:
+                base_time = self.active_until
+            else:
+                base_time = adjustment.occurred_at
+            duration_delta = timedelta(minutes=adjustment.minutes)
+            new_active_until = base_time + duration_delta
+            if new_active_until < adjustment.occurred_at:
+                new_active_until = adjustment.occurred_at
+            self.active_until = new_active_until
+
+
+class MembershipAdjustment(abc.ABC):
+    def __init__(
+        self,
+        id,
+        membership_id,
+        application_id,
+        type,
+        occurred_at,
+        minutes,
+        grants_lifetime_access,
+        revokes_lifetime_access,
+    ):
+        if grants_lifetime_access and revokes_lifetime_access:
+            raise ValueError(
+                "An adjustment cannot both grant and revoke lifetime access."
+            )
+        self.id = id
+        self.membership_id = membership_id
+        self.application_id = application_id
+        self.type = type
+        self.occurred_at = occurred_at
+        self.minutes = minutes
+        self.grants_lifetime_access = grants_lifetime_access
+        self.revokes_lifetime_access = revokes_lifetime_access
+
+
+class MembershipLicenseAdjustment(MembershipAdjustment):
+    def __init__(self, id, application_id, membership_id, license, occurred_at):
+        grants_lifetime = license.limited_to_minutes is None
+        super().__init__(
+            id,
+            membership_id,
+            application_id,
+            "license",
+            occurred_at,
+            minutes=license.limited_to_minutes,
+            grants_lifetime_access=grants_lifetime,
+            revokes_lifetime_access=False,
+        )
+        self.license = license
+
+
+class MembershipAdminBulkAdjustment(MembershipAdjustment):
+    def __init__(
+        self,
+        id,
+        application_id,
+        membership_id,
+        adjustment_delta_minutes,
+        set_lifetime,
+        remove_lifetime,
+        occurred_at,
+        reason,
+    ):
+        super().__init__(
+            id,
+            membership_id,
+            application_id,
+            "bulk",
+            occurred_at,
+            minutes=adjustment_delta_minutes,
+            grants_lifetime_access=set_lifetime,
+            revokes_lifetime_access=remove_lifetime,
+        )
+        self.adjustment_delta_minutes = adjustment_delta_minutes
+        self.set_lifetime = set_lifetime
+        self.remove_lifetime = remove_lifetime
+        self.reason = reason
+
+
+class MembershipAdminApiAdjustment(MembershipAdjustment):
+    def __init__(
+        self, id, application_id, membership_id, adjustment_delta_minutes, occurred_at
+    ):
+        super().__init__(
+            id,
+            membership_id,
+            application_id,
+            "admin_api",
+            occurred_at,
+            minutes=adjustment_delta_minutes,
+            grants_lifetime_access=False,
+            revokes_lifetime_access=False,
+        )
+        self.adjustment_delta_minutes = adjustment_delta_minutes
+
+
+class LicenseDeletedMembershipAdjustment(MembershipAdjustment):
+    def __init__(
+        self,
+        id,
+        application_id,
+        membership_id,
+        license_id,
+        license_limited_to_minutes,
+        occurred_at,
+    ):
+        revokes_lifetime = license_limited_to_minutes is None
+        minutes_to_remove = (
+            -license_limited_to_minutes
+            if license_limited_to_minutes is not None
+            else None
+        )
+        super().__init__(
+            id,
+            membership_id,
+            application_id,
+            "license_deleted",
+            occurred_at,
+            minutes=minutes_to_remove,
+            grants_lifetime_access=False,
+            revokes_lifetime_access=revokes_lifetime,
+        )
+        self.license_id = license_id
+        self.license_limited_to_minutes = license_limited_to_minutes
+
+
+class UserVariable:
+    def __init__(self, id, application_id, user_id, name, value):
+        self.id = id
+        self.application_id = application_id
+        self.user_id = user_id
+        self.name = name
+        self.value = value
+        self.events = []
+
+
+class License:
+    def __init__(
+        self,
+        id,
+        application_id,
+        code,
+        is_credentials_license,
+        limited_to_minutes,
+        activated,
+        is_deleted,
+    ):
+        self.id = id
+        self.application_id = application_id
+        self.code = code
+        self.is_credentials_license = is_credentials_license
+        self.limited_to_minutes = limited_to_minutes
+        self.activated = activated
+        self.is_deleted = is_deleted
+        self.events = []
+
+
+class AuthMethod(str, enum.Enum):
+    TOKEN_AUTH = "token_auth"
+    LEGACY_AUTH = "legacy_auth"
+
+
+class Session:
+    def __init__(
+        self,
+        session_token,
+        application_id,
+        user_id,
+        issued_at,
+        expires_at,
+        ip_address,
+        user_agent,
+        auth_method,
+        device_id,
+    ):
+        self.session_token = session_token
+        self.application_id = application_id
+        self.user_id = user_id
+        self.issued_at = issued_at
+        self.expires_at = expires_at
+        self.ip_address = ip_address
+        self.user_agent = user_agent
+        self.auth_method = auth_method
+        self.device_id = device_id
+        self.events = []
+
+
+@dataclass
+class RequestSignatureData:
+    signature: str
+    timestamp: datetime
+    nonce: str
+
+
+@dataclass
+class CanonicalRequest:
+    http_method: str
+    request_path: str
+    query_string: str
+    sorted_headers: str
+    body_hash: str
+    timestamp: datetime
+    nonce: str
+
+    def to_canonical_string(self):
+        timestamp_unix = str(int(self.timestamp.timestamp()))
+        return f"""{self.http_method}
+{self.request_path}
+{self.query_string}
+{self.sorted_headers}
+{self.body_hash}
+{timestamp_unix}
+{self.nonce}"""
+
+
+@dataclass
+class ResponseSignatureData:
+    signature: str
+    timestamp: datetime
+
+
+@dataclass
+class CanonicalResponse:
+    status_code: int
+    body_hash: str
+    timestamp: datetime
+    request_signature_data: RequestSignatureData | None
+
+    def to_canonical_string(self):
+        timestamp_unix = str(int(self.timestamp.timestamp()))
+        if self.request_signature_data:
+            request_signature_timestamp_unix = str(
+                int(self.request_signature_data.timestamp.timestamp())
+            )
+            return f"""{self.status_code}
+{self.body_hash}
+{self.request_signature_data.signature}
+{request_signature_timestamp_unix}
+{self.request_signature_data.nonce}
+{timestamp_unix}"""
+        else:
+            return f"{self.status_code}\n{self.body_hash}\n{timestamp_unix}"
+
+
+def authenticate_application(identified_application, api_secret):
+    if identified_application.keys.api_secret != api_secret:
+        raise exceptions.InvalidApplicationKeys()
+    return identified_application
+
+
+def authenticate_user(authenticated_application, session_token, session_repository):
+    application = authenticated_application
+    if (
+        not application.settings.enable_token_auth
+        and not application.settings.enable_legacy_auth
+    ):
+        raise exceptions.AuthMethodDisabled()
+    session = session_repository.get(session_token)
+    if not session:
+        raise exceptions.InvalidSessionToken()
+    if session.expires_at < datetime.now(session.expires_at.tzinfo):
+        raise exceptions.SessionExpired()
+    if session.application_id != application.id:
+        raise exceptions.InvalidSessionToken()
+    if (
+        session.auth_method == AuthMethod.TOKEN_AUTH
+        and not application.settings.enable_token_auth
+    ):
+        raise exceptions.AuthMethodDisabled()
+    if (
+        session.auth_method == AuthMethod.LEGACY_AUTH
+        and not application.settings.enable_legacy_auth
+    ):
+        raise exceptions.AuthMethodDisabled()
+    return session
+
+
+def verify_request_signature(
+    application, signature_data, canonical_request, signature_provider, nonce_manager
+):
+    if not application.settings.enable_request_signing:
+        raise exceptions.RequestSigningDisabled()
+    now = datetime.now(UTC)
+    window = timedelta(seconds=REQUEST_SIGNING_WINDOW_SECONDS)
+    if abs(now - signature_data.timestamp) > window:
+        raise exceptions.SignatureTimestampOutOfWindow()
+    if nonce_manager.is_nonce_used(signature_data.nonce):
+        raise exceptions.NonceAlreadyUsed()
+    canonical_string = canonical_request.to_canonical_string()
+    expected_signature = signature_provider.generate_signature(
+        canonical_string, application.keys.request_signing_key
+    )
+    if not signature_provider.verify_signature(
+        expected_signature, signature_data.signature
+    ):
+        raise exceptions.InvalidRequestSignature()
+    expires_at = now + window
+    nonce_manager.store_nonce(signature_data.nonce, expires_at)
+
+
+def generate_response_signature(application, canonical_response, signature_provider):
+    if not application.settings.enable_response_signing:
+        raise exceptions.ResponseSigningDisabled()
+    if (
+        application.settings.enable_request_signing
+        and canonical_response.request_signature_data is None
+    ):
+        raise exceptions.MissingRequestSignature()
+    canonical_string = canonical_response.to_canonical_string()
+    signature = signature_provider.generate_signature(
+        canonical_string, application.keys.response_signing_key
+    )
+    return ResponseSignatureData(
+        signature=signature, timestamp=canonical_response.timestamp
+    )
+
+
+def activate_license(license, user):
+    if license.activated:
+        raise exceptions.LicenseAlreadyActivated()
+    adjustment = MembershipLicenseAdjustment(
+        uuid4(), user.application_id, user.membership.id, license, datetime.now(UTC)
+    )
+    user.membership.adjust(adjustment)
+    license.activated = True
+    return adjustment
+
+
+def bulk_adjust_memberships(
+    users, adjustment_delta_minutes, set_lifetime, remove_lifetime, reason
+):
+    if not users:
+        return []
+    if set_lifetime and remove_lifetime:
+        raise exceptions.InvalidMembershipAdjustmentRequest(
+            "Cannot set and remove lifetime at the same time"
+        )
+    if adjustment_delta_minutes is not None and set_lifetime:
+        raise exceptions.InvalidMembershipAdjustmentRequest(
+            "Cannot set both adjustment delta minutes and lifetime"
+        )
+    occurred_at = datetime.now(UTC)
+    adjustments = []
+    for user in users:
+        adjustment = MembershipAdminBulkAdjustment(
+            id=uuid4(),
+            application_id=user.application_id,
+            membership_id=user.membership.id,
+            adjustment_delta_minutes=adjustment_delta_minutes,
+            set_lifetime=set_lifetime,
+            remove_lifetime=remove_lifetime,
+            occurred_at=occurred_at,
+            reason=reason,
+        )
+        try:
+            user.membership.adjust(adjustment)
+            adjustments.append(adjustment)
+        except exceptions.NoUpgradePossible:
+            continue
+    return adjustments
+
+
+def store_file_from_temp(file, storage, temp_path):
+    if file.processing_status != ProcessingStatus.PROCESSING:
+        raise exceptions.InvalidFileProcessingStatus()
+    storage_path, size_bytes = storage.move_to_storage(temp_path)
+    file.mark_stored_plain(storage_path, size_bytes)
+    return file
+
+
+def encrypt_file(file, application_keys, file_storage, file_crypto):
+    if file.processing_status != ProcessingStatus.PROCESSING:
+        raise exceptions.InvalidFileProcessingStatus()
+    file_bytes = file_storage.retrieve(file.storage_path)
+    encrypted_file_bytes = file_crypto.encrypt_file(
+        file_bytes, application_keys.files_encryption_key
+    )
+    file_storage.replace(file.storage_path, encrypted_file_bytes)
+    file.mark_stored_encrypted(len(encrypted_file_bytes))
+    return file
+
+
+def decrypt_file(file, application_keys, file_storage, file_crypto):
+    if file.processing_status != ProcessingStatus.PROCESSING:
+        raise exceptions.InvalidFileProcessingStatus()
+    encrypted_file_bytes = file_storage.retrieve(file.storage_path)
+    decrypted_file_bytes = file_crypto.decrypt_file(
+        encrypted_file_bytes, application_keys.files_encryption_key
+    )
+    file_storage.replace(file.storage_path, decrypted_file_bytes)
+    file.mark_stored_plain(file.storage_path, len(decrypted_file_bytes))
+    return file
+
+
+def login(
+    application,
+    user,
+    duration_in_seconds,
+    ip_address,
+    user_agent,
+    auth_method,
+    hardware_id,
+    session_repository,
+):
+    if application.settings.use_device_authentication:
+        if hardware_id is None:
+            raise exceptions.DeviceAuthenticationRequired()
+        device = user.get_registered_device_by_hardware_id(hardware_id)
+        if not device:
+            device = user.register_device(hardware_id)
+        active_sessions = session_repository.get_active_sessions_for_user(user.id)
+        sessions_to_revoke = [s for s in active_sessions if s.device_id == device.id]
+        for session in sessions_to_revoke:
+            session_repository.delete(session)
+            active_sessions.remove(session)
+        if len(active_sessions) >= user.allowed_number_of_simultaneous_sessions:
+            raise exceptions.MaximumNumberOfSimultaneousSessionsReached()
+        device_id = device.id
+    else:
+        device_id = None
+    if not user.membership.is_active:
+        raise exceptions.InactiveMembership()
+    issued_at = datetime.now(UTC)
+    expires_at = issued_at + timedelta(seconds=duration_in_seconds)
+    if not user.membership.is_lifetime:
+        expires_at = min(expires_at, user.membership.active_until)
+    session_token = secrets.token_urlsafe(32)
+    return Session(
+        session_token,
+        user.application_id,
+        user.id,
+        issued_at,
+        expires_at,
+        ip_address,
+        user_agent,
+        auth_method,
+        device_id,
+    )
+
+
+def logout(session_token, session_repository):
+    session = session_repository.get(session_token)
+    if session:
+        session_repository.delete(session)
+
+
+def ban_user(user, reason, decided_by, session_repository, ban_repository):
+    from . import factories
+
+    user_ban = factories.ban_factory(
+        user.application_id, BanType.USER, str(user.id), reason, decided_by
+    )
+    revoke_all_user_sessions(user, session_repository)
+    other_bans = _ban_all_user_identifiers(user, reason, decided_by, ban_repository)
+    return [user_ban] + other_bans
+
+
+def reban_user(user_ban, user, reason, decided_by, session_repository, ban_repository):
+    user_ban.report(reason, decided_by)
+    revoke_all_user_sessions(user, session_repository)
+    other_bans = _ban_all_user_identifiers(user, reason, decided_by, ban_repository)
+    return [user_ban] + other_bans
+
+
+def revoke_all_user_sessions(user, session_repository):
+    active_sessions = session_repository.get_active_sessions_for_user(user.id)
+    for session in active_sessions:
+        session_repository.delete(session)
+
+
+def _ban_all_user_identifiers(user, reason, decided_by, ban_repository):
+    related_reason = (
+        f"Banned due to association with user {user.id} (Original reason: {reason})"
+    )
+    ip_addresses = [known_ip.ip_address for known_ip in user.known_ip_addresses]
+    hardware_ids = [device.hardware_id for device in user.registered_devices]
+    existing_ip_bans = {
+        ban.identifier: ban
+        for ban in ban_repository.get_ip_address_bans(user.application_id, ip_addresses)
+    }
+    existing_hardware_bans = {
+        ban.identifier: ban
+        for ban in ban_repository.get_hardware_id_bans(
+            user.application_id, hardware_ids
+        )
+    }
+    bans = []
+    for known_ip in user.known_ip_addresses:
+        ip_address_ban = existing_ip_bans.get(known_ip.ip_address)
+        if not ip_address_ban:
+            ip_address_ban = ban_ip_address(
+                user.application_id, known_ip.ip_address, related_reason, decided_by
+            )
+            bans.append(ip_address_ban)
+        else:
+            ip_address_ban.report(related_reason, decided_by)
+    for registered_device in user.registered_devices:
+        hardware_id_ban = existing_hardware_bans.get(registered_device.hardware_id)
+        if not hardware_id_ban:
+            hardware_id_ban = ban_hardware_id(
+                user.application_id,
+                registered_device.hardware_id,
+                related_reason,
+                decided_by,
+            )
+            bans.append(hardware_id_ban)
+        else:
+            hardware_id_ban.report(related_reason, decided_by)
+    return bans
+
+
+def ban_ip_address(application_id, ip_address, reason, decided_by):
+    from . import factories
+
+    ban = factories.ban_factory(
+        application_id, BanType.IP_ADDRESS, ip_address, reason, decided_by
+    )
+    return ban
+
+
+def ban_hardware_id(application_id, hardware_id, reason, decided_by):
+    from . import factories
+
+    ban = factories.ban_factory(
+        application_id, BanType.HARDWARE_ID, hardware_id, reason, decided_by
+    )
+    return ban
+
+
+def ban_license(application_id, license_id, reason, decided_by):
+    from . import factories
+
+    ban = factories.ban_factory(
+        application_id, BanType.LICENSE, str(license_id), reason, decided_by
+    )
+    return ban
+
+
+def check_and_cross_ban_all_identifiers_in_request(
+    application_id,
+    ip_address,
+    hardware_id,
+    user,
+    license_id,
+    session_repository,
+    ban_repository,
+    reason_hint,
+):
+    existing_bans = ban_repository.get_bans_for_cross_ban(
+        application_id, ip_address, hardware_id, user.id if user else None, license_id
+    )
+    banned_identifiers = []
+    active_ip_ban = None
+    active_hardware_ban = None
+    active_user_ban = None
+    active_license_ban = None
+    existing_ip_ban = None
+    existing_hardware_ban = None
+    existing_user_ban = None
+    existing_license_ban = None
+    for ban in existing_bans:
+        if (
+            ban.type == BanType.IP_ADDRESS
+            and ip_address
+            and ban.identifier == ip_address
+        ):
+            existing_ip_ban = ban
+            if ban.is_active:
+                active_ip_ban = ban
+                banned_identifiers.append(f"IP address {ip_address}")
+        elif (
+            ban.type == BanType.HARDWARE_ID
+            and hardware_id
+            and ban.identifier == hardware_id
+        ):
+            existing_hardware_ban = ban
+            if ban.is_active:
+                active_hardware_ban = ban
+                banned_identifiers.append(f"hardware ID {hardware_id}")
+        elif ban.type == BanType.USER and user and ban.identifier == str(user.id):
+            existing_user_ban = ban
+            if ban.is_active:
+                active_user_ban = ban
+                banned_identifiers.append(f"user {user.id}")
+        elif (
+            ban.type == BanType.LICENSE
+            and license_id
+            and ban.identifier == str(license_id)
+        ):
+            existing_license_ban = ban
+            if ban.is_active:
+                active_license_ban = ban
+                banned_identifiers.append(f"license {license_id}")
+    if not banned_identifiers:
+        return "not_banned", []
+    reason = f"Used together with banned {", ".join(banned_identifiers)}" + (
+        f" ({reason_hint})" if reason_hint else ""
+    )
+    affected_bans = []
+    if ip_address and not active_ip_ban:
+        if existing_ip_ban:
+            existing_ip_ban.report(reason, DecidedBy.SYSTEM)
+            affected_bans.append(existing_ip_ban)
+        else:
+            new_ban = ban_ip_address(
+                application_id, ip_address, reason, DecidedBy.SYSTEM
+            )
+            affected_bans.append(new_ban)
+    if hardware_id and not active_hardware_ban:
+        if existing_hardware_ban:
+            existing_hardware_ban.report(reason, DecidedBy.SYSTEM)
+            affected_bans.append(existing_hardware_ban)
+        else:
+            new_ban = ban_hardware_id(
+                application_id, hardware_id, reason, DecidedBy.SYSTEM
+            )
+            affected_bans.append(new_ban)
+    if user and not active_user_ban:
+        if existing_user_ban:
+            affected_bans.extend(
+                reban_user(
+                    existing_user_ban,
+                    user,
+                    reason,
+                    DecidedBy.SYSTEM,
+                    session_repository,
+                    ban_repository,
+                )
+            )
+        else:
+            affected_bans.extend(
+                ban_user(
+                    user, reason, DecidedBy.SYSTEM, session_repository, ban_repository
+                )
+            )
+    if license_id and not active_license_ban:
+        if existing_license_ban:
+            existing_license_ban.report(reason, DecidedBy.SYSTEM)
+            affected_bans.append(existing_license_ban)
+        else:
+            new_ban = ban_license(application_id, license_id, reason, DecidedBy.SYSTEM)
+            affected_bans.append(new_ban)
+    return "banned", affected_bans

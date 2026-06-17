@@ -1,0 +1,9 @@
+from typing import Protocol
+from authgate.domain import events
+
+
+class BackgroundWorker(Protocol):
+    def queue_event_handler(self, event, handler_key): ...
+class PasswordHasher(Protocol):
+    def hash(self, password): ...
+    def verify(self, password, hashed_password): ...

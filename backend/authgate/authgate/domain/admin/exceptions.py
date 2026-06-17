@@ -1,0 +1,2 @@
+class AlreadyOnboarded(Exception):
+    pass

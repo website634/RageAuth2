@@ -1,0 +1,33 @@
+from typing import Callable
+from fastapi import APIRouter, Depends, FastAPI
+from authgate.entrypoints.fastapi import pydantic_models
+from . import endpoints
+from .dependencies import auth
+
+
+def create_app(auth_dependency: Callable):
+    router = APIRouter(
+        dependencies=[Depends(auth_dependency)],
+        responses={
+            401: {
+                "description": "Authorization Error",
+                "model": pydantic_models.HTTPExceptionResponse,
+            }
+        },
+    )
+    router.include_router(endpoints.application.router, prefix="/applications")
+    router.include_router(endpoints.license.router, prefix="/applications")
+    router.include_router(endpoints.variable.router, prefix="/applications")
+    router.include_router(endpoints.user.router, prefix="/applications")
+    router.include_router(endpoints.file.router, prefix="/applications")
+    router.include_router(endpoints.ban.router, prefix="/applications")
+    router.include_router(endpoints.admin_settings.router, prefix="/admin_settings")
+    router.include_router(endpoints.onboarding.router, prefix="/onboarding")
+    router.include_router(endpoints.tasks.router, prefix="/tasks")
+
+    app = FastAPI()
+    app.include_router(router)
+
+    app.include_router(auth.router, prefix="/auth")
+
+    return app

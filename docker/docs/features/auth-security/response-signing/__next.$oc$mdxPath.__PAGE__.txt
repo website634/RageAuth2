@@ -1,0 +1,100 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+9:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+a:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+1b:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+1c:"$Sreact.suspense"
+5:Tcf2,## Response Signing
+
+Verify that API responses come from your Authgate server and haven't been tampered with.
+
+Response signing adds cryptographic signatures to all responses from Authgate. This lets your application verify that the data it receives is authentic and hasn't been modified by attackers.
+
+## Why Use Response Signing?
+
+Response signing protects against two types of attacks:
+
+1. **Response Tampering**: Nobody can modify the response data after it leaves your Authgate server
+2. **Man-in-the-Middle**: Attackers can't inject fake responses even if they intercept the connection
+
+Response signing is especially useful when combined with [Request Signing](./request-signing) to create a fully secured two-way communication channel.
+
+## How It Works
+
+When response signing is enabled, Authgate automatically:
+
+1. Generates a signature for each response using your `response_signing_key`
+2. Includes a timestamp showing when the response was created
+3. Optionally binds the response to the original request (when request signing is also enabled)
+4. Adds signature headers (`x-signature` and `x-timestamp`) to the response
+
+Your API client (SDK) then verifies the signature before using the response data.
+
+**All of this happens automatically** - the SDK handles verification for you!
+
+### Response-Request Binding
+
+When both request and response signing are enabled together, Authgate creates a cryptographic binding between each request and its corresponding response. This prevents sophisticated attacks where attackers try to replay or swap responses.
+
+**How the binding works:**
+
+1. Your app sends a signed request with signature, timestamp, and nonce
+2. Authgate processes the request and generates a response
+3. When signing the response, Authgate includes the **original request's signature data** (signature, timestamp, and nonce) in the response signature calculation
+4. Your app verifies that the response signature matches the request it sent
+
+This binding ensures:
+
+- An attacker can't replay an old valid response to a new request
+- An attacker can't swap responses between different requests
+- Each response is cryptographically tied to exactly one request
+
+## Response Signature Format
+
+Each signed response includes two headers:
+
+- **x-signature**: The signature in format `v1,hmac-sha256,<base64url>`
+- **x-timestamp**: UNIX timestamp (epoch seconds) when the response was signed
+
+The signature covers:
+
+- HTTP status code
+- Response body (SHA256 hash)
+- Timestamp
+- Request signature data (if request signing is enabled)
+
+## Enabling/Disabling
+
+Response signing can be enabled or disabled in your application settings in the Authgate dashboard.
+
+- **Enabled**: All responses include cryptographic signatures
+- **Disabled**: Responses are sent without signatures (less secure)
+
+## Important Notes
+
+- **Keep Your Key Secret**: Your `response_signing_key` must be kept secret and secure in your app
+- **Works with Request Signing**: When both request and response signing are enabled, responses are bound to specific requests for maximum security
+- **Time Sync**: Make sure your app's system clock is accurate to validate timestamps correctly
+- **Works With All Auth Methods**: Response signing works alongside [Token Auth](./token-auth), [Legacy Auth](./legacy-auth), and anonymous access0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Response Signing","id":"response-signing","depth":2},{"value":"Why Use Response Signing?","id":"why-use-response-signing","depth":2},{"value":"How It Works","id":"how-it-works","depth":2},{"value":"Response-Request Binding","id":"response-request-binding","depth":3},{"value":"Response Signature Format","id":"response-signature-format","depth":2},{"value":"Enabling/Disabling","id":"enablingdisabling","depth":2},{"value":"Important Notes","id":"important-notes","depth":2}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Response Signing","filePath":"content/features/auth-security/response-signing.mdx","timestamp":1766573833000},"sourceCode":"$5","children":["$L6","$L7"]}]]}]}],null,"$L8"]}],"loading":null,"isPartial":false}
+6:["$","div",null,{"id":"nextra-skip-nav"}]
+7:["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"response-signing","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Response Signing",["$","$L9",null,{"id":"response-signing"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Verify that API responses come from your Authgate server and haven’t been tampered with."}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Response signing adds cryptographic signatures to all responses from Authgate. This lets your application verify that the data it receives is authentic and hasn’t been modified by attackers."}],"\n",["$","h2",null,{"id":"why-use-response-signing","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Why Use Response Signing?",["$","$L9",null,{"id":"why-use-response-signing"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Response signing protects against two types of attacks:"}],"\n",["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Response Tampering"}],": Nobody can modify the response data after it leaves your Authgate server"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Man-in-the-Middle"}],": Attackers can’t inject fake responses even if they intercept the connection"]}],"\n"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["Response signing is especially useful when combined with ",["$","$La",null,{"href":"./request-signing","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Request Signing"}]," to create a fully secured two-way communication channel."]}],"\n",["$","h2",null,{"id":"how-it-works","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["How It Works",["$","$L9",null,{"id":"how-it-works"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When response signing is enabled, Authgate automatically:"}],"\n",["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["Generates a signature for each response using your ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"response_signing_key"}]]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Includes a timestamp showing when the response was created"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Optionally binds the response to the original request (when request signing is also enabled)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["Adds signature headers (",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"x-signature"}]," and ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"x-timestamp"}],") to the response"]}],"\n"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Your API client (SDK) then verifies the signature before using the response data."}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":[["$","strong",null,{"children":"All of this happens automatically"}]," - the SDK handles verification for you!"]}],"\n",["$","h3",null,{"id":"response-request-binding","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Response-Request Binding","$Lb"]}],"\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15","\n","$L16","\n","$L17","\n","$L18","\n","$L19","\n","$L1a"]}]
+8:["$","$L1b",null,{"children":["$","$1c",null,{"name":"Next.MetadataOutlet","children":"$@1d"}]}]
+b:["$","$L9",null,{"id":"response-request-binding"}]
+c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When both request and response signing are enabled together, Authgate creates a cryptographic binding between each request and its corresponding response. This prevents sophisticated attacks where attackers try to replay or swap responses."}]
+d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"How the binding works:"}]}]
+e:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Your app sends a signed request with signature, timestamp, and nonce"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Authgate processes the request and generates a response"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":["When signing the response, Authgate includes the ",["$","strong",null,{"children":"original request’s signature data"}]," (signature, timestamp, and nonce) in the response signature calculation"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Your app verifies that the response signature matches the request it sent"}],"\n"]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"This binding ensures:"}]
+10:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"An attacker can’t replay an old valid response to a new request"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"An attacker can’t swap responses between different requests"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Each response is cryptographically tied to exactly one request"}],"\n"]}]
+11:["$","h2",null,{"id":"response-signature-format","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Response Signature Format",["$","$L9",null,{"id":"response-signature-format"}]]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Each signed response includes two headers:"}]
+13:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"x-signature"}],": The signature in format ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"v1,hmac-sha256,<base64url>"}]]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"x-timestamp"}],": UNIX timestamp (epoch seconds) when the response was signed"]}],"\n"]}]
+14:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The signature covers:"}]
+15:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"HTTP status code"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Response body (SHA256 hash)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Timestamp"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Request signature data (if request signing is enabled)"}],"\n"]}]
+16:["$","h2",null,{"id":"enablingdisabling","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Enabling/Disabling",["$","$L9",null,{"id":"enablingdisabling"}]]}]
+17:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Response signing can be enabled or disabled in your application settings in the Authgate dashboard."}]
+18:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Enabled"}],": All responses include cryptographic signatures"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Disabled"}],": Responses are sent without signatures (less secure)"]}],"\n"]}]
+19:["$","h2",null,{"id":"important-notes","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Important Notes",["$","$L9",null,{"id":"important-notes"}]]}]
+1a:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Keep Your Key Secret"}],": Your ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"response_signing_key"}]," must be kept secret and secure in your app"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Works with Request Signing"}],": When both request and response signing are enabled, responses are bound to specific requests for maximum security"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Time Sync"}],": Make sure your app’s system clock is accurate to validate timestamps correctly"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Works With All Auth Methods"}],": Response signing works alongside ",["$","$La",null,{"href":"./token-auth","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Token Auth"}],", ",["$","$La",null,{"href":"./legacy-auth","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Legacy Auth"}],", and anonymous access"]}],"\n"]}]
+1d:null

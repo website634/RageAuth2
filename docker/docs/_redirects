@@ -1,0 +1,2 @@
+# Redirect from index to introduction
+/ /introduction 301

@@ -1,0 +1,233 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+9:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+3c:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+3d:"$Sreact.suspense"
+5:T1653,---
+title: "Ban System"
+description: "Protect your application by blocking malicious users, IP addresses, and devices"
+---
+
+# Ban System
+
+The Ban System helps you protect your application by blocking access from unwanted users, IP addresses, hardware IDs, or licenses. When you ban someone, they are immediately locked out and cannot access your application anymore.
+
+## What Can Be Banned?
+
+Authgate supports four types of bans:
+
+- **Users** - Block a specific user account
+- **IP Addresses** - Block requests from a specific IP address
+- **Hardware IDs** - Block a specific device (computer/machine)
+- **Licenses** - Block a specific license key
+
+## How Banning Works
+
+### Banning a User
+
+When you ban a user from your admin panel:
+
+1. The user is immediately logged out from all devices
+2. All their active sessions are terminated
+3. Their IP addresses and hardware IDs are automatically banned too (cross-banning)
+4. They cannot log in again until unbanned
+
+This comprehensive approach prevents the banned user from simply logging in from a different device or network.
+
+## Automatic Cross-Banning
+
+Authgate includes intelligent automatic protection that prevents banned entities from circumventing restrictions. The system continuously monitors for banned identifiers and automatically creates new bans when needed.
+
+### When Cross-Banning Happens
+
+Authgate automatically checks for bans and triggers cross-bans during these operations:
+
+**1. Sign Up (Username/Password)**
+
+- Checks: IP address, Hardware ID
+- If either is banned → blocks signup and bans the other identifier
+
+**2. Sign Up with License Code**
+
+- Checks: IP address, Hardware ID, License
+- If any is banned → blocks signup and bans all other identifiers
+
+**3. Login**
+
+- Checks: IP address, Hardware ID, User account
+- If any is banned → blocks login and bans all other identifiers
+
+**4. Every API Request (authenticated users)**
+
+- Checks: IP address, User account
+- If either is banned → blocks request and bans the other identifier
+
+**5. License Activation**
+
+- Checks: IP address, User account, License
+- If any is banned → blocks activation and bans all other identifiers
+
+**6. Anonymous Requests** (if anonymous access is enabled)
+
+- Checks: IP address only
+- If banned → blocks request
+
+### How Cross-Banning Works
+
+When a banned identifier is detected:
+
+1. The request is rejected with a 403 error
+2. All other identifiers in the request are banned
+3. All active sessions for the user are terminated
+4. The system records why the ban was created (e.g., "Used together with banned user 123")
+5. Each ban decision is logged with "System" as the creator
+
+**Example:**
+If you ban a user account, and they try to create a new account from a different IP address but the same hardware ID:
+
+- The system detects the banned hardware ID during signup
+- The signup is blocked
+- Their new IP address is automatically banned
+- The ban reason shows: "Used together with banned hardware ID abc123 (during signup)"
+
+This creates a protective web that makes it difficult for banned entities to regain access.
+
+### What Happens When Banned?
+
+When a banned entity tries to access your application:
+
+- **Sign up attempts** are blocked before account creation
+- **Login attempts** are rejected with a "banned" error
+- **Active sessions** are immediately revoked
+- **API requests** return a 403 Forbidden error with error code `BANNED`
+- Your users see a clear message that access is denied
+
+## Managing Bans
+
+### Admin vs System Bans
+
+Bans in Authgate are created by two different sources:
+
+- **Admin Bans** - Created manually by you through the admin panel
+- **System Bans** - Created automatically during cross-banning when a banned identifier is detected
+
+Both types work identically and can be unbanned or reported the same way. The "Decided By" field in the ban history shows who created each ban decision.
+
+### Creating a Ban (Admin)
+
+**From the Users page:**
+
+1. Navigate to the user's detail page
+2. Click the "Ban" action
+3. Optionally provide a reason (e.g., "Spam", "Abuse", "Fraud")
+4. Confirm the ban
+
+When you ban a user, Authgate automatically:
+
+- Terminates all their active sessions
+- Bans all their known IP addresses
+- Bans all their known hardware IDs
+
+**Creating IP/Hardware ID bans:**
+
+1. Go to the Bans page in your admin panel
+2. Click "Create Ban"
+3. Select the ban type (IP Address or Hardware ID)
+4. Enter the identifier to ban
+5. Optionally provide a reason
+6. Confirm the ban
+
+### Unbanning
+
+You can reverse a ban at any time:
+
+1. Go to the Bans page
+2. Find the ban you want to remove
+3. Click "Unban"
+4. Optionally provide a reason (e.g., "Appeal accepted", "Mistake")
+5. Confirm the unban
+
+The entity will immediately regain access to your application.
+
+### Reporting a Ban
+
+The "report" action serves two purposes:
+
+1. **Re-ban an unbanned entity** - If you previously unbanned someone but need to ban them again, reporting will reactivate the ban
+2. **Track repeated violations** - For active bans, reporting adds another entry to the ban history when you notice new violation attempts
+
+This helps you maintain a complete record of all violations and repeated offense attempts.
+
+## Ban History
+
+Each ban maintains a complete history of all decisions:
+
+- When it was created
+- Who created it (Admin or System)
+- The reason provided
+- Any unban/re-ban actions
+- Timestamps for all changes
+
+This audit trail helps you understand the context behind each ban and track patterns of abuse.
+
+## Integration
+
+When a banned entity tries to access your application, Authgate automatically returns a 403 error with error code `BANNED`.
+
+Your application can catch this error and display an appropriate message to the user.0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"What Can Be Banned?","id":"what-can-be-banned","depth":2},{"value":"How Banning Works","id":"how-banning-works","depth":2},{"value":"Banning a User","id":"banning-a-user","depth":3},{"value":"Automatic Cross-Banning","id":"automatic-cross-banning","depth":2},{"value":"When Cross-Banning Happens","id":"when-cross-banning-happens","depth":3},{"value":"How Cross-Banning Works","id":"how-cross-banning-works","depth":3},{"value":"What Happens When Banned?","id":"what-happens-when-banned","depth":3},{"value":"Managing Bans","id":"managing-bans","depth":2},{"value":"Admin vs System Bans","id":"admin-vs-system-bans","depth":3},{"value":"Creating a Ban (Admin)","id":"creating-a-ban-admin","depth":3},{"value":"Unbanning","id":"unbanning","depth":3},{"value":"Reporting a Ban","id":"reporting-a-ban","depth":3},{"value":"Ban History","id":"ban-history","depth":2},{"value":"Integration","id":"integration","depth":2}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Ban System","description":"Protect your application by blocking malicious users, IP addresses, and devices","filePath":"content/features/bans.mdx","timestamp":1766573833000},"sourceCode":"$5","children":["$L6","$L7"]}]]}]}],null,"$L8"]}],"loading":null,"isPartial":false}
+6:["$","div",null,{"id":"nextra-skip-nav"}]
+7:["$","main",null,{"data-pagefind-body":true,"children":[["$","h1",null,{"className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-bold x:mt-2 x:text-4xl","children":["Ban System","$undefined"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The Ban System helps you protect your application by blocking access from unwanted users, IP addresses, hardware IDs, or licenses. When you ban someone, they are immediately locked out and cannot access your application anymore."}],"\n",["$","h2",null,{"id":"what-can-be-banned","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["What Can Be Banned?",["$","$L9",null,{"id":"what-can-be-banned"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Authgate supports four types of bans:"}],"\n",["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Users"}]," - Block a specific user account"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"IP Addresses"}]," - Block requests from a specific IP address"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Hardware IDs"}]," - Block a specific device (computer/machine)"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Licenses"}]," - Block a specific license key"]}],"\n"]}],"\n",["$","h2",null,{"id":"how-banning-works","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["How Banning Works",["$","$L9",null,{"id":"how-banning-works"}]]}],"\n",["$","h3",null,{"id":"banning-a-user","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Banning a User",["$","$L9",null,{"id":"banning-a-user"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When you ban a user from your admin panel:"}],"\n",["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"The user is immediately logged out from all devices"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"All their active sessions are terminated"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Their IP addresses and hardware IDs are automatically banned too (cross-banning)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"They cannot log in again until unbanned"}],"\n"]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"This comprehensive approach prevents the banned user from simply logging in from a different device or network."}],"\n",["$","h2",null,{"id":"automatic-cross-banning","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Automatic Cross-Banning",["$","$L9",null,{"id":"automatic-cross-banning"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Authgate includes intelligent automatic protection that prevents banned entities from circumventing restrictions. The system continuously monitors for banned identifiers and automatically creates new bans when needed."}],"\n",["$","h3",null,{"id":"when-cross-banning-happens","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["When Cross-Banning Happens","$La"]}],"\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12","\n","$L13","\n","$L14","\n","$L15","\n","$L16","\n","$L17","\n","$L18","\n","$L19","\n","$L1a","\n","$L1b","\n","$L1c","\n","$L1d","\n","$L1e","\n","$L1f","\n","$L20","\n","$L21","\n","$L22","\n","$L23","\n","$L24","\n","$L25","\n","$L26","\n","$L27","\n","$L28","\n","$L29","\n","$L2a","\n","$L2b","\n","$L2c","\n","$L2d","\n","$L2e","\n","$L2f","\n","$L30","\n","$L31","\n","$L32","\n","$L33","\n","$L34","\n","$L35","\n","$L36","\n","$L37","\n","$L38","\n","$L39","\n","$L3a","\n","$L3b"]}]
+8:["$","$L3c",null,{"children":["$","$3d",null,{"name":"Next.MetadataOutlet","children":"$@3e"}]}]
+a:["$","$L9",null,{"id":"when-cross-banning-happens"}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Authgate automatically checks for bans and triggers cross-bans during these operations:"}]
+c:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"1. Sign Up (Username/Password)"}]}]
+d:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Checks: IP address, Hardware ID"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"If either is banned → blocks signup and bans the other identifier"}],"\n"]}]
+e:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"2. Sign Up with License Code"}]}]
+f:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Checks: IP address, Hardware ID, License"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"If any is banned → blocks signup and bans all other identifiers"}],"\n"]}]
+10:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"3. Login"}]}]
+11:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Checks: IP address, Hardware ID, User account"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"If any is banned → blocks login and bans all other identifiers"}],"\n"]}]
+12:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"4. Every API Request (authenticated users)"}]}]
+13:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Checks: IP address, User account"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"If either is banned → blocks request and bans the other identifier"}],"\n"]}]
+14:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"5. License Activation"}]}]
+15:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Checks: IP address, User account, License"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"If any is banned → blocks activation and bans all other identifiers"}],"\n"]}]
+16:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":[["$","strong",null,{"children":"6. Anonymous Requests"}]," (if anonymous access is enabled)"]}]
+17:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Checks: IP address only"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"If banned → blocks request"}],"\n"]}]
+18:["$","h3",null,{"id":"how-cross-banning-works","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["How Cross-Banning Works",["$","$L9",null,{"id":"how-cross-banning-works"}]]}]
+19:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When a banned identifier is detected:"}]
+1a:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"The request is rejected with a 403 error"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"All other identifiers in the request are banned"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"All active sessions for the user are terminated"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The system records why the ban was created (e.g., “Used together with banned user 123”)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Each ban decision is logged with “System” as the creator"}],"\n"]}]
+1b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":[["$","strong",null,{"children":"Example:"}],"\nIf you ban a user account, and they try to create a new account from a different IP address but the same hardware ID:"]}]
+1c:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"The system detects the banned hardware ID during signup"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The signup is blocked"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Their new IP address is automatically banned"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The ban reason shows: “Used together with banned hardware ID abc123 (during signup)”"}],"\n"]}]
+1d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"This creates a protective web that makes it difficult for banned entities to regain access."}]
+1e:["$","h3",null,{"id":"what-happens-when-banned","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["What Happens When Banned?",["$","$L9",null,{"id":"what-happens-when-banned"}]]}]
+1f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When a banned entity tries to access your application:"}]
+20:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Sign up attempts"}]," are blocked before account creation"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Login attempts"}]," are rejected with a “banned” error"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Active sessions"}]," are immediately revoked"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"API requests"}]," return a 403 Forbidden error with error code ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"BANNED"}]]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Your users see a clear message that access is denied"}],"\n"]}]
+21:["$","h2",null,{"id":"managing-bans","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Managing Bans",["$","$L9",null,{"id":"managing-bans"}]]}]
+22:["$","h3",null,{"id":"admin-vs-system-bans","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Admin vs System Bans",["$","$L9",null,{"id":"admin-vs-system-bans"}]]}]
+23:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Bans in Authgate are created by two different sources:"}]
+24:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Admin Bans"}]," - Created manually by you through the admin panel"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"System Bans"}]," - Created automatically during cross-banning when a banned identifier is detected"]}],"\n"]}]
+25:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Both types work identically and can be unbanned or reported the same way. The “Decided By” field in the ban history shows who created each ban decision."}]
+26:["$","h3",null,{"id":"creating-a-ban-admin","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Creating a Ban (Admin)",["$","$L9",null,{"id":"creating-a-ban-admin"}]]}]
+27:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"From the Users page:"}]}]
+28:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Navigate to the user’s detail page"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Click the “Ban” action"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Optionally provide a reason (e.g., “Spam”, “Abuse”, “Fraud”)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Confirm the ban"}],"\n"]}]
+29:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When you ban a user, Authgate automatically:"}]
+2a:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Terminates all their active sessions"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Bans all their known IP addresses"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Bans all their known hardware IDs"}],"\n"]}]
+2b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["$","strong",null,{"children":"Creating IP/Hardware ID bans:"}]}]
+2c:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Go to the Bans page in your admin panel"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Click “Create Ban”"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Select the ban type (IP Address or Hardware ID)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Enter the identifier to ban"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Optionally provide a reason"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Confirm the ban"}],"\n"]}]
+2d:["$","h3",null,{"id":"unbanning","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Unbanning",["$","$L9",null,{"id":"unbanning"}]]}]
+2e:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"You can reverse a ban at any time:"}]
+2f:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"Go to the Bans page"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Find the ban you want to remove"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Click “Unban”"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Optionally provide a reason (e.g., “Appeal accepted”, “Mistake”)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Confirm the unban"}],"\n"]}]
+30:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The entity will immediately regain access to your application."}]
+31:["$","h3",null,{"id":"reporting-a-ban","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-8 x:text-2xl","children":["Reporting a Ban",["$","$L9",null,{"id":"reporting-a-ban"}]]}]
+32:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"The “report” action serves two purposes:"}]
+33:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Re-ban an unbanned entity"}]," - If you previously unbanned someone but need to ban them again, reporting will reactivate the ban"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Track repeated violations"}]," - For active bans, reporting adds another entry to the ban history when you notice new violation attempts"]}],"\n"]}]
+34:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"This helps you maintain a complete record of all violations and repeated offense attempts."}]
+35:["$","h2",null,{"id":"ban-history","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Ban History",["$","$L9",null,{"id":"ban-history"}]]}]
+36:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Each ban maintains a complete history of all decisions:"}]
+37:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":"When it was created"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Who created it (Admin or System)"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"The reason provided"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Any unban/re-ban actions"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Timestamps for all changes"}],"\n"]}]
+38:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"This audit trail helps you understand the context behind each ban and track patterns of abuse."}]
+39:["$","h2",null,{"id":"integration","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Integration",["$","$L9",null,{"id":"integration"}]]}]
+3a:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":["When a banned entity tries to access your application, Authgate automatically returns a 403 error with error code ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"BANNED"}],"."]}]
+3b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Your application can catch this error and display an appropriate message to the user."}]
+3e:null

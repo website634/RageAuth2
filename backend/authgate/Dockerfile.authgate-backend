@@ -1,0 +1,16 @@
+FROM python:3.12-bullseye
+
+COPY ./requirements.txt /authgate/requirements.txt 
+RUN pip install --no-cache-dir -r /authgate/requirements.txt
+RUN pip install --no-cache-dir "uvicorn[standard]"
+
+COPY . /authgate
+WORKDIR /authgate
+
+ENV PYTHONPATH=/authgate
+
+RUN pip install -r /authgate/requirements.txt .
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "uvicorn authgate.entrypoints.asgi:app --host 0.0.0.0 --port 8000 --forwarded-allow-ips='*' --proxy-headers"]

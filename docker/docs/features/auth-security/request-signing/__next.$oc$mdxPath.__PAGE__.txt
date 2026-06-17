@@ -1,0 +1,60 @@
+1:"$Sreact.fragment"
+2:I[72736,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"TOCProvider"]
+3:I[74121,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"Sidebar"]
+4:I[55701,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"ClientWrapper"]
+6:I[91271,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],"HeadingAnchor"]
+14:I[29909,["/docs/_next/static/chunks/2ed8c530e1f03e46.js","/docs/_next/static/chunks/5292252d6dfe694e.js","/docs/_next/static/chunks/dd0dc46275e2f555.js","/docs/_next/static/chunks/5f8c7c8e83f6e912.js"],""]
+15:I[58372,["/docs/_next/static/chunks/eaf04a232c766646.js","/docs/_next/static/chunks/641bb888e409edbc.js"],"OutletBoundary"]
+16:"$Sreact.suspense"
+5:T743,## Request Signing
+
+Protect your API requests from tampering and replay attacks using cryptographic signatures.
+
+Request signing adds an extra layer of security to your API calls. Each request is signed with a secret key that only you and Authgate know. This ensures that requests can't be modified in transit or replayed by attackers.
+
+## Why Use Request Signing?
+
+Request signing protects against three types of attacks:
+
+1. **Tampering**: Nobody can modify your request data while it travels over the network
+2. **Replay Attacks**: Attackers can't capture and replay old requests (each request is only valid once)
+3. **Man-in-the-Middle**: Even if someone intercepts your request, they can't forge new ones without your secret key
+
+## How It Works
+
+When request signing is enabled, the API client (SDK) automatically:
+
+1. Creates a unique signature for each request using your `request_signing_key`
+2. Includes a timestamp and nonce (random number) to prevent replays
+3. Adds these as special headers to the request
+4. Authgate verifies the signature before processing the request
+
+**All of this happens automatically** - you don't need to implement anything yourself!
+
+## Enabling/Disabling
+
+Request signing can be enabled or disabled in your application settings in the Authgate dashboard.
+
+- **Enabled**: All requests must include valid signatures
+- **Disabled**: Requests work without signatures (less secure)
+
+## Important Notes
+
+- **Keep Your Key Secret**: Your `request_signing_key` must be kept secret and secure in your app
+- **10-Second Window**: Signatures are only valid for 10 seconds to prevent replay attacks
+- **Time Sync**: Make sure your app's system clock is accurate (synchronized with NTP)
+- **Works With All Auth Methods**: Request signing works alongside [Token Auth](./token-auth), [Legacy Auth](./legacy-auth), and anonymous access0:{"buildId":"0dqKPZrln9jJakQ6S5J4m","rsc":["$","$1","c",{"children":[["$","div",null,{"className":"x:mx-auto x:flex x:max-w-(--nextra-content-width)","children":["$","$L2",null,{"value":[{"value":"Request Signing","id":"request-signing","depth":2},{"value":"Why Use Request Signing?","id":"why-use-request-signing","depth":2},{"value":"How It Works","id":"how-it-works","depth":2},{"value":"Enabling/Disabling","id":"enablingdisabling","depth":2},{"value":"Important Notes","id":"important-notes","depth":2}],"children":[["$","$L3",null,{}],["$","$L4",null,{"metadata":{"title":"Request Signing","filePath":"content/features/auth-security/request-signing.mdx","timestamp":1766522574000},"sourceCode":"$5","children":[["$","div",null,{"id":"nextra-skip-nav"}],["$","main",null,{"data-pagefind-body":true,"children":[["$","h2",null,{"id":"request-signing","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Request Signing",["$","$L6",null,{"id":"request-signing"}]]}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Protect your API requests from tampering and replay attacks using cryptographic signatures."}],"\n",["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Request signing adds an extra layer of security to your API calls. Each request is signed with a secret key that only you and Authgate know. This ensures that requests can’t be modified in transit or replayed by attackers."}],"\n",["$","h2",null,{"id":"why-use-request-signing","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Why Use Request Signing?","$L7"]}],"\n","$L8","\n","$L9","\n","$La","\n","$Lb","\n","$Lc","\n","$Ld","\n","$Le","\n","$Lf","\n","$L10","\n","$L11","\n","$L12"]}]]}]]}]}],null,"$L13"]}],"loading":null,"isPartial":false}
+7:["$","$L6",null,{"id":"why-use-request-signing"}]
+8:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Request signing protects against three types of attacks:"}]
+9:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Tampering"}],": Nobody can modify your request data while it travels over the network"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Replay Attacks"}],": Attackers can’t capture and replay old requests (each request is only valid once)"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Man-in-the-Middle"}],": Even if someone intercepts your request, they can’t forge new ones without your secret key"]}],"\n"]}]
+a:["$","h2",null,{"id":"how-it-works","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["How It Works",["$","$L6",null,{"id":"how-it-works"}]]}]
+b:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"When request signing is enabled, the API client (SDK) automatically:"}]
+c:["$","ol",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-decimal x:ms-6","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":["Creates a unique signature for each request using your ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"request_signing_key"}]]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Includes a timestamp and nonce (random number) to prevent replays"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Adds these as special headers to the request"}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":"Authgate verifies the signature before processing the request"}],"\n"]}]
+d:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":[["$","strong",null,{"children":"All of this happens automatically"}]," - you don’t need to implement anything yourself!"]}]
+e:["$","h2",null,{"id":"enablingdisabling","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Enabling/Disabling",["$","$L6",null,{"id":"enablingdisabling"}]]}]
+f:["$","p",null,{"className":"x:not-first:mt-[1.25em] x:leading-7","children":"Request signing can be enabled or disabled in your application settings in the Authgate dashboard."}]
+10:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Enabled"}],": All requests must include valid signatures"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Disabled"}],": Requests work without signatures (less secure)"]}],"\n"]}]
+11:["$","h2",null,{"id":"important-notes","className":"x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border","children":["Important Notes",["$","$L6",null,{"id":"important-notes"}]]}]
+12:["$","ul",null,{"className":"x:[:is(ol,ul)_&]:my-[.75em] x:not-first:mt-[1.25em] x:list-disc x:ms-[1.5em]","children":["\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Keep Your Key Secret"}],": Your ",["$","code",null,{"className":"nextra-code","dir":"ltr","children":"request_signing_key"}]," must be kept secret and secure in your app"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"10-Second Window"}],": Signatures are only valid for 10 seconds to prevent replay attacks"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Time Sync"}],": Make sure your app’s system clock is accurate (synchronized with NTP)"]}],"\n",["$","li",null,{"className":"x:my-[.5em]","children":[["$","strong",null,{"children":"Works With All Auth Methods"}],": Request signing works alongside ",["$","$L14",null,{"href":"./token-auth","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Token Auth"}],", ",["$","$L14",null,{"href":"./legacy-auth","className":"x:focus-visible:nextra-focus x:text-primary-600 x:underline x:hover:no-underline x:decoration-from-font x:[text-underline-position:from-font]","children":"Legacy Auth"}],", and anonymous access"]}],"\n"]}]
+13:["$","$L15",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]
+17:null
