@@ -1,0 +1,23 @@
+.local-tools/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node/Next
+node_modules/
+.next/
+
+# .NET
+bin/
+obj/
+*.user
+
+# Local secrets/config
+.env
+.env.*
+!*.example
+secure-loader.json
+secure-loader.local.json

@@ -1,0 +1,20 @@
+{
+  "authgateBaseUrl": "https://your-domain.example/api/integration",
+  "apiKey": "AGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "apiSecret": "env:AUTHGATE_API_SECRET",
+  "requestSigningKeyBase64": "env:AUTHGATE_REQUEST_SIGNING_KEY_B64",
+  "responseSigningKeyBase64": "env:AUTHGATE_RESPONSE_SIGNING_KEY_B64",
+  "pinnedServerCertificateSha256": "",
+  "hardwareIdSalt": "change-this-per-product",
+  "allowInsecureTransportForLocalTesting": false,
+  "requireActiveMembership": true,
+  "waitOnExit": true,
+  "forceLoginOnStart": false,
+  "createLicenseUserOnFirstUse": true,
+  "defaultLoginMode": "license_code",
+  "signatureWindowSeconds": 120,
+  "targetExecutable": "C:\\Path\\To\\YourApp.exe",
+  "targetArguments": "",
+  "workingDirectory": "C:\\Path\\To",
+  "passSessionTokenToChild": false
+}

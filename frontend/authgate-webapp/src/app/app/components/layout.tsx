@@ -5,7 +5,7 @@ import { SCREENSHOT_MODE_HIDE_SIDEBAR } from "@/constants";
 import { SideBarBackdrop } from "./sidebar/side-bar-backdrop";
 import { SideBar } from "./sidebar/sidebar";
 import { TopBar } from "./topbar";
-export function Layout({
+function Layout({
   children
 }: Readonly<{
   children: React.ReactNode;
@@ -22,3 +22,5 @@ export function Layout({
       </main>
     </div>;
 }
+
+export default Layout;

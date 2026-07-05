@@ -34,6 +34,9 @@ export function SideBarContent({
     }, {
       name: "License Types",
       link: "/app/admin/license-types"
+    }, {
+      name: "Resellers",
+      link: "/app/admin/resellers"
     }]
   }, {
     icon: HiFolder,
@@ -56,14 +59,14 @@ export function SideBarContent({
       name: "Bans",
       link: "/app/admin/bans"
     }]
-  }, ...(SCREENSHOT_MODE ? [{
+  }, {
     icon: HiChartBar,
     expanded: false,
     items: [{
       name: "Analytics",
       link: "/app/admin/analytics"
     }]
-  }] : []), {
+  }, {
     icon: HiAdjustmentsHorizontal,
     expanded: false,
     items: [{

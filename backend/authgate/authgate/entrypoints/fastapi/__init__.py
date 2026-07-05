@@ -11,6 +11,7 @@ from authgate.entrypoints.fastapi.api.admin import create_app as create_admin_ap
 from authgate.entrypoints.fastapi.api.integration import (
     create_app as create_integration_app,
 )
+from authgate.entrypoints.fastapi.api.reseller import create_app as create_reseller_app
 from authgate.entrypoints.fastapi.api.ui_admin import create_app as create_ui_admin_app
 from authgate.entrypoints.fastapi.exception_handlers import setup_exception_handlers
 from authgate.service_layer import interfaces
@@ -60,6 +61,17 @@ def app_factory(
     ui_admin_app.dependency_overrides[dependencies._file_crypto] = lambda: file_crypto
     ui_admin_app.dependency_overrides[dependencies._file_storage] = lambda: file_storage
     app.mount("/ui/admin", ui_admin_app, "Admin UI")
+
+    reseller_app = create_reseller_app()
+    setup_exception_handlers(reseller_app)
+    reseller_app.dependency_overrides[dependencies._executor] = lambda: executor
+    reseller_app.dependency_overrides[dependencies._sql_alchemy_unit_of_work] = (
+        lambda: uow_factory()
+    )
+    reseller_app.dependency_overrides[dependencies._password_hasher] = (
+        lambda: password_hasher
+    )
+    app.mount("/reseller", reseller_app, "Reseller")
 
     integration_app = create_integration_app(
         executor=executor,

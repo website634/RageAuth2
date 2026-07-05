@@ -1,5 +1,5 @@
 import type { Viewport } from "next";
-import { Layout } from "./components/layout";
+import Layout from "./components/layout";
 import { ApplicationProvider } from "./providers/application-provider/provider";
 import { AdminSettingsProvider } from "./providers/customer-settings-provider/provider";
 import { OnboardingProvider } from "./providers/onboarding-provider/provider";

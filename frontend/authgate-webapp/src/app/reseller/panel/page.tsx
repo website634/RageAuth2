@@ -1,0 +1,391 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { HiArrowPath, HiClipboard, HiKey, HiPlus, HiPower, HiUser } from "react-icons/hi2";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { clearResellerToken, getResellerToken, resellerApiFetch } from "@/lib/extra-api";
+import { minutesToDHMString } from "@/lib/dhmUtils";
+
+type ResellerMe = {
+  id: string;
+  application_id: string;
+  name: string;
+  username: string;
+  max_keys_total: number | null;
+};
+
+type LicenseType = {
+  id: string;
+  name: string;
+  description: string | null;
+  limited_to_minutes: number | null;
+  is_credentials_license: boolean;
+};
+
+type License = {
+  id: string;
+  code: string;
+  is_credentials_license: boolean;
+  limited_to_minutes: number | null;
+  activated: boolean;
+  created_at: string;
+  license_type_name: string | null;
+  activated_by_user_id: string | null;
+};
+
+type ResellerAnalytics = {
+  summary: {
+    total_licenses: number;
+    unused_licenses: number;
+    activated_licenses: number;
+    total_users: number;
+    active_users: number;
+  };
+  daily: {
+    date: string;
+    licenses: number;
+    activations: number;
+  }[];
+  users: ResellerUser[];
+};
+
+type ResellerUser = {
+  id: string;
+  username: string;
+  credentials_type: string;
+  allowed_number_of_devices: number;
+  allowed_number_of_simultaneous_sessions: number;
+  is_lifetime: boolean;
+  active_until: string | null;
+  minutes_left: number | null;
+  hardware_ids: unknown;
+  ip_addresses: unknown;
+  last_seen_at: string | null;
+  reseller_license_count: number;
+};
+
+function parseList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map(String);
+  }
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        return parsed.map(String);
+      }
+    } catch {
+      return value ? [value] : [];
+    }
+  }
+  return [];
+}
+
+function formatDate(value: string | null) {
+  if (!value) {
+    return "Never";
+  }
+  return new Date(value).toLocaleString();
+}
+
+function formatMinutes(minutes: number | null, isLifetime = false) {
+  if (isLifetime) {
+    return "Lifetime";
+  }
+  if (!minutes) {
+    return "Expired";
+  }
+  return minutesToDHMString(minutes);
+}
+
+function PanelCard({
+  children,
+  className = ""
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <section className={`rounded-lg border border-zinc-300 bg-zinc-50 shadow-md dark:border-zinc-700 dark:bg-zinc-800 ${className}`}>{children}</section>;
+}
+
+function PanelSection({
+  children,
+  className = ""
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <div className={`p-5 ${className}`}>{children}</div>;
+}
+
+function Metric({
+  label,
+  value
+}: {
+  label: string;
+  value: number;
+}) {
+  return <PanelCard>
+      <PanelSection className="space-y-1">
+        <div className="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">{label}</div>
+        <div className="text-2xl font-semibold tabular-nums">{value}</div>
+      </PanelSection>
+    </PanelCard>;
+}
+
+export default function Page() {
+  const router = useRouter();
+  const [me, setMe] = useState<ResellerMe | null>(null);
+  const [licenseTypes, setLicenseTypes] = useState<LicenseType[]>([]);
+  const [analytics, setAnalytics] = useState<ResellerAnalytics | null>(null);
+  const [licenses, setLicenses] = useState<License[]>([]);
+  const [licenseTypeId, setLicenseTypeId] = useState("");
+  const [count, setCount] = useState("1");
+  const [generatedCodes, setGeneratedCodes] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function loadPanel() {
+    if (!getResellerToken()) {
+      router.push("/reseller/login");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const [meData, typeData, analyticsData, licenseData] = await Promise.all([
+        resellerApiFetch<ResellerMe>("/me"),
+        resellerApiFetch<LicenseType[]>("/license_types"),
+        resellerApiFetch<ResellerAnalytics>("/analytics"),
+        resellerApiFetch<License[]>("/licenses")
+      ]);
+      setMe(meData);
+      setLicenseTypes(typeData);
+      setAnalytics(analyticsData);
+      setLicenses(licenseData);
+      setLicenseTypeId(current => current || typeData[0]?.id || "");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load reseller panel");
+      if (!getResellerToken()) {
+        router.push("/reseller/login");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadPanel();
+  }, []);
+
+  function logout() {
+    clearResellerToken();
+    router.push("/reseller/login");
+  }
+
+  async function generate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    setGeneratedCodes([]);
+    try {
+      const result = await resellerApiFetch<{
+        codes: string[];
+        count: number;
+      }>("/licenses/generate", {
+        method: "POST",
+        body: JSON.stringify({
+          license_type_id: licenseTypeId,
+          count: Number(count)
+        })
+      });
+      setGeneratedCodes(result.codes);
+      await loadPanel();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to generate keys");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function resetHwid(user: ResellerUser) {
+    if (!window.confirm(`Reset HWID for ${user.username}?`)) {
+      return;
+    }
+    await resellerApiFetch<void>(`/users/${user.id}/reset_hwid`, {
+      method: "POST"
+    });
+    await loadPanel();
+  }
+
+  async function addTime(user: ResellerUser) {
+    const value = window.prompt(`Minutes to add for ${user.username}`, "1440");
+    if (!value) {
+      return;
+    }
+    const minutes = Number(value);
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+      setError("Enter a valid positive minute amount");
+      return;
+    }
+    await resellerApiFetch(`/users/${user.id}/add_time`, {
+      method: "POST",
+      body: JSON.stringify({
+        minutes
+      })
+    });
+    await loadPanel();
+  }
+
+  async function copyCodes(codes: string[]) {
+    await navigator.clipboard.writeText(codes.join("\n"));
+  }
+
+  return <main className="min-h-screen px-4 py-5 md:px-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Reseller Panel</h1>
+          {me && <div className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{me.name} - {me.username}</div>}
+        </div>
+        <div className="flex gap-2">
+          <Button type="button" variant="secondary" onClick={loadPanel} disabled={loading}>
+            <HiArrowPath className="mr-2 h-4 w-4" />
+            Refresh
+          </Button>
+          <Button type="button" variant="secondary" onClick={logout}>
+            <HiPower className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
+        </div>
+      </div>
+      {error && <div className="mb-4 rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">{error}</div>}
+      {analytics && <div className="space-y-6">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <Metric label="Generated" value={analytics.summary.total_licenses} />
+            <Metric label="Unused" value={analytics.summary.unused_licenses} />
+            <Metric label="Activated" value={analytics.summary.activated_licenses} />
+            <Metric label="Users" value={analytics.summary.total_users} />
+            <Metric label="Active users" value={analytics.summary.active_users} />
+          </div>
+          <div className="grid gap-6 xl:grid-cols-[24rem_1fr]">
+            <div className="space-y-6">
+              <PanelCard>
+                <PanelSection>
+                  <form className="space-y-4" onSubmit={generate}>
+                    <div className="flex items-center gap-2">
+                      <HiKey className="h-5 w-5 text-primary-color" />
+                      <h2 className="text-sm font-semibold">Generate keys</h2>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="license-type">License type</Label>
+                      <select id="license-type" className="flex h-9 w-full rounded-md border border-zinc-200 bg-transparent px-3 py-1 text-sm shadow-sm dark:border-zinc-700 dark:bg-zinc-900" value={licenseTypeId} onChange={event => setLicenseTypeId(event.target.value)}>
+                        {licenseTypes.map(licenseType => <option key={licenseType.id} value={licenseType.id}>
+                            {licenseType.name} - {formatMinutes(licenseType.limited_to_minutes)}
+                          </option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="key-count">Count</Label>
+                      <Input id="key-count" type="number" min="1" max="250" value={count} onChange={event => setCount(event.target.value)} />
+                    </div>
+                    <Button type="submit" variant="primary" disabled={saving || !licenseTypeId || Number(count) < 1}>
+                      <HiPlus className="mr-2 h-4 w-4" />
+                      Generate
+                    </Button>
+                  </form>
+                </PanelSection>
+              </PanelCard>
+              {generatedCodes.length > 0 && <PanelCard>
+                  <PanelSection>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <h2 className="text-sm font-semibold">Generated keys</h2>
+                      <Button type="button" variant="secondary" onClick={() => copyCodes(generatedCodes)}>
+                        <HiClipboard className="mr-2 h-4 w-4" />
+                        Copy
+                      </Button>
+                    </div>
+                    <div className="max-h-64 space-y-1 overflow-auto font-mono text-xs">
+                      {generatedCodes.map(code => <div key={code} className="rounded bg-zinc-100 px-2 py-1 dark:bg-zinc-900">{code}</div>)}
+                    </div>
+                  </PanelSection>
+                </PanelCard>}
+            </div>
+            <PanelCard>
+              <PanelSection>
+                <h2 className="mb-3 text-sm font-semibold">Recent keys</h2>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Code</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Duration</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Created</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {licenses.slice(0, 25).map(license => <TableRow key={license.id}>
+                        <TableCell className="font-mono text-xs">{license.code}</TableCell>
+                        <TableCell>{license.license_type_name || "Custom"}</TableCell>
+                        <TableCell>{formatMinutes(license.limited_to_minutes)}</TableCell>
+                        <TableCell>{license.activated ? "Activated" : "Unused"}</TableCell>
+                        <TableCell>{formatDate(license.created_at)}</TableCell>
+                      </TableRow>)}
+                    {licenses.length === 0 && <TableRow>
+                        <TableCell colSpan={5} className="text-center text-neutral-500">No keys yet</TableCell>
+                      </TableRow>}
+                  </TableBody>
+                </Table>
+              </PanelSection>
+            </PanelCard>
+          </div>
+          <PanelCard>
+            <PanelSection>
+              <div className="mb-3 flex items-center gap-2">
+                <HiUser className="h-5 w-5 text-primary-color" />
+                <h2 className="text-sm font-semibold">Users</h2>
+              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Time left</TableHead>
+                    <TableHead>HWID</TableHead>
+                    <TableHead>IP</TableHead>
+                    <TableHead>Last login</TableHead>
+                    <TableHead className="w-44">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {analytics.users.map(user => <TableRow key={user.id}>
+                      <TableCell className="font-medium">{user.username}</TableCell>
+                      <TableCell>{formatMinutes(user.minutes_left, user.is_lifetime)}</TableCell>
+                      <TableCell className="max-w-[18rem] break-all font-mono text-xs">{parseList(user.hardware_ids).join(", ") || "None"}</TableCell>
+                      <TableCell className="max-w-[14rem] break-all font-mono text-xs">{parseList(user.ip_addresses).join(", ") || "None"}</TableCell>
+                      <TableCell>{formatDate(user.last_seen_at)}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-2">
+                          <Button type="button" variant="secondary" onClick={() => resetHwid(user)}>
+                            Reset HWID
+                          </Button>
+                          <Button type="button" variant="secondary" onClick={() => addTime(user)} disabled={user.is_lifetime}>
+                            Add time
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>)}
+                  {analytics.users.length === 0 && <TableRow>
+                      <TableCell colSpan={6} className="text-center text-neutral-500">No users yet</TableCell>
+                    </TableRow>}
+                </TableBody>
+              </Table>
+            </PanelSection>
+          </PanelCard>
+        </div>}
+    </main>;
+}
