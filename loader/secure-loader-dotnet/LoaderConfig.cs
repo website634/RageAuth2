@@ -6,9 +6,9 @@ namespace RageAuth.SecureLoader;
 public sealed class LoaderConfig
 {
     [JsonIgnore]
-    public Uri AuthgateBaseUri { get; private set; } = null!;
+    public Uri RageAuthBaseUri { get; private set; } = null!;
 
-    public string AuthgateBaseUrl { get; set; } = "";
+    public string RageAuthBaseUrl { get; set; } = "";
     public string ApiKey { get; set; } = "";
     public string ApiSecret { get; set; } = "";
     public string RequestSigningKeyBase64 { get; set; } = "";
@@ -39,7 +39,7 @@ public sealed class LoaderConfig
         if (resolvedPath is null)
         {
             throw new FileNotFoundException(
-                $"Config file not found: {path}. Copy secure-loader.example.json to secure-loader.json and fill in your Authgate API values.");
+                $"Config file not found: {path}. Copy secure-loader.example.json to secure-loader.json and fill in your RageAuth API values.");
         }
 
         var json = File.ReadAllText(resolvedPath);
@@ -78,32 +78,32 @@ public sealed class LoaderConfig
         RequestSigningKeyBase64 = ResolveSecret(RequestSigningKeyBase64, nameof(RequestSigningKeyBase64));
         ResponseSigningKeyBase64 = ResolveSecret(ResponseSigningKeyBase64, nameof(ResponseSigningKeyBase64));
 
-        if (!Uri.TryCreate(AuthgateBaseUrl, UriKind.Absolute, out var uri))
+        if (!Uri.TryCreate(RageAuthBaseUrl, UriKind.Absolute, out var uri))
         {
-            throw new LoaderSecurityException("AuthgateBaseUrl must be an absolute URL.");
+            throw new LoaderSecurityException("RageAuthBaseUrl must be an absolute URL.");
         }
 
         if (uri.Scheme != Uri.UriSchemeHttps)
         {
             if (!AllowInsecureTransportForLocalTesting || !IsLocalOrPrivateHost(uri.Host))
             {
-                throw new LoaderSecurityException("Refusing non-HTTPS AuthgateBaseUrl. Use HTTPS in production.");
+                throw new LoaderSecurityException("Refusing non-HTTPS RageAuthBaseUrl. Use HTTPS in production.");
             }
         }
 
         var normalized = uri.AbsoluteUri.EndsWith("/", StringComparison.Ordinal)
             ? uri.AbsoluteUri
             : uri.AbsoluteUri + "/";
-        AuthgateBaseUri = new Uri(normalized, UriKind.Absolute);
+        RageAuthBaseUri = new Uri(normalized, UriKind.Absolute);
 
         if (!ApiKey.StartsWith("AG", StringComparison.Ordinal) || ApiKey.Length != 32)
         {
-            throw new LoaderSecurityException("ApiKey must be the Authgate application API key.");
+            throw new LoaderSecurityException("ApiKey must be the RageAuth application API key.");
         }
 
         if (!ApiSecret.StartsWith("sk_", StringComparison.Ordinal) || ApiSecret.Length != 32)
         {
-            throw new LoaderSecurityException("ApiSecret must be the Authgate application API secret.");
+            throw new LoaderSecurityException("ApiSecret must be the RageAuth application API secret.");
         }
 
         RequestSigningKey = DecodeBase64Key(RequestSigningKeyBase64, nameof(RequestSigningKeyBase64));

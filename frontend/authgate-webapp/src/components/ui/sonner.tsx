@@ -11,11 +11,11 @@ const Toaster = ({
   } = useTheme();
   return <Sonner theme={theme as ToasterProps["theme"]} className="toaster group" toastOptions={{
     classNames: {
-      toast: "group toast group-[.toaster]:bg-white group-[.toaster]:text-neutral-950 group-[.toaster]:border-zinc-200 group-[.toaster]:shadow-lg dark:group-[.toaster]:bg-zinc-950 dark:group-[.toaster]:text-neutral-50 dark:group-[.toaster]:border-zinc-800",
-      description: "group-[.toast]:text-neutral-500 dark:group-[.toast]:text-neutral-400",
-      actionButton: "group-[.toast]:bg-zinc-900 group-[.toast]:text-neutral-50 dark:group-[.toast]:bg-zinc-50 dark:group-[.toast]:text-neutral-900",
-      cancelButton: "group-[.toast]:bg-zinc-100 group-[.toast]:text-neutral-500 dark:group-[.toast]:bg-zinc-800 dark:group-[.toast]:text-neutral-400",
-      closeButton: "group-[.toast]:bg-zinc-100 group-[.toast]:text-neutral-500 dark:group-[.toast]:bg-zinc-800 dark:group-[.toast]:text-neutral-400 group-[.toast]:border-zinc-200 dark:group-[.toast]:border-zinc-600"
+      toast: "group toast group-[.toaster]:border-[rgb(var(--rage-border))] group-[.toaster]:bg-[rgb(var(--rage-surface))] group-[.toaster]:text-[rgb(var(--rage-foreground))] group-[.toaster]:shadow-lg",
+      description: "group-[.toast]:text-[rgb(var(--rage-muted))]",
+      actionButton: "group-[.toast]:bg-primary-color group-[.toast]:text-white",
+      cancelButton: "group-[.toast]:bg-primary-color/10 group-[.toast]:text-[rgb(var(--rage-muted))]",
+      closeButton: "group-[.toast]:border-[rgb(var(--rage-border))] group-[.toast]:bg-primary-color/10 group-[.toast]:text-[rgb(var(--rage-muted))]"
     }
   }} position="bottom-center" closeButton {...props} />;
 };

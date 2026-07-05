@@ -7,7 +7,7 @@ try:
     dotenv.load_dotenv()
 except ModuleNotFoundError:
     pass
-PROJECT_NAME = os.environ.get("PROJECT_NAME") or "Authgate"
+PROJECT_NAME = os.environ.get("PROJECT_NAME") or "RageAuth"
 API_PREFIX = os.environ.get("API_PREFIX") or "/api"
 DATABASE_URI = (
     os.environ.get("DATABASE_URI")
@@ -20,7 +20,10 @@ TEST_DATABASE_URI = (
 )
 TEST_DATABASE_ECHO = os.environ.get("TEST_DATABASE_ECHO", "false").lower() == "true"
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME") or "admin"
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD") or "admin"
+DEFAULT_ADMIN_PASSWORD_HASH = (
+    "$2b$12$fuK/0b65syX.U3Y4qS3HcuVq1l4KF62oSsnc6cEp4bT3e3Ti6/QZC"
+)
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD") or DEFAULT_ADMIN_PASSWORD_HASH
 SECRET_KEY = os.environ.get("SECRET_KEY") or "secret"
 LOCAL_FILE_STORAGE_PATH = os.environ.get("LOCAL_FILE_STORAGE_PATH") or "./storage"
 FILE_CRYPTO_MASTER_KEY_B64 = os.environ.get(

@@ -28,7 +28,7 @@ export function SettingsModalNavigationMenu({
     icon: HiPaintBrush,
     to: "/app/settings/theme"
   }];
-  return <div className={"flex flex-col bg-zinc-50 transition-[width] duration-200 ease-out dark:bg-zinc-800 " + (showMobileNavigationMenu ? "absolute bottom-0 left-0 right-0 top-0 z-[2] w-full sm:static sm:bottom-auto sm:left-auto sm:right-auto sm:top-auto sm:w-[220px]" : "static bottom-auto left-auto right-auto top-auto w-0 sm:w-[220px]")}>
+  return <div className={"flex flex-col bg-[rgb(var(--rage-surface))] transition-[width] duration-200 ease-out " + (showMobileNavigationMenu ? "absolute bottom-0 left-0 right-0 top-0 z-[2] w-full sm:static sm:bottom-auto sm:left-auto sm:right-auto sm:top-auto sm:w-[220px]" : "static bottom-auto left-auto right-auto top-auto w-0 sm:w-[220px]")}>
       <header className="flex h-12 min-w-[220px] items-center py-3 pl-3 pr-2">
         <div className="grow basis-auto">
           <h1 className="font-bold">Settings</h1>
@@ -42,8 +42,8 @@ export function SettingsModalNavigationMenu({
       <div className="flex overflow-auto">
         <ul className="flex w-full flex-col gap-1 p-3">
           {items.map((item, index) => {
-          return <Link key={index} href={item.to} onClick={onNavigation} className={"flex items-center rounded-md p-1.5 text-sm " + (path.startsWith(item.to) && "bg-black/10 dark:bg-white/10")}>
-                <item.icon className="mr-2 h-5 w-5 text-neutral-600 dark:text-neutral-400" />
+          return <Link key={index} href={item.to} onClick={onNavigation} className={"flex items-center rounded-md p-1.5 text-sm " + (path.startsWith(item.to) && "bg-primary-color/15")}>
+                <item.icon className="mr-2 h-5 w-5 text-[rgb(var(--rage-muted))]" />
                 {item.name}
               </Link>;
         })}

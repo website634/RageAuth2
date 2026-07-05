@@ -16,7 +16,7 @@ export function SettingsDropdownMenuItem() {
     settingsModalStore.setClosePath(currentPath);
     router.push("/app/settings/account");
   }
-  return <DropdownMenuItem className="cursor-pointer data-[highlighted]:bg-black/10 dark:data-[highlighted]:bg-white/10" onClick={handleClick}>
+  return <DropdownMenuItem className="cursor-pointer" onClick={handleClick}>
       <div>
         <div className="mb-2 flex w-full items-center gap-2">
           <Avatar className="h-10 w-10 ring-[1px] ring-neutral-500">
@@ -31,7 +31,7 @@ export function SettingsDropdownMenuItem() {
           </div>
         </div>
         <div className="flex">
-          <HiCog8Tooth className="mr-2 h-5 w-5 text-neutral-600 dark:text-neutral-400" />
+          <HiCog8Tooth className="mr-2 h-5 w-5 text-[rgb(var(--rage-muted))]" />
           <span>Settings</span>
         </div>
       </div>

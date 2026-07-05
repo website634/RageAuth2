@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AuthErrorCode } from "@/lib/auth";
+import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "./login-form";
 export default async function Page(props: {
   searchParams: {
@@ -41,9 +41,9 @@ export default async function Page(props: {
           <AlertDescription>{logoutMessage.description}</AlertDescription>
         </Alert>}
       <div className="mx-auto mt-12 w-auto min-[384px]:w-96">
-        <div className="rounded-lg border-zinc-300 p-8 dark:border-zinc-800 min-[384px]:border">
+        <div className="rounded-lg border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-8 shadow-sm shadow-primary-color/10 min-[384px]:border">
           <div className="mb-8">
-            <Image className="h-9 w-auto" src="/img/logos/Authgate_logo_letters_transparent.png" width={400} height={100} alt="Authgate Logo" />
+            <BrandLogo markClassName="h-10 w-10" textClassName="text-2xl" priority />
           </div>
           <div>
             <LoginForm />

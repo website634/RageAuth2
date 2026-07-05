@@ -1,8 +1,8 @@
-# Authgate
+﻿# RageAuth
 
 Self-hosted backend-as-a-service for desktop apps. Provides user management, licensing, server-sided variables, and file storage. Customers integrate via single-file API clients (C++, Python) in `clients/`.
 
-A future goal is making Authgate ready for a SaaS offering — prefer solutions that support multi-tenancy.
+A future goal is making RageAuth ready for a SaaS offering - prefer solutions that support multi-tenancy.
 
 ## Tech Stack
 
@@ -58,12 +58,12 @@ npx openapi-typescript http://127.0.0.1:8500/api/ui/admin/openapi.json -o src/li
 
 ## Code Quality
 
-Enforced via pre-commit hooks — don't duplicate these as instructions:
+Enforced via pre-commit hooks - don't duplicate these as instructions:
 - **Python**: black, isort, flake8
 - **JS/TS**: prettier (with import sorting + Tailwind plugin), eslint
 
 ## APIs
 
 The backend mounts multiple FastAPI apps in `entrypoints/fastapi/__init__.py`:
-- **integration**: Customer app ↔ Authgate communication
+- **integration**: Customer app <-> RageAuth communication
 - **ui_admin**: Admin frontend API

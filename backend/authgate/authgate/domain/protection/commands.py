@@ -57,6 +57,7 @@ class CreateLicense(Command):
     code: str
     is_credentials_license: bool
     limited_to_minutes: int | None
+    license_type_id: UUID | None = None
 
 
 @dataclass
@@ -66,6 +67,7 @@ class UpdateLicense(Command):
     code: str
     is_credentials_license: bool
     limited_to_minutes: int | None
+    license_type_id: UUID | None = None
 
 
 @dataclass
@@ -88,6 +90,7 @@ class GenerateLicensesInBulk(Command):
     is_credentials_license: bool
     limited_to_minutes: int | None
     number_of_licenses: int
+    license_type_id: UUID | None = None
 
 
 @dataclass

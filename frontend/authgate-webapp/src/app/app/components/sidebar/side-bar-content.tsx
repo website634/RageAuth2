@@ -132,12 +132,12 @@ export function SideBarContent({
       <ul>
         {categories.map((category, index) => <li key={index} id="navigation-list-item" className="relative flex list-none flex-wrap font-medium">
             <div id="navigation-category-item-wrapper" className="w-full px-2">
-              <div id="navigation-category-item-inner" className={"flex cursor-pointer flex-nowrap items-center hover:bg-zinc-200/40 dark:hover:bg-zinc-800/20 " + (shouldHighlightCategory(index) && "bg-zinc-200/70 dark:bg-zinc-800/70")}>
+              <div id="navigation-category-item-inner" className={"flex cursor-pointer flex-nowrap items-center rounded-md hover:bg-primary-color/10 " + (shouldHighlightCategory(index) && "bg-primary-color/15")}>
                 <Link href={category.items[0].link} className={"relative flex grow items-center gap-3 pl-3 pr-1 " + (shouldHighlightCategory(index) && "before:absolute before:-left-2 before:bottom-0 before:top-0 before:w-[0.2rem] before:rounded-r-3xl before:bg-primary-color before:content-['']")} onClick={e => {
               e.preventDefault();
               handleSelectItem(index, 0, true);
             }}>
-                  <category.icon className={"h-5 w-5 text-neutral-600 dark:text-neutral-400 " + ((path.startsWith(category.items[0].link) || category.expanded) && "!text-primary-color")} />
+                  <category.icon className={"h-5 w-5 text-[rgb(var(--rage-muted))] " + ((path.startsWith(category.items[0].link) || category.expanded) && "!text-primary-color")} />
                   <span className={"my-2 md:my-1 md:text-sm " + (shouldHighlightCategory(index) && "text-primary-color")}>
                     {category.items[0].name}
                   </span>
@@ -151,7 +151,7 @@ export function SideBarContent({
                 if (isMobile || itemIndex > 0) {
                   return <li key={itemIndex} className="relative flex flex-wrap">
                             <div className="w-full px-2">
-                              <div className={"relative flex cursor-pointer flex-nowrap items-center text-neutral-600 hover:bg-zinc-200/40 dark:text-neutral-400 dark:hover:bg-zinc-800/20 " + (path === item.link && "bg-zinc-200/70 dark:bg-zinc-800/70")}>
+                              <div className={"relative flex cursor-pointer flex-nowrap items-center rounded-md text-[rgb(var(--rage-muted))] hover:bg-primary-color/10 " + (path === item.link && "bg-primary-color/15")}>
                                 <Link href={item.link} className={"flex grow items-center pl-11 pr-1 " + (path.startsWith(item.link) && "before:absolute before:-left-2 before:bottom-0 before:top-0 before:w-[0.2rem] before:rounded-r-3xl before:bg-primary-color before:content-['']")} onClick={e => {
                           e.preventDefault();
                           handleSelectItem(index, itemIndex, false);

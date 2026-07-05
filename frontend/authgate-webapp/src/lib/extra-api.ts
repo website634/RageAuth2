@@ -1,6 +1,9 @@
 import { getSession, signOut } from "next-auth/react";
 import { API_URL, RESELLER_API_URL } from "@/constants";
 
+const RESELLER_TOKEN_KEY = "rageauth_reseller_token";
+const LEGACY_RESELLER_TOKEN_KEY = "authgate_reseller_token";
+
 async function readResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const message = await res.text();
@@ -35,15 +38,26 @@ export function getResellerToken() {
   if (typeof window === "undefined") {
     return null;
   }
-  return window.localStorage.getItem("authgate_reseller_token");
+  const token = window.localStorage.getItem(RESELLER_TOKEN_KEY);
+  if (token) {
+    return token;
+  }
+  const legacyToken = window.localStorage.getItem(LEGACY_RESELLER_TOKEN_KEY);
+  if (legacyToken) {
+    setResellerToken(legacyToken);
+    window.localStorage.removeItem(LEGACY_RESELLER_TOKEN_KEY);
+  }
+  return legacyToken;
 }
 
 export function setResellerToken(token: string) {
-  window.localStorage.setItem("authgate_reseller_token", token);
+  window.localStorage.setItem(RESELLER_TOKEN_KEY, token);
+  window.localStorage.removeItem(LEGACY_RESELLER_TOKEN_KEY);
 }
 
 export function clearResellerToken() {
-  window.localStorage.removeItem("authgate_reseller_token");
+  window.localStorage.removeItem(RESELLER_TOKEN_KEY);
+  window.localStorage.removeItem(LEGACY_RESELLER_TOKEN_KEY);
 }
 
 export async function resellerApiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {

@@ -13,13 +13,13 @@ export function SwitchThemeDropdownMenuItem() {
       setTheme("dark");
     }
   }
-  return <DropdownMenuItem className="cursor-pointer data-[highlighted]:bg-black/10 dark:data-[highlighted]:bg-white/10" onClick={handleSwitchTheme}>
+  return <DropdownMenuItem className="cursor-pointer" onClick={handleSwitchTheme}>
       <div className="flex">
         {resolvedTheme === "light" ? <>
-            <HiMoon className="mr-2 h-5 w-5 text-neutral-600 dark:text-neutral-400" />
+            <HiMoon className="mr-2 h-5 w-5 text-[rgb(var(--rage-muted))]" />
             <span>Switch to dark theme</span>
           </> : <>
-            <HiSun className="mr-2 h-5 w-5 text-neutral-600 dark:text-neutral-400" />
+            <HiSun className="mr-2 h-5 w-5 text-[rgb(var(--rage-muted))]" />
             <span>Switch to light theme</span>
           </>}
       </div>

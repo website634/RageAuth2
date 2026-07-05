@@ -96,7 +96,7 @@ export const UpdateApplicationForm: React.FC<React.HTMLAttributes<HTMLFormElemen
                 </div>
               </FormControl>
               <FormDescription>
-                Recommended. Uses session-based opaque tokens handled by the Authgate SDK.
+                Recommended. Uses session-based opaque tokens handled by the RageAuth SDK.
               </FormDescription>
               <FormMessage />
             </FormItem>} />
@@ -157,7 +157,7 @@ export const UpdateApplicationForm: React.FC<React.HTMLAttributes<HTMLFormElemen
                 </div>
               </FormControl>
               <FormDescription>
-                When enabled, Authgate expects and verifies HMAC-SHA256 signature for every request
+                When enabled, RageAuth expects and verifies HMAC-SHA256 signature for every request
                 to prevent tampering/replay.
               </FormDescription>
               <FormMessage />
@@ -173,7 +173,7 @@ export const UpdateApplicationForm: React.FC<React.HTMLAttributes<HTMLFormElemen
                 </div>
               </FormControl>
               <FormDescription>
-                When enabled, Authgate signs all API responses with HMAC-SHA256 signature so clients
+                When enabled, RageAuth signs all API responses with HMAC-SHA256 signature so clients
                 can verify response authenticity.
               </FormDescription>
               <FormMessage />

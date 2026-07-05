@@ -2,17 +2,17 @@ import { Slot } from "@radix-ui/react-slot";
 import { type VariantProps, cva } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "@/lib/utils";
-const buttonVariants = cva("inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-zinc-300", {
+const buttonVariants = cva("inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-color/45 disabled:pointer-events-none disabled:opacity-50", {
   variants: {
     variant: {
-      default: "bg-zinc-900 text-neutral-50 shadow hover:bg-zinc-900/90 dark:bg-zinc-50 dark:text-neutral-900 dark:hover:bg-zinc-50/90",
-      primary: "bg-primary-color hover:bg-primary-color-focus shadow text-neutral-100",
+      default: "bg-[rgb(var(--rage-foreground))] text-[rgb(var(--rage-bg))] shadow hover:opacity-90",
+      primary: "bg-primary-color text-white shadow hover:bg-primary-color-focus",
       destructive: "text-neutral-100 shadow-sm hover:bg-rose-800 bg-rose-700",
       "destructive-outline": "bg-transparent border-2 border-rose-700 text-rose-700 hover:border-rose-800 hover:text-rose-800 ",
-      outline: "border border-zinc-200 bg-white shadow-sm hover:bg-zinc-100 hover:text-neutral-900 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-800 dark:hover:text-neutral-50",
-      secondary: "bg-black/5 hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10 text-neutral-900 shadow-sm dark:text-neutral-50",
-      ghost: "hover:bg-zinc-100 hover:text-neutral-900 dark:hover:bg-zinc-800 dark:hover:text-neutral-50",
-      link: "text-neutral-900 underline-offset-4 hover:underline dark:text-neutral-50"
+      outline: "border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] text-[rgb(var(--rage-foreground))] shadow-sm hover:bg-primary-color/10",
+      secondary: "bg-primary-color/10 text-[rgb(var(--rage-foreground))] shadow-sm hover:bg-primary-color/15",
+      ghost: "text-[rgb(var(--rage-foreground))] hover:bg-primary-color/10",
+      link: "text-primary-color underline-offset-4 hover:underline"
     },
     size: {
       default: "h-7 px-3 py-2",

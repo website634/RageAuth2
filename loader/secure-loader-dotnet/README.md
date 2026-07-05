@@ -1,12 +1,12 @@
 # RageAuth Secure Loader
 
-This is a hardened Windows loader for the Authgate Integration API. It blocks the target application unless Authgate returns an authenticated user with an active membership.
+This is a hardened Windows loader for the RageAuth Integration API. It blocks the target application unless RageAuth returns an authenticated user with an active membership.
 
-It is not possible to make a client-side loader mathematically unhackable. Anything shipped to an attacker can be reverse engineered. This loader reduces practical attack surface by using Authgate request signing, response signing, nonce replay protection, hardware binding, Windows DPAPI session storage, optional TLS certificate pinning, and a fail-closed launch gate.
+It is not possible to make a client-side loader mathematically unhackable. Anything shipped to an attacker can be reverse engineered. This loader reduces practical attack surface by using RageAuth request signing, response signing, nonce replay protection, hardware binding, Windows DPAPI session storage, optional TLS certificate pinning, and a fail-closed launch gate.
 
-## Authgate Setup
+## RageAuth Setup
 
-In the Authgate dashboard for your application:
+In the RageAuth dashboard for your application:
 
 1. Keep `Enable token auth` on.
 2. Keep `Enable request signing` on.
@@ -30,16 +30,16 @@ Copy `secure-loader.example.json` to `secure-loader.json`. The real `secure-load
 Recommended production setup stores secrets outside the file:
 
 ```powershell
-$env:AUTHGATE_API_SECRET = "sk_..."
-$env:AUTHGATE_REQUEST_SIGNING_KEY_B64 = "..."
-$env:AUTHGATE_RESPONSE_SIGNING_KEY_B64 = "..."
+$env:RAGEAUTH_API_SECRET = "sk_..."
+$env:RAGEAUTH_REQUEST_SIGNING_KEY_B64 = "..."
+$env:RAGEAUTH_RESPONSE_SIGNING_KEY_B64 = "..."
 ```
 
 For your current LAN host, use:
 
 ```json
 {
-  "authgateBaseUrl": "http://192.168.4.81:8500/api/integration",
+  "rageAuthBaseUrl": "http://192.168.4.81:8500/api/integration",
   "allowInsecureTransportForLocalTesting": true
 }
 ```
@@ -70,8 +70,8 @@ Useful commands:
 .\.local-tools\dotnet-sdk\dotnet.exe run --project .\loader\secure-loader-dotnet\RageAuth.SecureLoader.csproj -- --config .\loader\secure-loader-dotnet\secure-loader.json --license
 
 # Validate a license key from an environment variable and print remaining duration
-$env:AUTHGATE_LICENSE_CODE = "YOUR-LICENSE-CODE"
-.\.local-tools\dotnet-sdk\dotnet.exe run --project .\loader\secure-loader-dotnet\RageAuth.SecureLoader.csproj -- --config .\loader\secure-loader-dotnet\secure-loader.json --license --license-env AUTHGATE_LICENSE_CODE --no-launch
+$env:RAGEAUTH_LICENSE_CODE = "YOUR-LICENSE-CODE"
+.\.local-tools\dotnet-sdk\dotnet.exe run --project .\loader\secure-loader-dotnet\RageAuth.SecureLoader.csproj -- --config .\loader\secure-loader-dotnet\secure-loader.json --license --license-env RAGEAUTH_LICENSE_CODE --no-launch
 
 # Create username/password account, then login
 .\.local-tools\dotnet-sdk\dotnet.exe run --project .\loader\secure-loader-dotnet\RageAuth.SecureLoader.csproj -- --config .\loader\secure-loader-dotnet\secure-loader.json --signup
@@ -95,9 +95,9 @@ The output executable is under:
 ## Security Notes
 
 - Request signing protects the server from forged or replayed loader requests.
-- Response signing makes the loader reject tampered or spoofed Authgate responses.
+- Response signing makes the loader reject tampered or spoofed RageAuth responses.
 - DPAPI protects the cached session token for the current Windows user.
-- Hardware IDs are hashed locally before being sent to Authgate.
+- Hardware IDs are hashed locally before being sent to RageAuth.
 - Certificate pinning is supported through `pinnedServerCertificateSha256`.
 - Do not pass the session token to the child process unless your app absolutely needs it.
-- The API secret and signing keys are still client-side secrets if you connect directly to Authgate. For higher assurance, put these secrets behind a small server-side broker that your loader talks to over pinned HTTPS.
+- The API secret and signing keys are still client-side secrets if you connect directly to RageAuth. For higher assurance, put these secrets behind a small server-side broker that your loader talks to over pinned HTTPS.

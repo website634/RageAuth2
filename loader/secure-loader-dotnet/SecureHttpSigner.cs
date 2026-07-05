@@ -64,23 +64,23 @@ public sealed class SecureHttpSigner
         if (!response.Headers.TryGetValues("x-signature", out var signatureValues)
             || !response.Headers.TryGetValues("x-timestamp", out var timestampValues))
         {
-            throw new LoaderSecurityException("Authgate response is missing response-signing headers.");
+            throw new LoaderSecurityException("RageAuth response is missing response-signing headers.");
         }
 
         var responseSignature = signatureValues.SingleOrDefault()
-            ?? throw new LoaderSecurityException("Authgate response has an invalid x-signature header.");
+            ?? throw new LoaderSecurityException("RageAuth response has an invalid x-signature header.");
         var timestampText = timestampValues.SingleOrDefault()
-            ?? throw new LoaderSecurityException("Authgate response has an invalid x-timestamp header.");
+            ?? throw new LoaderSecurityException("RageAuth response has an invalid x-timestamp header.");
 
         if (!long.TryParse(timestampText, NumberStyles.None, CultureInfo.InvariantCulture, out var responseTimestamp))
         {
-            throw new LoaderSecurityException("Authgate response timestamp is invalid.");
+            throw new LoaderSecurityException("RageAuth response timestamp is invalid.");
         }
 
         var skew = Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - responseTimestamp);
         if (skew > _config.SignatureWindowSeconds)
         {
-            throw new LoaderSecurityException("Authgate response signature timestamp is outside the allowed window.");
+            throw new LoaderSecurityException("RageAuth response signature timestamp is outside the allowed window.");
         }
 
         var canonical = string.Join('\n',
@@ -94,7 +94,7 @@ public sealed class SecureHttpSigner
         var expected = SignCanonical(canonical, _config.ResponseSigningKey);
         if (!FixedTimeEquals(expected, responseSignature))
         {
-            throw new LoaderSecurityException("Authgate response signature verification failed.");
+            throw new LoaderSecurityException("RageAuth response signature verification failed.");
         }
     }
 

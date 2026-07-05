@@ -37,7 +37,7 @@ try
     config = LoaderConfig.Load(options.ConfigPath);
     config.Validate();
 
-    using var client = new AuthgateClient(config);
+    using var client = new RageAuthClient(config);
     var sessionStore = new ProtectedSessionStore(config);
 
     if (options.Logout)
@@ -57,7 +57,7 @@ try
         {
             context = await client.GetAppContextAsync(sessionToken);
         }
-        catch (AuthgateApiException ex) when ((int)ex.StatusCode == 401)
+        catch (RageAuthApiException ex) when ((int)ex.StatusCode == 401)
         {
             sessionStore.Clear();
             sessionToken = null;
@@ -74,7 +74,7 @@ try
 
     if (context.User is null)
     {
-        throw new LoaderSecurityException("Authgate did not return an authenticated user.");
+        throw new LoaderSecurityException("RageAuth did not return an authenticated user.");
     }
 
     if (config.RequireActiveMembership && !context.User.Membership.IsActive)
@@ -105,7 +105,7 @@ catch (Exception ex)
 }
 
 static async Task<string> AuthenticateInteractively(
-    AuthgateClient client,
+    RageAuthClient client,
     CliOptions options,
     LoaderConfig config,
     string hardwareId)
@@ -146,7 +146,7 @@ static async Task<string> AuthenticateInteractively(
 }
 
 static async Task<string> AuthenticateWithLicenseCode(
-    AuthgateClient client,
+    RageAuthClient client,
     LoaderConfig config,
     string code,
     string hardwareId)
@@ -155,7 +155,7 @@ static async Task<string> AuthenticateWithLicenseCode(
     {
         return await client.LoginWithLicenseCodeAsync(code, hardwareId);
     }
-    catch (AuthgateApiException ex) when (config.CreateLicenseUserOnFirstUse && (int)ex.StatusCode == 401)
+    catch (RageAuthApiException ex) when (config.CreateLicenseUserOnFirstUse && (int)ex.StatusCode == 401)
     {
         await client.SignUpWithLicenseCodeAsync(code, hardwareId);
         return await client.LoginWithLicenseCodeAsync(code, hardwareId);

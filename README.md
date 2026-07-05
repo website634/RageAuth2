@@ -1,12 +1,12 @@
-# Authgate
+# RageAuth
 
 The self-hosted platform for desktop applications.
 
 ## Quick Start
 
-See the [Quickstart](https://docs.authgate.shop/quickstart) for setup instructions.
+Use the bundled deployment files in `docker/` and the project commands in `CLAUDE.md` for local development.
 
 ## Links
 
-- [Documentation](https://docs.authgate.shop)
-- [Purchase](https://authgate.shop)
+- [Admin Dashboard](http://192.168.4.81:3500/auth/login)
+- [API Health](http://192.168.4.81:8500/api/health)

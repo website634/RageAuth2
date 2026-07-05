@@ -16,9 +16,9 @@ const RadioGroupItem = React.forwardRef<React.ElementRef<typeof RadioGroupPrimit
   className,
   ...props
 }, ref) => {
-  return <RadioGroupPrimitive.Item ref={ref} className={cn("aspect-square h-4 w-4 rounded-full border border-zinc-900 text-zinc-900 shadow focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-50  dark:text-zinc-50 dark:focus-visible:ring-zinc-300", className)} {...props}>
+  return <RadioGroupPrimitive.Item ref={ref} className={cn("aspect-square h-4 w-4 rounded-full border border-primary-color text-primary-color shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-color/45 disabled:cursor-not-allowed disabled:opacity-50", className)} {...props}>
       <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-        <DotFilledIcon className="fill-primary h-3.5 w-3.5" />
+        <DotFilledIcon className="h-3.5 w-3.5 fill-primary-color" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>;
 });

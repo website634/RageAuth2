@@ -1,9 +1,9 @@
 {
-  "authgateBaseUrl": "https://your-domain.example/api/integration",
+  "rageAuthBaseUrl": "https://your-domain.example/api/integration",
   "apiKey": "AGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  "apiSecret": "env:AUTHGATE_API_SECRET",
-  "requestSigningKeyBase64": "env:AUTHGATE_REQUEST_SIGNING_KEY_B64",
-  "responseSigningKeyBase64": "env:AUTHGATE_RESPONSE_SIGNING_KEY_B64",
+  "apiSecret": "env:RAGEAUTH_API_SECRET",
+  "requestSigningKeyBase64": "env:RAGEAUTH_REQUEST_SIGNING_KEY_B64",
+  "responseSigningKeyBase64": "env:RAGEAUTH_RESPONSE_SIGNING_KEY_B64",
   "pinnedServerCertificateSha256": "",
   "hardwareIdSalt": "change-this-per-product",
   "allowInsecureTransportForLocalTesting": false,

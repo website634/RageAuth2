@@ -25,10 +25,8 @@ export function ApplicationDropdownMenu() {
       <DropdownMenuTrigger asChild className="group">
         <button className="relative outline-none">
           <div className="absolute bottom-0 left-0 right-0 top-0 -mb-1 -ml-1 -mr-2 -mt-1 rounded-lg transition duration-200 
-                  group-hover:bg-black/10 group-data-[state=open]:bg-black/10
-                  group-data-[state=open]:ring-1 group-data-[state=open]:ring-neutral-400/50
-                  dark:group-hover:bg-white/10 dark:group-data-[state=open]:bg-white/10
-                  dark:group-data-[state=open]:ring-white/30"></div>
+                  group-hover:bg-primary-color/10 group-data-[state=open]:bg-primary-color/10
+                  group-data-[state=open]:ring-1 group-data-[state=open]:ring-primary-color/30"></div>
           <div className="flex items-center gap-2">
             <div className="
                   flex
@@ -39,14 +37,13 @@ export function ApplicationDropdownMenu() {
                   rounded-lg
                   text-xs
                   font-light
-                  text-neutral-900
-                  dark:text-neutral-100
+                  text-white
                 " style={{
             backgroundColor: bgColor
           }}>
               {initials}
             </div>
-            <span className="max-w-[88px] overflow-hidden text-ellipsis whitespace-nowrap text-[12px] text-neutral-900 dark:text-neutral-100" style={{
+            <span className="max-w-[88px] overflow-hidden text-ellipsis whitespace-nowrap text-[12px] text-[rgb(var(--rage-foreground))]" style={{
             fontWeight: 550
           }}>
               {appName}
@@ -54,15 +51,15 @@ export function ApplicationDropdownMenu() {
           </div>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="mr-4 w-56 border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
+      <DropdownMenuContent className="mr-4 w-56">
         <SelectedApplicationsDropdownMenuItem />
         <DropdownMenuSeparator className="my-[0.1rem]" />
         <ApplicationsDropdownMenuItem />
-        <DropdownMenuSeparator className="bg-zinc-300 dark:bg-zinc-700" />
+        <DropdownMenuSeparator />
         <SwitchThemeDropdownMenuItem />
-        <DropdownMenuSeparator className="bg-zinc-300 dark:bg-zinc-700" />
+        <DropdownMenuSeparator />
         <SettingsDropdownMenuItem />
-        <DropdownMenuSeparator className="bg-zinc-300 dark:bg-zinc-700" />
+        <DropdownMenuSeparator />
         <LogoutDropdownMenuItem />
       </DropdownMenuContent>
     </DropdownMenu>;

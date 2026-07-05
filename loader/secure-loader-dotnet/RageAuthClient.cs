@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace RageAuth.SecureLoader;
 
-public sealed class AuthgateClient : IDisposable
+public sealed class RageAuthClient : IDisposable
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -17,7 +17,7 @@ public sealed class AuthgateClient : IDisposable
     private readonly LoaderConfig _config;
     private readonly SecureHttpSigner _signer;
 
-    public AuthgateClient(LoaderConfig config)
+    public RageAuthClient(LoaderConfig config)
     {
         _config = config;
         _signer = new SecureHttpSigner(config);
@@ -31,7 +31,7 @@ public sealed class AuthgateClient : IDisposable
 
         _httpClient = new HttpClient(handler)
         {
-            BaseAddress = config.AuthgateBaseUri,
+            BaseAddress = config.RageAuthBaseUri,
             Timeout = TimeSpan.FromSeconds(20)
         };
     }
@@ -198,7 +198,7 @@ public sealed class AuthgateClient : IDisposable
 
         if (!response.IsSuccessStatusCode)
         {
-            throw new AuthgateApiException(response.StatusCode, ExtractError(responseBytes));
+            throw new RageAuthApiException(response.StatusCode, ExtractError(responseBytes));
         }
 
         if (responseBytes.Length == 0 && allowEmptyBody)
@@ -207,14 +207,14 @@ public sealed class AuthgateClient : IDisposable
         }
 
         var result = JsonSerializer.Deserialize<T>(responseBytes, JsonOptions);
-        return result ?? throw new LoaderSecurityException("Authgate returned an empty response.");
+        return result ?? throw new LoaderSecurityException("RageAuth returned an empty response.");
     }
 
     private static string ExtractError(byte[] body)
     {
         if (body.Length == 0)
         {
-            return "Authgate rejected the request.";
+            return "RageAuth rejected the request.";
         }
 
         try
@@ -223,7 +223,7 @@ public sealed class AuthgateClient : IDisposable
             if (doc.RootElement.TryGetProperty("detail", out var detail))
             {
                 return detail.ValueKind == JsonValueKind.String
-                    ? detail.GetString() ?? "Authgate rejected the request."
+                    ? detail.GetString() ?? "RageAuth rejected the request."
                     : detail.ToString();
             }
         }
@@ -241,8 +241,8 @@ public sealed class AuthgateClient : IDisposable
     }
 }
 
-public sealed class AuthgateApiException(HttpStatusCode statusCode, string message)
-    : Exception($"Authgate API returned {(int)statusCode}: {message}")
+public sealed class RageAuthApiException(HttpStatusCode statusCode, string message)
+    : Exception($"RageAuth API returned {(int)statusCode}: {message}")
 {
     public HttpStatusCode StatusCode { get; } = statusCode;
 }

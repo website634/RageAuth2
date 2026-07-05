@@ -1,4 +1,5 @@
 from uuid import uuid4
+from sqlalchemy import text
 from authgate.domain import admin, protection
 from . import exceptions, interfaces, unit_of_work
 
@@ -95,6 +96,22 @@ def create_license(cmd, uow):
             cmd.limited_to_minutes,
         )
         uow.licenses.add(obj)
+        if cmd.license_type_id:
+            uow.session.flush()
+            uow.session.execute(
+                text(
+                    """
+                    UPDATE license
+                    SET license_type_id = :license_type_id
+                    WHERE application_id = :application_id AND id = :id
+                    """
+                ),
+                {
+                    "application_id": cmd.application_id,
+                    "id": obj.id,
+                    "license_type_id": cmd.license_type_id,
+                },
+            )
         uow.commit()
         return obj.id
 
@@ -113,6 +130,20 @@ def update_license(cmd, uow):
         obj.limited_to_minutes = cmd.limited_to_minutes
         obj.is_credentials_license = cmd.is_credentials_license
         uow.licenses.add(obj)
+        uow.session.execute(
+            text(
+                """
+                UPDATE license
+                SET license_type_id = :license_type_id
+                WHERE application_id = :application_id AND id = :id
+                """
+            ),
+            {
+                "application_id": cmd.application_id,
+                "id": cmd.id,
+                "license_type_id": cmd.license_type_id,
+            },
+        )
         uow.commit()
         return obj.id, obj.application_id
 
@@ -167,6 +198,7 @@ def generate_licenses_in_bulk(cmd, uow):
         if not app:
             raise exceptions.NotFoundException()
         generated_codes = []
+        generated_ids = []
         licenses = []
         for _ in range(cmd.number_of_licenses):
             license_id = uuid4()
@@ -179,8 +211,26 @@ def generate_licenses_in_bulk(cmd, uow):
                 cmd.limited_to_minutes,
             )
             licenses.append(license)
+            generated_ids.append(license_id)
             generated_codes.append(license_code)
             uow.licenses.add(license)
+        if cmd.license_type_id:
+            uow.session.flush()
+            for license_id in generated_ids:
+                uow.session.execute(
+                    text(
+                        """
+                        UPDATE license
+                        SET license_type_id = :license_type_id
+                        WHERE application_id = :application_id AND id = :id
+                        """
+                    ),
+                    {
+                        "application_id": cmd.application_id,
+                        "id": license_id,
+                        "license_type_id": cmd.license_type_id,
+                    },
+                )
         uow.commit()
         return generated_codes
 

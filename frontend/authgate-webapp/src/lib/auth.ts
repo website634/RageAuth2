@@ -54,6 +54,7 @@ const fetchUserProfile = async (token: string): Promise<AuthUser | null> => {
   return null;
 };
 export const authOptions = {
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
   pages: {
     signIn: "/auth/login",
     error: "/auth/login"
@@ -115,8 +116,14 @@ export const authOptions = {
           accessTokenExpires: user.accessTokenExpires
         };
       }
-      if (Date.now() < token.accessTokenExpires) {
+      if (token.accessTokenExpires && Date.now() < token.accessTokenExpires) {
         return token;
+      }
+      if (!token.refreshToken) {
+        return {
+          ...token,
+          error: "RefreshTokenFailed"
+        };
       }
       try {
         const refreshedToken = await refreshToken(token.refreshToken);
@@ -148,9 +155,6 @@ export const authOptions = {
       session: any;
       token: JWT;
     }) {
-      if (token.error) {
-        throw new Error(String(token.error));
-      }
       session.user = {
         id: token.sub,
         username: token.username

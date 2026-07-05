@@ -1,8 +1,11 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { HiArrowPath, HiClipboard, HiKey, HiPlus, HiPower, HiUser } from "react-icons/hi2";
+import { HiArrowPath, HiClipboard, HiCog8Tooth, HiKey, HiPlus, HiPower, HiUser } from "react-icons/hi2";
+import { BrandLogo } from "@/components/brand-logo";
+import { ThemeSettingsControl } from "@/components/theme-settings-control";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -106,20 +109,20 @@ function PanelCard({
   children,
   className = ""
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
-  return <section className={`rounded-lg border border-zinc-300 bg-zinc-50 shadow-md dark:border-zinc-700 dark:bg-zinc-800 ${className}`}>{children}</section>;
+  return <section className={`min-w-0 overflow-hidden rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] shadow-md shadow-primary-color/10 ${className}`}>{children}</section>;
 }
 
 function PanelSection({
   children,
   className = ""
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
-  return <div className={`p-5 ${className}`}>{children}</div>;
+  return <div className={`min-w-0 p-5 ${className}`}>{children}</div>;
 }
 
 function Metric({
@@ -149,6 +152,7 @@ export default function Page() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
 
   async function loadPanel() {
     if (!getResellerToken()) {
@@ -246,13 +250,20 @@ export default function Page() {
     await navigator.clipboard.writeText(codes.join("\n"));
   }
 
-  return <main className="min-h-screen px-4 py-5 md:px-6">
+  return <main className="min-h-screen bg-[rgb(var(--rage-bg))] px-4 py-5 md:px-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Reseller Panel</h1>
-          {me && <div className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{me.name} - {me.username}</div>}
+        <div className="flex items-center gap-3">
+          <BrandLogo markClassName="h-11 w-11 rounded-xl" textClassName="text-xl" />
+          <div>
+            <h1 className="text-xl font-semibold">Reseller Panel</h1>
+            {me && <div className="mt-1 text-sm text-[rgb(var(--rage-muted))]">{me.name} - {me.username}</div>}
+          </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant={showSettings ? "primary" : "secondary"} onClick={() => setShowSettings(value => !value)}>
+            <HiCog8Tooth className="mr-2 h-4 w-4" />
+            Settings
+          </Button>
           <Button type="button" variant="secondary" onClick={loadPanel} disabled={loading}>
             <HiArrowPath className="mr-2 h-4 w-4" />
             Refresh
@@ -264,6 +275,11 @@ export default function Page() {
         </div>
       </div>
       {error && <div className="mb-4 rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">{error}</div>}
+      {showSettings && <PanelCard className="mb-6">
+          <PanelSection>
+            <ThemeSettingsControl />
+          </PanelSection>
+        </PanelCard>}
       {analytics && <div className="space-y-6">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <Metric label="Generated" value={analytics.summary.total_licenses} />
@@ -272,8 +288,8 @@ export default function Page() {
             <Metric label="Users" value={analytics.summary.total_users} />
             <Metric label="Active users" value={analytics.summary.active_users} />
           </div>
-          <div className="grid gap-6 xl:grid-cols-[24rem_1fr]">
-            <div className="space-y-6">
+          <div className="grid min-w-0 gap-6 xl:grid-cols-[24rem_1fr]">
+            <div className="min-w-0 space-y-6">
               <PanelCard>
                 <PanelSection>
                   <form className="space-y-4" onSubmit={generate}>
@@ -283,7 +299,7 @@ export default function Page() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="license-type">License type</Label>
-                      <select id="license-type" className="flex h-9 w-full rounded-md border border-zinc-200 bg-transparent px-3 py-1 text-sm shadow-sm dark:border-zinc-700 dark:bg-zinc-900" value={licenseTypeId} onChange={event => setLicenseTypeId(event.target.value)}>
+                      <select id="license-type" className="flex h-9 w-full rounded-md border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-color/40" value={licenseTypeId} onChange={event => setLicenseTypeId(event.target.value)}>
                         {licenseTypes.map(licenseType => <option key={licenseType.id} value={licenseType.id}>
                             {licenseType.name} - {formatMinutes(licenseType.limited_to_minutes)}
                           </option>)}
@@ -310,7 +326,7 @@ export default function Page() {
                       </Button>
                     </div>
                     <div className="max-h-64 space-y-1 overflow-auto font-mono text-xs">
-                      {generatedCodes.map(code => <div key={code} className="rounded bg-zinc-100 px-2 py-1 dark:bg-zinc-900">{code}</div>)}
+                      {generatedCodes.map(code => <div key={code} className="rounded bg-primary-color/10 px-2 py-1">{code}</div>)}
                     </div>
                   </PanelSection>
                 </PanelCard>}

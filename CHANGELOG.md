@@ -1,10 +1,10 @@
-# Changelog
+﻿# Changelog
 
 ## [v1.0.0] - 21 May, 2025
 
 ### New
 
-- Initial release of Authgate self-hosted
+- Initial release of RageAuth self-hosted
 - User management with authentication
 - License management system
 - Server-sided variables
@@ -19,7 +19,7 @@
 ### New
 
 - **License Code Authentication** - New authentication method allowing users to log in using license codes instead of traditional usernames and passwords. Perfect for simplified user onboarding.
-- **KeyAuth Import Script** - Powerful script to import data from KeyAuth to your database. Ideal for fast migration to Authgate.
+- **KeyAuth Import Script** - Powerful script to import data from KeyAuth to your database. Ideal for fast migration to RageAuth.
 
 ### Improvements
 
@@ -70,8 +70,8 @@
 
 ### New
 
-- **Encrypted File Storage** - You can now upload, store, and download files directly in Authgate with optional encryption for extra security. File access and decryption works seamlessly through the admin panel and your apps, with full support in the included Python and C++ clients.
-- **Smarter Update Script** - Keeping your Authgate installation up to date is now much easier. The improved update script handles configuration and environment changes for you.
+- **Encrypted File Storage** - You can now upload, store, and download files directly in RageAuth with optional encryption for extra security. File access and decryption works seamlessly through the admin panel and your apps, with full support in the included Python and C++ clients.
+- **Smarter Update Script** - Keeping your RageAuth installation up to date is now much easier. The improved update script handles configuration and environment changes for you.
 
 ### Improvements
 
@@ -135,7 +135,7 @@
 ### New
 
 - **Admin API** - Programmatic access to admin operations with dedicated API key authentication. Includes endpoints for user details, license details, active users, and device reset operations.
-- **Response Signing** - Server responses are now cryptographically signed, ensuring integrity and authenticity of all data returned from your Authgate instance.
+- **Response Signing** - Server responses are now cryptographically signed, ensuring integrity and authenticity of all data returned from your RageAuth instance.
 - **Documentation Site** - Comprehensive documentation with architecture overview, features, API reference, SDK guides, and more.
 
 ### Improvements
@@ -226,7 +226,7 @@
 ### New
 
 - **Check Credentials Endpoint** - New Admin API endpoint to validate user credentials without creating a session. Returns user ID and membership status, useful for external integrations.
-- **Bundled Documentation** - Documentation is now included in the release bundle and automatically deployed to your-domain.com/docs, ensuring docs always match your Authgate version.
+- **Bundled Documentation** - Documentation is now included in the release bundle and automatically deployed to your-domain.com/docs, ensuring docs always match your RageAuth version.
 
 ### Fixed
 
@@ -258,7 +258,7 @@
 
 ### New
 
-- **File Management via Admin API** - Upload, replace, list, download, and delete files programmatically through the Admin API, authenticated with your Admin API Key. Ideal for CI/CD pipelines that push new builds to Authgate files. Includes an upsert-by-name endpoint (`PUT /files/by-name/{name}`) so pipelines can push by a stable file name without tracking file IDs. Files can be stored encrypted or in plain form, just like dashboard uploads.
+- **File Management via Admin API** - Upload, replace, list, download, and delete files programmatically through the Admin API, authenticated with your Admin API Key. Ideal for CI/CD pipelines that push new builds to RageAuth files. Includes an upsert-by-name endpoint (`PUT /files/by-name/{name}`) so pipelines can push by a stable file name without tracking file IDs. Files can be stored encrypted or in plain form, just like dashboard uploads.
 - **File Source Badge** - Each file now records whether it was last written from the Dashboard or the Admin API, shown as a badge in the files table so you can tell CI-managed files from manually uploaded ones.
 
 ## [v1.9.10] - 8 Jun, 2026

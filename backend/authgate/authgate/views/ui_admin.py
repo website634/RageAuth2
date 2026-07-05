@@ -105,7 +105,25 @@ def get_license(application_id, id, uow):
         return (
             uow.session.execute(
                 text(
-                    "\n                    SELECT \n                        l.application_id, \n                        l.id, \n                        l.code, \n                        l.is_credentials_license, \n                        l.limited_to_minutes, \n                        m.user_id AS activated_by_user_id\n                    FROM license l\n                    LEFT JOIN membership_license_adjustment mla ON l.id = mla.license_id AND l.application_id = mla.application_id\n                    LEFT JOIN membership m ON mla.membership_id = m.id AND mla.application_id = m.application_id\n                    WHERE l.application_id = :application_id AND l.id = :id AND l.is_deleted = false\n                    "
+                    """
+                    SELECT
+                        l.application_id,
+                        l.id,
+                        l.code,
+                        l.is_credentials_license,
+                        l.limited_to_minutes,
+                        l.license_type_id,
+                        lt.name AS license_type_name,
+                        l.reseller_id,
+                        r.name AS reseller_name,
+                        m.user_id AS activated_by_user_id
+                    FROM license l
+                    LEFT JOIN license_type lt ON lt.application_id = l.application_id AND lt.id = l.license_type_id
+                    LEFT JOIN reseller r ON r.application_id = l.application_id AND r.id = l.reseller_id
+                    LEFT JOIN membership_license_adjustment mla ON l.id = mla.license_id AND l.application_id = mla.application_id
+                    LEFT JOIN membership m ON mla.membership_id = m.id AND mla.application_id = m.application_id
+                    WHERE l.application_id = :application_id AND l.id = :id AND l.is_deleted = false
+                    """
                 ),
                 dict(application_id=application_id, id=id),
             )
@@ -155,7 +173,26 @@ def list_licenses(application_id, uow):
         return (
             uow.session.execute(
                 text(
-                    "\n                    SELECT \n                        l.application_id, \n                        l.id, \n                        l.code, \n                        l.is_credentials_license, \n                        l.limited_to_minutes, \n                        m.user_id AS activated_by_user_id\n                    FROM license l\n                    LEFT JOIN membership_license_adjustment mla ON l.id = mla.license_id AND l.application_id = mla.application_id\n                    LEFT JOIN membership m ON mla.membership_id = m.id AND mla.application_id = m.application_id\n                    WHERE l.application_id = :application_id AND l.is_deleted = false\n                    ORDER BY l.created_at DESC\n                    "
+                    """
+                    SELECT
+                        l.application_id,
+                        l.id,
+                        l.code,
+                        l.is_credentials_license,
+                        l.limited_to_minutes,
+                        l.license_type_id,
+                        lt.name AS license_type_name,
+                        l.reseller_id,
+                        r.name AS reseller_name,
+                        m.user_id AS activated_by_user_id
+                    FROM license l
+                    LEFT JOIN license_type lt ON lt.application_id = l.application_id AND lt.id = l.license_type_id
+                    LEFT JOIN reseller r ON r.application_id = l.application_id AND r.id = l.reseller_id
+                    LEFT JOIN membership_license_adjustment mla ON l.id = mla.license_id AND l.application_id = mla.application_id
+                    LEFT JOIN membership m ON mla.membership_id = m.id AND mla.application_id = m.application_id
+                    WHERE l.application_id = :application_id AND l.is_deleted = false
+                    ORDER BY l.created_at DESC
+                    """
                 ),
                 dict(application_id=application_id),
             )

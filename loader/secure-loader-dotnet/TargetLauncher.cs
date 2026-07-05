@@ -23,7 +23,7 @@ public static class TargetLauncher
 
         if (config.PassSessionTokenToChild)
         {
-            startInfo.Environment["AUTHGATE_SESSION_TOKEN"] = sessionToken;
+            startInfo.Environment["RAGEAUTH_SESSION_TOKEN"] = sessionToken;
         }
 
         var process = Process.Start(startInfo);

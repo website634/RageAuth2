@@ -2,6 +2,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, PositiveInt
+from sqlalchemy import text
 from authgate import views
 from authgate.adapters.background_tasks import create_and_run_task
 from authgate.domain.protection import commands
@@ -27,12 +28,14 @@ class CreateLicenseRequest(BaseModel):
     code: str
     is_credentials_license: bool
     limited_to_minutes: PositiveInt | None
+    license_type_id: UUID | None = None
 
 
 class UpdateLicenseRequest(BaseModel):
     code: str
     is_credentials_license: bool
     limited_to_minutes: PositiveInt | None
+    license_type_id: UUID | None = None
 
 
 class ActivateLicenseRequest(BaseModel):
@@ -43,6 +46,7 @@ class GenerateLicensesInBulkRequest(BaseModel):
     is_credentials_license: bool
     limited_to_minutes: PositiveInt | None
     number_of_licenses: PositiveInt
+    license_type_id: UUID | None = None
 
 
 class BulkDeleteLicensesRequest(BaseModel):
@@ -57,9 +61,48 @@ class License(BaseModel):
     is_credentials_license: bool
     limited_to_minutes: int | None
     activated_by_user_id: UUID | None
+    license_type_id: UUID | None = None
+    license_type_name: str | None = None
+    reseller_id: UUID | None = None
+    reseller_name: str | None = None
 
 
 router = APIRouter()
+
+
+def apply_license_type_overrides(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: UUID | str,
+    data: CreateLicenseRequest | UpdateLicenseRequest | GenerateLicensesInBulkRequest,
+) -> None:
+    if not data.license_type_id:
+        return
+    with uow:
+        license_type = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT limited_to_minutes, is_credentials_license
+                    FROM license_type
+                    WHERE application_id = :application_id
+                      AND id = :license_type_id
+                      AND is_active = true
+                    """
+                ),
+                {
+                    "application_id": application_id,
+                    "license_type_id": data.license_type_id,
+                },
+            )
+            .mappings()
+            .one_or_none()
+        )
+    if not license_type:
+        raise RequestValidationError(
+            [{"loc": ["body", "license_type_id"], "msg": "License type not found"}]
+        )
+    data.limited_to_minutes = license_type["limited_to_minutes"]
+    data.is_credentials_license = license_type["is_credentials_license"]
 
 
 @router.post(
@@ -73,6 +116,7 @@ async def create_license(
     license_data: CreateLicenseRequest,
     application_id: str,
 ) -> License:
+    apply_license_type_overrides(uow, application_id, license_data)
     code_already_exists = views.ui_admin.check_license_exists_by_code(
         application_id, license_data.code, uow
     )
@@ -87,6 +131,7 @@ async def create_license(
             code=license_data.code,
             is_credentials_license=license_data.is_credentials_license,
             limited_to_minutes=license_data.limited_to_minutes,
+            license_type_id=license_data.license_type_id,
         ),
     )
 
@@ -105,6 +150,7 @@ async def update_license(
     id: UUID,
     application_id: str,
 ) -> License:
+    apply_license_type_overrides(uow, application_id, license_data)
     try:
         executor.handle(
             commands.UpdateLicense(
@@ -113,6 +159,7 @@ async def update_license(
                 code=license_data.code,
                 is_credentials_license=license_data.is_credentials_license,
                 limited_to_minutes=license_data.limited_to_minutes,
+                license_type_id=license_data.license_type_id,
             ),
         )
     except service_exceptions.ActivatedLicenseImmutable:
@@ -219,11 +266,13 @@ async def generate_licenses_in_bulk(
     uow: SqlAlchemyUnitOfWork,
     task_repository: TaskRepository,
 ) -> Task:
+    apply_license_type_overrides(uow, application_id, data)
     cmd = commands.GenerateLicensesInBulk(
         application_id=application_id,
         is_credentials_license=data.is_credentials_license,
         limited_to_minutes=data.limited_to_minutes,
         number_of_licenses=data.number_of_licenses,
+        license_type_id=data.license_type_id,
     )
 
     task = create_and_run_task(cmd, task_backend, task_repository)

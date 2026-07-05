@@ -1,4 +1,9 @@
 import { components } from "@/lib/api/openapi";
-export type License = components["schemas"]["License"];
+export type License = components["schemas"]["License"] & {
+  license_type_id?: string | null;
+  license_type_name?: string | null;
+  reseller_id?: string | null;
+  reseller_name?: string | null;
+};
 export type CompactUser = components["schemas"]["CompactUser"];
 export type User = components["schemas"]["User"];

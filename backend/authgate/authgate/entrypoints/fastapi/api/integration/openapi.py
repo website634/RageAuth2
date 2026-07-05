@@ -1,9 +1,9 @@
 from fastapi.openapi.utils import get_openapi
 
-AUTHGATE_AUTH_GUIDE = """
-## AUTHGATE AUTHENTICATION INTEGRATION GUIDE
+RAGEAUTH_AUTH_GUIDE = """
+## RAGEAUTH AUTHENTICATION INTEGRATION GUIDE
 
-Authgate uses a two-level authentication system designed for desktop applications 
+RageAuth uses a two-level authentication system designed for desktop applications 
 that need to validate both the application and its users against a licensing backend.
 
 ### AUTHENTICATION LEVELS:
@@ -11,17 +11,17 @@ that need to validate both the application and its users against a licensing bac
 2. **User Authentication** (Optional or Required depending on endpoint)
 
 ### APPLICATION AUTHENTICATION:
-Every request to Authgate must include application-level credentials:
+Every request to RageAuth must include application-level credentials:
 
 **Headers:**
 - `x-api-key`: Your application's API key
 - `x-api-secret`: Your application's API secret
 
-These credentials identify your application to Authgate and are obtained when
-you register your application in the Authgate dashboard.
+These credentials identify your application to RageAuth and are obtained when
+you register your application in the RageAuth dashboard.
 
 ### USER AUTHENTICATION:
-Authgate supports three methods for user authentication:
+RageAuth supports three methods for user authentication:
 
 **Method 1: Bearer Token Authentication (Recommended)**
 - `Authorization: Bearer <session_token>`: A valid session token
@@ -138,7 +138,7 @@ Headers:
 9. Generate consistent hardware IDs using stable system identifiers (CPU ID, MAC address, etc.)
 
 ### CLIENT LIBRARIES:
-Authgate provides single-file client libraries for C++ and Python that handle
+RageAuth provides single-file client libraries for C++ and Python that handle
 authentication automatically.
 """
 
@@ -191,10 +191,10 @@ def custom_openapi(app):
         current_description = openapi_schema.get("info", {}).get("description", "")
         if current_description:
             openapi_schema["info"]["description"] = (
-                current_description + "\n\n" + AUTHGATE_AUTH_GUIDE
+                current_description + "\n\n" + RAGEAUTH_AUTH_GUIDE
             )
         else:
-            openapi_schema["info"]["description"] = AUTHGATE_AUTH_GUIDE
+            openapi_schema["info"]["description"] = RAGEAUTH_AUTH_GUIDE
 
         app_headers = [
             {

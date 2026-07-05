@@ -4,7 +4,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<"tex
   className,
   ...props
 }, ref) => {
-  return <textarea className={cn("flex min-h-[60px] w-full rounded-md border border-zinc-200 bg-transparent px-3 py-2 text-base shadow-sm placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:placeholder:text-zinc-400 dark:focus-visible:ring-zinc-300 md:text-sm", className)} ref={ref} {...props} />;
+  return <textarea className={cn("flex min-h-[60px] w-full rounded-md border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] px-3 py-2 text-base shadow-sm placeholder:text-[rgb(var(--rage-muted))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-color/40 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm", className)} ref={ref} {...props} />;
 });
 // @ts-ignore
 Textarea.displayName = "Textarea";

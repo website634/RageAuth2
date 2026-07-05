@@ -23,7 +23,7 @@ export function AccountSettingsMainContent() {
       <hr className="h-px shrink-0 border-0 bg-zinc-300 dark:bg-zinc-700" />
       <div>
         <p className="text-sm">
-          Your account settings are managed through your Authgate configuration. Please make changes
+          Your account settings are managed through your RageAuth configuration. Please make changes
           directly there.
         </p>
       </div>

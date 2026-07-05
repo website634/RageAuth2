@@ -33,6 +33,22 @@ export const columns: ColumnDef<License>[] = [{
     }
   }
 }, {
+  accessorKey: "license_type_name",
+  header: "Type",
+  meta: {
+    className: "w-[15%]"
+  },
+  cell: ({
+    row
+  }) => {
+    const licenseTypeName = row.original.license_type_name || "Custom";
+    const resellerName = row.original.reseller_name;
+    return <div>
+        <div className="font-medium">{licenseTypeName}</div>
+        <div className="text-xs text-neutral-500 dark:text-neutral-400">{resellerName ? `Reseller: ${resellerName}` : "Admin"}</div>
+      </div>;
+  }
+}, {
   accessorKey: "is_credentials_license",
   header: "Credentials License",
   meta: {

@@ -20,11 +20,11 @@ export function AvatarDropdownMenu() {
           </Avatar>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="mr-4 w-56 border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800">
+      <DropdownMenuContent className="mr-4 w-56">
         <SettingsDropdownMenuItem />
-        <DropdownMenuSeparator className="bg-zinc-300 dark:bg-zinc-700" />
+        <DropdownMenuSeparator />
         <SwitchThemeDropdownMenuItem />
-        <DropdownMenuSeparator className="bg-zinc-300 dark:bg-zinc-700" />
+        <DropdownMenuSeparator />
         <LogoutDropdownMenuItem />
         {}
         {}

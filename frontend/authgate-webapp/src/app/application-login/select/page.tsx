@@ -53,15 +53,15 @@ export default function Page() {
       <div className="mt-8">
         {loading ? <Spinner size="lg" /> : <>
             {applications && <ul>
-                {applications?.map((app, index) => <li className="relative mt-2 flex cursor-pointer flex-row justify-between rounded-md border border-zinc-300 p-6 shadow-zinc-300 hover:bg-zinc-200 dark:border-zinc-800 dark:shadow-zinc-700 dark:hover:bg-zinc-800" key={index} onClick={() => handleSelectApplication(app)}>
+                {applications?.map((app, index) => <li className="relative mt-2 flex cursor-pointer flex-row justify-between rounded-md border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-6 shadow-sm shadow-primary-color/10 hover:bg-primary-color/10" key={index} onClick={() => handleSelectApplication(app)}>
                     <div className="flex select-none flex-row gap-4">
-                      <HiCube className="h-5 w-5 text-neutral-600 dark:text-neutral-400" />
+                      <HiCube className="h-5 w-5 text-[rgb(var(--rage-muted))]" />
                       <h3 className="text-sm font-medium leading-5">{app.name}</h3>
                     </div>
                     <HiChevronRight className="h-5 w-5" />
                   </li>)}
               </ul>}
-            {message && <p className="text-sm text-neutral-600 dark:text-neutral-400">{message}</p>}
+            {message && <p className="text-sm text-[rgb(var(--rage-muted))]">{message}</p>}
           </>}
       </div>
     </main>;

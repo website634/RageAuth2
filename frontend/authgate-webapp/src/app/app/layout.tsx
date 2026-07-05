@@ -6,10 +6,10 @@ import { OnboardingProvider } from "./providers/onboarding-provider/provider";
 export const viewport: Viewport = {
   themeColor: [{
     media: "(prefers-color-scheme: dark)",
-    color: "#18181b"
+    color: "#07050d"
   }, {
     media: "(prefers-color-scheme: light)",
-    color: "#e4e4e7"
+    color: "#f8f6ff"
   }]
 };
 export default function AppLayout({

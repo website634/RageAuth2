@@ -10,7 +10,7 @@ export function SelectedApplicationsDropdownMenuItem() {
   const appName = application.name;
   const initials = getInitials(appName);
   const bgColor = generateColorFromString(appName);
-  return <DropdownMenuItem className="cursor-pointer bg-black/10 data-[highlighted]:bg-black/10 dark:bg-white/10 dark:data-[highlighted]:bg-white/10">
+  return <DropdownMenuItem className="cursor-pointer bg-primary-color/10 data-[highlighted]:bg-primary-color/10">
       <div className="flex">
         <div className="
                   mr-2
@@ -22,8 +22,7 @@ export function SelectedApplicationsDropdownMenuItem() {
                   rounded-[0.357rem]
                   text-[0.536rem]
                   font-light
-                  text-neutral-900
-                  dark:text-neutral-100
+                  text-white
                 " style={{
         backgroundColor: bgColor
       }}>

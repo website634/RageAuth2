@@ -22,7 +22,7 @@ public sealed class ProtectedSessionStore
 
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(config.ApiKey))).ToLowerInvariant()[..16];
         _path = Path.Combine(directory, $"{key}.session");
-        _entropy = SHA256.HashData(Encoding.UTF8.GetBytes($"{config.AuthgateBaseUri}|{config.ApiKey}"));
+        _entropy = SHA256.HashData(Encoding.UTF8.GetBytes($"{config.RageAuthBaseUri}|{config.ApiKey}"));
     }
 
     public string? TryLoad()

@@ -4,10 +4,14 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HiArrowRightOnRectangle } from "react-icons/hi2";
 import { RESELLER_API_URL } from "@/constants";
+import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { setResellerToken } from "@/lib/extra-api";
+
+const RESELLER_APPLICATION_ID_KEY = "rageauth_reseller_application_id";
+const LEGACY_RESELLER_APPLICATION_ID_KEY = "authgate_reseller_application_id";
 
 type ResellerTokenResponse = {
   access_token: string;
@@ -32,7 +36,13 @@ export default function Page() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setApplicationId(params.get("application_id") || window.localStorage.getItem("authgate_reseller_application_id") || "");
+    const storedApplicationId = window.localStorage.getItem(RESELLER_APPLICATION_ID_KEY);
+    const legacyApplicationId = window.localStorage.getItem(LEGACY_RESELLER_APPLICATION_ID_KEY);
+    if (!storedApplicationId && legacyApplicationId) {
+      window.localStorage.setItem(RESELLER_APPLICATION_ID_KEY, legacyApplicationId);
+      window.localStorage.removeItem(LEGACY_RESELLER_APPLICATION_ID_KEY);
+    }
+    setApplicationId(params.get("application_id") || storedApplicationId || legacyApplicationId || "");
   }, []);
 
   async function login(event: FormEvent<HTMLFormElement>) {
@@ -56,7 +66,8 @@ export default function Page() {
       }
       const data = (await res.json()) as ResellerTokenResponse;
       setResellerToken(data.access_token);
-      window.localStorage.setItem("authgate_reseller_application_id", data.reseller.application_id);
+      window.localStorage.setItem(RESELLER_APPLICATION_ID_KEY, data.reseller.application_id);
+      window.localStorage.removeItem(LEGACY_RESELLER_APPLICATION_ID_KEY);
       router.push("/reseller/panel");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
@@ -66,8 +77,9 @@ export default function Page() {
   }
 
   return <main className="flex min-h-screen items-center justify-center px-4 py-8">
-      <form onSubmit={login} className="w-full max-w-sm rounded-lg border border-zinc-300 bg-zinc-50 p-5 shadow-md dark:border-zinc-700 dark:bg-zinc-800">
-        <div className="mb-5">
+      <form onSubmit={login} className="w-full max-w-sm rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-5 shadow-md shadow-primary-color/10">
+        <div className="mb-5 space-y-4">
+          <BrandLogo markClassName="h-10 w-10" textClassName="text-2xl" priority />
           <h1 className="text-xl font-semibold">Reseller Login</h1>
         </div>
         {error && <div className="mb-4 rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">{error}</div>}

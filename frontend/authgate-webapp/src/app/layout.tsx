@@ -5,8 +5,8 @@ import { NextAuthSessionProvider } from "./app/providers/nextauth-session-provid
 import { inter } from "./fonts";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Authgate",
-  description: "Authgate Frontend"
+  title: "RageAuth",
+  description: "RageAuth Frontend"
 };
 export default function RootLayout({
   children
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return <html lang="en">
-      <body className={`bg-zinc-100 text-neutral-800 dark:bg-zinc-900 dark:text-neutral-100 ${inter.className} antialiased`}>
+      <body className={`bg-[rgb(var(--rage-bg))] text-[rgb(var(--rage-foreground))] ${inter.className} antialiased`}>
         <ThemeProvider attribute="class">
           <NextAuthSessionProvider>{children}</NextAuthSessionProvider>
           <Toaster />

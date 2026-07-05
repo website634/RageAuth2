@@ -1,15 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { DOCS_URL } from "@/constants";
+import { BrandLogo } from "@/components/brand-logo";
 import { AvatarDropdownMenu } from "../app/components/avatar-dropdown-menu/avatar-dropdown-menu";
 export default function ApplicationLoginLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
-  return <div className="mx-auto mt-12 flex max-w-lg flex-col rounded-md border-zinc-300 p-8 dark:border-zinc-800 lg:border">
+  return <div className="mx-auto mt-12 flex max-w-lg flex-col rounded-md border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-8 shadow-sm shadow-primary-color/10 lg:border">
       <header className="flex w-full justify-between">
-        <Image className="mb-4 h-9 w-auto" src="/img/logos/Authgate_logo_letters_transparent.png" width="400" height="100" alt="Authgate Logo" />
+        <BrandLogo className="mb-4" />
         <AvatarDropdownMenu />
       </header>
       {children}

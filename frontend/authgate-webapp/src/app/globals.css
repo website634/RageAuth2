@@ -21,9 +21,34 @@
 
 @layer base {
   :root {
-    --primary-color: 75 107 251;
-    /* 4b6bfb */
-    --primary-color-focus: 25 66 250;
-    /* 1942fa */
+    --primary-color: 138 44 255;
+    --primary-color-focus: 111 0 232;
+    --rage-bg: 248 246 255;
+    --rage-surface: 255 255 255;
+    --rage-elevated: 251 249 255;
+    --rage-border: 221 210 255;
+    --rage-foreground: 24 17 36;
+    --rage-muted: 105 89 128;
+    color-scheme: light;
+  }
+
+  .dark {
+    --primary-color: 168 85 247;
+    --primary-color-focus: 192 132 252;
+    --rage-bg: 7 5 13;
+    --rage-surface: 18 14 28;
+    --rage-elevated: 28 19 43;
+    --rage-border: 59 42 84;
+    --rage-foreground: 246 241 255;
+    --rage-muted: 190 177 211;
+    color-scheme: dark;
+  }
+
+  body {
+    background: rgb(var(--rage-bg));
+  }
+
+  ::selection {
+    background: rgb(var(--primary-color) / 0.22);
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useApplication } from "@/app/app/providers/application-provider/context";
@@ -11,15 +11,24 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { client } from "@/lib/api";
 import { setBackendValidationErrors } from "@/lib/api/utils";
+import { adminApiFetch } from "@/lib/extra-api";
 import { FormCard, FormCardSection, FormLayout, FormSaveButton, UpdateFormProps } from "../../components/form-layout";
 import { LicenseDurationInput } from "../components/license-duration-input";
 import { LicenseUsageStatus } from "../components/license-usage-status";
 import type { License } from "../types";
 import { DeleteLicenseButton } from "./delete-license-button";
+type LicenseType = {
+  id: string;
+  name: string;
+  limited_to_minutes: number | null;
+  is_credentials_license: boolean;
+  is_active: boolean;
+};
 const formSchema = z.object({
   code: z.string({
     required_error: "Code is required"
   }).min(3, "Must be at least 3 characters").max(255, "Must be a maximum of 255 characters"),
+  license_type_id: z.string().nullable(),
   limited_to_minutes: z.number().nullable(),
   is_credentials_license: z.boolean()
 });
@@ -30,18 +39,48 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
   ...props
 }) => {
   const application = useApplication();
+  const [licenseTypes, setLicenseTypes] = useState<LicenseType[]>([]);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       code: object.code,
+      license_type_id: object.license_type_id ?? null,
       limited_to_minutes: object.limited_to_minutes,
       is_credentials_license: object.is_credentials_license
     },
     mode: "onChange"
   });
+  const selectedLicenseTypeId = form.watch("license_type_id");
   useEffect(() => {
-    form.reset(object);
+    adminApiFetch<LicenseType[]>(`/applications/${application.id}/license_types`).then(types => {
+      setLicenseTypes(types.filter(type => type.is_active !== false || type.id === object.license_type_id));
+    });
+  }, [application.id, object.license_type_id]);
+  useEffect(() => {
+    form.reset({
+      code: object.code,
+      license_type_id: object.license_type_id ?? null,
+      limited_to_minutes: object.limited_to_minutes,
+      is_credentials_license: object.is_credentials_license
+    });
   }, [object]);
+  function applyLicenseType(id: string | null) {
+    form.setValue("license_type_id", id, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+    const licenseType = licenseTypes.find(type => type.id === id);
+    if (licenseType) {
+      form.setValue("limited_to_minutes", licenseType.limited_to_minutes, {
+        shouldDirty: true,
+        shouldValidate: true
+      });
+      form.setValue("is_credentials_license", licenseType.is_credentials_license, {
+        shouldDirty: true,
+        shouldValidate: true
+      });
+    }
+  }
   function onSubmit(values: z.infer<typeof formSchema>) {
     client.PUT("/applications/{application_id}/licenses/{id}", {
       params: {
@@ -53,11 +92,17 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
       body: {
         code: values.code,
         limited_to_minutes: values.limited_to_minutes,
-        is_credentials_license: values.is_credentials_license
-      }
+        is_credentials_license: values.is_credentials_license,
+        license_type_id: values.license_type_id
+      } as any
     }).then(res => {
       if (res.data) {
-        form.reset(res.data);
+        form.reset({
+          code: res.data.code,
+          license_type_id: (res.data as License).license_type_id ?? null,
+          limited_to_minutes: res.data.limited_to_minutes,
+          is_credentials_license: res.data.is_credentials_license
+        });
         onSuccess();
       } else if (res.response.status === 422) {
         setBackendValidationErrors(res, form);
@@ -78,12 +123,44 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
                         </FormControl>
                         <FormMessage />
                       </FormItem>} />
+                  <FormField name="license_type_id" render={({
+              field
+            }) => <FormItem className="mt-5">
+                        <FormLabel>License Type</FormLabel>
+                        <FormControl>
+                          <select className="flex h-9 w-full rounded-md border border-zinc-200 bg-transparent px-3 py-1 text-sm shadow-sm dark:border-zinc-700 dark:bg-zinc-900" value={field.value ?? ""} onChange={event => applyLicenseType(event.target.value || null)}>
+                            <option value="">Custom</option>
+                            {licenseTypes.map(licenseType => <option key={licenseType.id} value={licenseType.id}>
+                                {licenseType.name}
+                              </option>)}
+                          </select>
+                        </FormControl>
+                        <FormDescription>
+                          Selecting a type locks this key to that duration and credential mode.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>} />
                 </FormCardSection>
               </FormCard>
             </fieldset>} secondaryCards={<fieldset disabled={disabled}>
+              <FormCard title="Source">
+                <FormCardSection>
+                  <div className="space-y-3 text-sm">
+                    <div>
+                      <div className="text-xs font-medium uppercase text-neutral-500 dark:text-neutral-400">License Type</div>
+                      <div>{object.license_type_name || "Custom"}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs font-medium uppercase text-neutral-500 dark:text-neutral-400">Reseller</div>
+                      <div>{object.reseller_name || "Admin"}</div>
+                    </div>
+                  </div>
+                </FormCardSection>
+              </FormCard>
               <FormCard title="Duration">
                 <FormCardSection>
-                  <FormField name="limited_to_minutes" render={({
+                  <fieldset disabled={!!selectedLicenseTypeId}>
+                    <FormField name="limited_to_minutes" render={({
               field
             }) => <FormItem>
                         <FormControl>
@@ -91,6 +168,7 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
                         </FormControl>
                         <FormMessage />
                       </FormItem>} />
+                  </fieldset>
                 </FormCardSection>
               </FormCard>
               <FormCard>
@@ -98,7 +176,8 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
               </FormCard>
               <FormCard title="Misc">
                 <FormCardSection>
-                  <FormField name="is_credentials_license" render={({
+                  <fieldset disabled={!!selectedLicenseTypeId}>
+                    <FormField name="is_credentials_license" render={({
               field
             }) => <FormItem>
                         <FormControl>
@@ -114,6 +193,7 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
                         </FormDescription>
                         <FormMessage />
                       </FormItem>} />
+                  </fieldset>
                 </FormCardSection>
               </FormCard>
             </fieldset>} actions={<>

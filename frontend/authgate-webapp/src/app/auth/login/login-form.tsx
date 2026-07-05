@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -19,6 +20,7 @@ const loginFormSchema = z.object({
 });
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 export function LoginForm() {
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -29,10 +31,16 @@ export function LoginForm() {
   });
   function onSubmit(data: LoginFormValues) {
     setIsLoading(true);
+    const rawCallbackUrl = searchParams.get("callbackUrl");
+    const callbackUrl = rawCallbackUrl && rawCallbackUrl.startsWith(window.location.origin)
+      ? rawCallbackUrl
+      : rawCallbackUrl?.startsWith("/")
+        ? rawCallbackUrl
+        : "/app/admin/users";
     signIn("credentials", {
       username: data.username,
       password: data.password,
-      callbackUrl: "/app/admin/users"
+      callbackUrl
     }).finally(() => setTimeout(() => setIsLoading(false), 5000));
   }
   return <Form {...form}>

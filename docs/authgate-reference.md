@@ -1,4 +1,4 @@
-# Authgate API Reference Notes
+﻿# RageAuth API Reference Notes
 
 Source pages:
 
@@ -25,7 +25,7 @@ Source pages:
 
 ## Product Model
 
-Authgate is a self-hosted platform for desktop apps. It manages users, subscriptions, licenses, hosted files, authorization, and encryption.
+RageAuth is a self-hosted platform for desktop apps. It manages users, subscriptions, licenses, hosted files, authorization, and encryption.
 
 Architecture:
 
@@ -36,7 +36,7 @@ Architecture:
 
 ## API Families
 
-Authgate exposes two separate API surfaces.
+RageAuth exposes two separate API surfaces.
 
 | API | Base path | Intended use | Authentication |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ Sessions expire after 5 minutes. The SDK clients automatically fetch a new token
 
 ### Legacy Auth
 
-Legacy auth is disabled by default and must be enabled in application settings. It sends username/password or license-code credentials with every request. Authgate creates a short 10-second internal session for that request.
+Legacy auth is disabled by default and must be enabled in application settings. It sends username/password or license-code credentials with every request. RageAuth creates a short 10-second internal session for that request.
 
 Use token auth unless there is a specific reason not to.
 
@@ -117,20 +117,20 @@ Request signing protects against tampering and replay attacks. When enabled, the
 
 ### Response Signing
 
-Response signing lets the client verify that responses came from Authgate and were not tampered with. Signed responses include `x-signature` and `x-timestamp`. When request signing is also enabled, the response signature can bind to the original request signature, timestamp, and nonce.
+Response signing lets the client verify that responses came from RageAuth and were not tampered with. Signed responses include `x-signature` and `x-timestamp`. When request signing is also enabled, the response signature can bind to the original request signature, timestamp, and nonce.
 
 ## Feature Model
 
 ### Users
 
-Authgate supports two credential types:
+RageAuth supports two credential types:
 
 - Username/password users: normal signup/login, password can change, membership can be extended by license activation.
 - License-code users: created by credentials licenses; credentials cannot change; membership lasts until the license expires.
 
 Memberships are either active or inactive, and either time-based or lifetime. Device restrictions control registered device count and simultaneous sessions.
 
-Authgate tracks user IP addresses with last-seen timestamps. IP tracking powers automatic cross-ban behavior and is shown in the user details view.
+RageAuth tracks user IP addresses with last-seen timestamps. IP tracking powers automatic cross-ban behavior and is shown in the user details view.
 
 ### Licenses
 
@@ -157,13 +157,13 @@ Variable names are unique per user and can be up to 64 characters. Values have n
 
 ### Files
 
-Files are hosted by Authgate for updates, assets, and premium content. Private files require authenticated users. Public files are accessible with application API key/secret when anonymous access is enabled.
+Files are hosted by RageAuth for updates, assets, and premium content. Private files require authenticated users. Public files are accessible with application API key/secret when anonymous access is enabled.
 
 Encrypted files use AES-256-GCM on the server and are decrypted in memory by SDKs after download. Dashboard downloads return stored bytes as-is; encrypted files are not automatically decrypted by the dashboard download.
 
 ### Ban System
 
-Authgate can ban users, IP addresses, hardware IDs, and licenses. Banning a user terminates sessions and automatically bans known IP addresses and hardware IDs.
+RageAuth can ban users, IP addresses, hardware IDs, and licenses. Banning a user terminates sessions and automatically bans known IP addresses and hardware IDs.
 
 Cross-banning is automatic during signup, license-code signup, login, every authenticated API request, license activation, and anonymous requests. Banned access returns `403` with error code `BANNED`.
 
@@ -224,7 +224,7 @@ Response includes `id`, `username`, and `membership` fields.
 
 ### `POST /sign_up_with_license_code`
 
-Creates a new user from a license code and activates the license immediately. Authgate generates the username.
+Creates a new user from a license code and activates the license immediately. RageAuth generates the username.
 
 ```json
 {
@@ -468,7 +468,7 @@ Success response: `204 No Content`.
 
 ## SDK Notes
 
-Authgate provides single-file SDK clients for C++ and Python. The SDKs avoid raw HTTP boilerplate and handle:
+RageAuth provides single-file SDK clients for C++ and Python. The SDKs avoid raw HTTP boilerplate and handle:
 
 - username/password and license-code authentication
 - token refresh
@@ -530,7 +530,7 @@ Error body shape:
 
 ## Implementation Defaults For This Project
 
-When building against Authgate:
+When building against RageAuth:
 
 - Prefer token auth for desktop client sessions.
 - Keep `x-api-key` and `x-api-secret` in the app only if that is acceptable for the threat model; never ship the Admin API key to clients.
