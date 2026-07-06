@@ -22,11 +22,8 @@ export function ApplicationDropdownMenu() {
   const initials = getInitials(appName);
   const bgColor = generateColorFromString(appName);
   return <DropdownMenu>
-      <DropdownMenuTrigger asChild className="group">
+      <DropdownMenuTrigger asChild>
         <button className="relative outline-none">
-          <div className="absolute bottom-0 left-0 right-0 top-0 -mb-1 -ml-1 -mr-2 -mt-1 rounded-lg transition duration-200 
-                  group-hover:bg-primary-color/10 group-data-[state=open]:bg-primary-color/10
-                  group-data-[state=open]:ring-1 group-data-[state=open]:ring-primary-color/30"></div>
           <div className="flex items-center gap-2">
             <div className="
                   flex

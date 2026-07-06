@@ -48,6 +48,8 @@ router = APIRouter()
 def authenticate_user(
     username: str, password: str, password_hasher: PasswordHasherInterface
 ):
+    if len(username) > 255 or len(password) > 255:
+        return None
     if username == ADMIN_USERNAME and password_hasher.check_password(
         password, ADMIN_PASSWORD
     ):

@@ -1,10 +1,13 @@
-from datetime import UTC, datetime
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from sqlalchemy import text
 from authgate import config, views
 from authgate.domain.protection import commands
 from authgate.domain.protection import exceptions as domain_exceptions
@@ -13,8 +16,10 @@ from authgate.entrypoints.fastapi import pydantic_models
 from authgate.entrypoints.fastapi.dependencies import (
     Executor,
     FileStorage,
+    PasswordHasher,
     SqlAlchemyUnitOfWork,
 )
+from authgate.entrypoints.fastapi.downloads import attachment_headers
 from authgate.service_layer import exceptions as service_exceptions
 from . import errors
 from .dependencies import (
@@ -28,6 +33,7 @@ from .dependencies import (
 
 DEVICE_AUTHENTICATION_REQUIRED_MESSAGE = "Device authentication required"
 USERNAME_ALREADY_TAKEN_MESSAGE = "This username is already taken"
+EMAIL_ALREADY_TAKEN_MESSAGE = "This email is already taken"
 LICENSE_CODE_INVALID_MESSAGE = "The license code you entered is invalid"
 LICENSE_ALREADY_ACTIVATED_MESSAGE = "This license has already been activated"
 NO_UPGRADE_POSSIBLE_MESSAGE = (
@@ -37,6 +43,12 @@ INVALID_CREDENTIALS_MESSAGE = "Invalid username or password"
 LICENSE_CANNOT_CREATE_USER_MESSAGE = (
     "This license is not a credentials license and cannot be used for sign up"
 )
+USERNAME_FIELD = Field(min_length=1, max_length=255)
+PASSWORD_FIELD = Field(min_length=1, max_length=255)
+EMAIL_FIELD = Field(default=None, max_length=255)
+LICENSE_CODE_FIELD = Field(min_length=1, max_length=64)
+OPTIONAL_LICENSE_CODE_FIELD = Field(default=None, max_length=64)
+HARDWARE_ID_FIELD = Field(default=None, max_length=255)
 
 
 class Membership(BaseModel):
@@ -79,34 +91,41 @@ class AppContext(BaseModel):
 
 
 class SignUpWithUsernamePasswordRequest(BaseModel):
-    username: str
-    password: str
-    hardware_id: str | None
+    username: str = USERNAME_FIELD
+    password: str = PASSWORD_FIELD
+    email: str | None = EMAIL_FIELD
+    license_code: str | None = OPTIONAL_LICENSE_CODE_FIELD
+    hardware_id: str | None = HARDWARE_ID_FIELD
 
 
 class SignUpWithLicenseCodeRequest(BaseModel):
-    code: str
-    hardware_id: str | None
+    code: str = LICENSE_CODE_FIELD
+    hardware_id: str | None = HARDWARE_ID_FIELD
 
 
 class ActivateLicenseRequest(BaseModel):
-    code: str
-    username: str
-    password: str
+    code: str = LICENSE_CODE_FIELD
+    username: str = USERNAME_FIELD
+    password: str = PASSWORD_FIELD
 
 
 class UsernamePasswordCredentials(BaseModel):
-    username: str
-    password: str
+    username: str = USERNAME_FIELD
+    password: str = PASSWORD_FIELD
+
+
+class EmailPasswordCredentials(BaseModel):
+    email: str = Field(min_length=1, max_length=255)
+    password: str = PASSWORD_FIELD
 
 
 class LicenseCodeCredentials(BaseModel):
-    code: str
+    code: str = LICENSE_CODE_FIELD
 
 
 class LoginRequest(BaseModel):
-    credentials: UsernamePasswordCredentials | LicenseCodeCredentials
-    hardware_id: str | None
+    credentials: UsernamePasswordCredentials | EmailPasswordCredentials | LicenseCodeCredentials
+    hardware_id: str | None = HARDWARE_ID_FIELD
 
 
 class SessionToken(BaseModel):
@@ -123,7 +142,96 @@ class MembershipLicenseAdjustment(BaseModel):
     type: Literal["license"]
 
 
+class ChangeUsernameRequest(BaseModel):
+    new_username: str = USERNAME_FIELD
+    password: str = PASSWORD_FIELD
+
+
+class ForgotPasswordRequest(BaseModel):
+    username_or_email: str = Field(min_length=1, max_length=255)
+
+
+class ForgotPasswordResponse(BaseModel):
+    ok: bool
+    reset_token: str | None
+    expires_at: datetime | None
+
+
+class ResetPasswordRequest(BaseModel):
+    username_or_email: str = Field(min_length=1, max_length=255)
+    reset_token: str = Field(min_length=32, max_length=128)
+    new_password: str = PASSWORD_FIELD
+
+
+class BlacklistCheckRequest(BaseModel):
+    hardware_id: str | None = HARDWARE_ID_FIELD
+    username: str | None = Field(default=None, max_length=255)
+    license_code: str | None = OPTIONAL_LICENSE_CODE_FIELD
+
+
+class BlacklistCheckResponse(BaseModel):
+    blocked: bool
+    matches: list[str]
+
+
+class OnlineUser(BaseModel):
+    id: UUID
+    username: str
+    active_until: datetime | None
+
+
 router = APIRouter()
+
+
+def _normalize_email(email: str | None) -> str | None:
+    if not email:
+        return None
+    return email.strip().lower() or None
+
+
+def _is_email_taken(application_id: UUID, email: str, uow: SqlAlchemyUnitOfWork) -> bool:
+    with uow:
+        row = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT 1
+                    FROM "user"
+                    WHERE application_id = :application_id
+                      AND lower(email) = :email
+                      AND is_deleted = false
+                    LIMIT 1
+                    """
+                ),
+                {"application_id": application_id, "email": email},
+            )
+            .mappings()
+            .one_or_none()
+        )
+    return bool(row)
+
+
+def _get_username_by_email(application_id: UUID, email: str, uow: SqlAlchemyUnitOfWork) -> str | None:
+    with uow:
+        row = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT username
+                    FROM "user"
+                    WHERE application_id = :application_id
+                      AND lower(email) = :email
+                      AND credentials_type = 'username_password'
+                      AND is_deleted = false
+                    LIMIT 1
+                    """
+                ),
+                {"application_id": application_id, "email": email},
+            )
+            .mappings()
+            .one_or_none()
+        )
+    return row["username"] if row else None
 
 
 @router.post("/auth/login", status_code=200)
@@ -137,6 +245,15 @@ async def auth_login(
     if isinstance(data.credentials, UsernamePasswordCredentials):
         credentials = model.UsernamePasswordCredentials(
             username=data.credentials.username,
+            password=data.credentials.password,
+        )
+    elif isinstance(data.credentials, EmailPasswordCredentials):
+        email = _normalize_email(data.credentials.email)
+        username = _get_username_by_email(authenticated_application.id, email, uow) if email else None
+        if not username:
+            raise HTTPException(status_code=401, detail="Authentication failed")
+        credentials = model.UsernamePasswordCredentials(
+            username=username,
             password=data.credentials.password,
         )
     else:
@@ -209,6 +326,24 @@ async def get_app_context(
     }
 
 
+@router.get("/auth/session", status_code=200)
+async def check_session(
+    uow: SqlAlchemyUnitOfWork,
+    authenticated_application: AuthenticatedApplication,
+    authenticated_user: RequiredAuthenticatedUser,
+    _record_ip: RecordIpAddress,
+) -> dict:
+    return {
+        "valid": True,
+        "user": views.integration.get_user(
+            authenticated_application.id,
+            authenticated_user.user_id,
+            uow,
+        ),
+        "server_time": datetime.now(UTC),
+    }
+
+
 @router.post("/sign_up", status_code=200)
 async def sign_up(
     executor: Executor,
@@ -217,12 +352,51 @@ async def sign_up(
     sign_up_data: SignUpWithUsernamePasswordRequest,
     request: Request,
 ) -> User:
+    email = _normalize_email(sign_up_data.email)
     if views.common.is_username_taken(
         authenticated_application.id, sign_up_data.username, uow
     ):
         raise RequestValidationError(
             [{"loc": ["body", "username"], "msg": USERNAME_ALREADY_TAKEN_MESSAGE}]
         )
+    if email and _is_email_taken(authenticated_application.id, email, uow):
+        raise RequestValidationError(
+            [{"loc": ["body", "email"], "msg": EMAIL_ALREADY_TAKEN_MESSAGE}]
+        )
+    if sign_up_data.license_code:
+        with uow:
+            license_row = (
+                uow.session.execute(
+                    text(
+                        """
+                        SELECT activated, is_banned
+                        FROM license
+                        WHERE application_id = :application_id
+                          AND code = :code
+                          AND is_deleted = false
+                        """
+                    ),
+                    {
+                        "application_id": authenticated_application.id,
+                        "code": sign_up_data.license_code,
+                    },
+                )
+                .mappings()
+                .one_or_none()
+            )
+        if not license_row or license_row["is_banned"]:
+            raise RequestValidationError(
+                [{"loc": ["body", "license_code"], "msg": LICENSE_CODE_INVALID_MESSAGE}]
+            )
+        if license_row["activated"]:
+            raise RequestValidationError(
+                [
+                    {
+                        "loc": ["body", "license_code"],
+                        "msg": LICENSE_ALREADY_ACTIVATED_MESSAGE,
+                    }
+                ]
+            )
 
     try:
         status, result = executor.handle(
@@ -230,6 +404,7 @@ async def sign_up(
                 application_id=authenticated_application.id,
                 username=sign_up_data.username,
                 password=sign_up_data.password,
+                email=email,
                 ip_address=extract_ip_address(request),
                 hardware_id=sign_up_data.hardware_id,
             ),
@@ -249,7 +424,306 @@ async def sign_up(
 
     obj_id, _ = result
 
+    if sign_up_data.license_code:
+        try:
+            activation_status, _ = executor.handle(
+                commands.ActivateLicenseAsUser(
+                    application_id=authenticated_application.id,
+                    code=sign_up_data.license_code,
+                    username=sign_up_data.username,
+                    password=sign_up_data.password,
+                    ip_address=extract_ip_address(request),
+                )
+            )
+        except service_exceptions.LicenseCodeInvalid:
+            raise RequestValidationError(
+                [{"loc": ["body", "license_code"], "msg": LICENSE_CODE_INVALID_MESSAGE}]
+            )
+        except domain_exceptions.LicenseAlreadyActivated:
+            raise RequestValidationError(
+                [
+                    {
+                        "loc": ["body", "license_code"],
+                        "msg": LICENSE_ALREADY_ACTIVATED_MESSAGE,
+                    }
+                ]
+            )
+        except domain_exceptions.NoUpgradePossible:
+            raise RequestValidationError(
+                [
+                    {
+                        "loc": ["body", "license_code"],
+                        "msg": NO_UPGRADE_POSSIBLE_MESSAGE,
+                    }
+                ]
+            )
+        except service_exceptions.InvalidCredentials:
+            raise HTTPException(status_code=401, detail="Authentication failed")
+
+        if activation_status == "banned":
+            raise errors.error_403_banned()
+
     return views.integration.get_user(authenticated_application.id, obj_id, uow)
+
+
+@router.post("/auth/change_username", status_code=200)
+async def change_username(
+    uow: SqlAlchemyUnitOfWork,
+    authenticated_application: AuthenticatedApplication,
+    authenticated_user: RequiredAuthenticatedUser,
+    data: ChangeUsernameRequest,
+    password_hasher: PasswordHasher,
+    _record_ip: RecordIpAddress,
+) -> User:
+    if views.common.is_username_taken(
+        authenticated_application.id, data.new_username, uow
+    ):
+        raise RequestValidationError(
+            [{"loc": ["body", "new_username"], "msg": USERNAME_ALREADY_TAKEN_MESSAGE}]
+        )
+    with uow:
+        row = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT password, credentials_type
+                    FROM "user"
+                    WHERE application_id = :application_id
+                      AND id = :user_id
+                      AND is_deleted = false
+                    """
+                ),
+                {
+                    "application_id": authenticated_application.id,
+                    "user_id": authenticated_user.user_id,
+                },
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if not row or row["credentials_type"] != "username_password":
+            raise HTTPException(400, "Username cannot be changed for this account")
+        if not password_hasher.check_password(data.password, row["password"]):
+            raise HTTPException(401, "Invalid password")
+        uow.session.execute(
+            text(
+                """
+                UPDATE "user"
+                SET username = :new_username, updated_at = now()
+                WHERE application_id = :application_id AND id = :user_id
+                """
+            ),
+            {
+                "application_id": authenticated_application.id,
+                "user_id": authenticated_user.user_id,
+                "new_username": data.new_username,
+            },
+        )
+        uow.commit()
+    return views.integration.get_user(
+        authenticated_application.id,
+        authenticated_user.user_id,
+        uow,
+    )
+
+
+@router.post("/auth/forgot_password", status_code=200)
+async def forgot_password(
+    uow: SqlAlchemyUnitOfWork,
+    authenticated_application: AuthenticatedApplication,
+    data: ForgotPasswordRequest,
+) -> ForgotPasswordResponse:
+    lookup = data.username_or_email.strip()
+    email = _normalize_email(lookup)
+    reset_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(reset_token.encode("utf-8")).hexdigest()
+    expires_at = datetime.now(UTC) + timedelta(minutes=30)
+    with uow:
+        row = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT id
+                    FROM "user"
+                    WHERE application_id = :application_id
+                      AND credentials_type = 'username_password'
+                      AND is_deleted = false
+                      AND (username = :lookup OR lower(email) = :email)
+                    LIMIT 1
+                    """
+                ),
+                {
+                    "application_id": authenticated_application.id,
+                    "lookup": lookup,
+                    "email": email,
+                },
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if not row:
+            return ForgotPasswordResponse(ok=True, reset_token=None, expires_at=None)
+        uow.session.execute(
+            text(
+                """
+                UPDATE "user"
+                SET password_reset_token_hash = :token_hash,
+                    password_reset_expires_at = :expires_at,
+                    updated_at = now()
+                WHERE application_id = :application_id AND id = :user_id
+                """
+            ),
+            {
+                "application_id": authenticated_application.id,
+                "user_id": row["id"],
+                "token_hash": token_hash,
+                "expires_at": expires_at,
+            },
+        )
+        uow.commit()
+    return ForgotPasswordResponse(
+        ok=True,
+        reset_token=reset_token if config.ALLOW_PASSWORD_RESET_TOKEN_RESPONSE else None,
+        expires_at=expires_at if config.ALLOW_PASSWORD_RESET_TOKEN_RESPONSE else None,
+    )
+
+
+@router.post("/auth/reset_password", status_code=204)
+async def reset_password(
+    uow: SqlAlchemyUnitOfWork,
+    authenticated_application: AuthenticatedApplication,
+    data: ResetPasswordRequest,
+    password_hasher: PasswordHasher,
+) -> None:
+    lookup = data.username_or_email.strip()
+    email = _normalize_email(lookup)
+    token_hash = hashlib.sha256(data.reset_token.encode("utf-8")).hexdigest()
+    with uow:
+        result = uow.session.execute(
+            text(
+                """
+                UPDATE "user"
+                SET password = :password,
+                    password_reset_token_hash = NULL,
+                    password_reset_expires_at = NULL,
+                    updated_at = now()
+                WHERE application_id = :application_id
+                  AND credentials_type = 'username_password'
+                  AND is_deleted = false
+                  AND (username = :lookup OR lower(email) = :email)
+                  AND password_reset_token_hash = :token_hash
+                  AND password_reset_expires_at > now()
+                """
+            ),
+            {
+                "application_id": authenticated_application.id,
+                "lookup": lookup,
+                "email": email,
+                "token_hash": token_hash,
+                "password": password_hasher.get_password_hash(data.new_password),
+            },
+        )
+        if result.rowcount == 0:
+            raise HTTPException(400, "Invalid or expired reset token")
+        uow.commit()
+    return None
+
+
+@router.post("/auth/check_blacklist", status_code=200)
+async def check_blacklist(
+    uow: SqlAlchemyUnitOfWork,
+    authenticated_application: AuthenticatedApplication,
+    data: BlacklistCheckRequest,
+    request: Request,
+) -> BlacklistCheckResponse:
+    ip_address = extract_ip_address(request)
+    user_id = None
+    license_id = None
+    with uow:
+        if data.username:
+            row = (
+                uow.session.execute(
+                    text(
+                        """
+                        SELECT id
+                        FROM "user"
+                        WHERE application_id = :application_id
+                          AND username = :username
+                          AND is_deleted = false
+                        LIMIT 1
+                        """
+                    ),
+                    {"application_id": authenticated_application.id, "username": data.username},
+                )
+                .mappings()
+                .one_or_none()
+            )
+            user_id = row["id"] if row else None
+        if data.license_code:
+            row = (
+                uow.session.execute(
+                    text(
+                        """
+                        SELECT id
+                        FROM license
+                        WHERE application_id = :application_id
+                          AND code = :code
+                          AND is_deleted = false
+                        LIMIT 1
+                        """
+                    ),
+                    {"application_id": authenticated_application.id, "code": data.license_code},
+                )
+                .mappings()
+                .one_or_none()
+            )
+            license_id = row["id"] if row else None
+        rows = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT b.type, b.identifier
+                    FROM ban b
+                    LEFT JOIN LATERAL (
+                      SELECT status
+                      FROM ban_decision bd
+                      WHERE bd.application_id = b.application_id AND bd.ban_id = b.id
+                      ORDER BY sequence DESC
+                      LIMIT 1
+                    ) latest ON true
+                    WHERE b.application_id = :application_id
+                      AND b.is_deleted = false
+                      AND coalesce(latest.status, 'banned') = 'banned'
+                      AND (
+                        (b.type = 'ip_address' AND b.identifier = :ip_address)
+                        OR (b.type = 'hardware_id' AND b.identifier = :hardware_id)
+                        OR (b.type = 'user' AND b.identifier = :user_id)
+                        OR (b.type = 'license' AND b.identifier = :license_id)
+                      )
+                    """
+                ),
+                {
+                    "application_id": authenticated_application.id,
+                    "ip_address": ip_address,
+                    "hardware_id": data.hardware_id,
+                    "user_id": str(user_id) if user_id else None,
+                    "license_id": str(license_id) if license_id else None,
+                },
+            )
+            .mappings()
+            .all()
+        )
+    matches = [f"{row['type']}:{row['identifier']}" for row in rows]
+    return BlacklistCheckResponse(blocked=bool(matches), matches=matches)
+
+
+@router.get("/online_users", status_code=200)
+async def online_users(
+    uow: SqlAlchemyUnitOfWork,
+    authenticated_application: AuthenticatedApplication,
+) -> list[OnlineUser]:
+    users = views.admin.get_active_users(authenticated_application.id, uow)
+    return [OnlineUser(**user) for user in users]
 
 
 @router.post("/sign_up_with_license_code", status_code=200)
@@ -381,7 +855,10 @@ async def download_file(
     if not file_data["storage_path"]:
         raise HTTPException(404, detail="File not available for download")
 
-    storage_file_path = file_storage._resolve_storage_path(file_data["storage_path"])
+    try:
+        storage_file_path = file_storage._resolve_storage_path(file_data["storage_path"])
+    except ValueError:
+        raise HTTPException(404, detail="File not found in storage")
 
     if not storage_file_path.exists():
         raise HTTPException(404, detail="File not found in storage")
@@ -398,12 +875,7 @@ async def download_file(
 
     return StreamingResponse(
         generate_chunks(),
-        headers={
-            "Content-Disposition": f'attachment; filename="{filename}"',
-            "Content-Length": (
-                str(file_data["size_bytes"]) if file_data["size_bytes"] else ""
-            ),
-        },
+        headers=attachment_headers(filename, file_data["size_bytes"]),
         media_type=file_data["mime_type"],
     )
 

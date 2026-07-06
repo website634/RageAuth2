@@ -9,11 +9,32 @@ export enum AuthErrorCode {
   INVALID_CREDENTIALS = "invalid_credentials",
 }
 const ACCESS_TOKEN_EXPIRY_MS = 5 * 60 * 1000;
+const AUTH_FETCH_TIMEOUT_MS = 10 * 1000;
+const AUTH_SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+
+if (process.env.NODE_ENV === "production" && (!AUTH_SECRET || AUTH_SECRET.length < 32)) {
+  throw new Error("AUTH_SECRET or NEXTAUTH_SECRET must be at least 32 characters in production");
+}
+
+async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), AUTH_FETCH_TIMEOUT_MS);
+
+  try {
+    return await fetch(input, {
+      ...init,
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 const fetchToken = async (username: string, password: string): Promise<Token | null> => {
   const formData = new URLSearchParams();
   formData.append("username", username);
   formData.append("password", password);
-  const result = await fetch(`${API_URL}/auth/token`, {
+  const result = await fetchWithTimeout(`${API_URL}/auth/token`, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded"
@@ -27,7 +48,7 @@ const fetchToken = async (username: string, password: string): Promise<Token | n
   }
 };
 const refreshToken = async (refresh_token: string): Promise<Token | null> => {
-  const result = await fetch(`${API_URL}/auth/refresh`, {
+  const result = await fetchWithTimeout(`${API_URL}/auth/refresh`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -43,7 +64,7 @@ const refreshToken = async (refresh_token: string): Promise<Token | null> => {
   }
 };
 const fetchUserProfile = async (token: string): Promise<AuthUser | null> => {
-  const result = await fetch(`${API_URL}/auth/users/me/`, {
+  const result = await fetchWithTimeout(`${API_URL}/auth/users/me/`, {
     headers: {
       Authorization: `Bearer ${token}`
     }
@@ -54,7 +75,7 @@ const fetchUserProfile = async (token: string): Promise<AuthUser | null> => {
   return null;
 };
 export const authOptions = {
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
+  secret: AUTH_SECRET,
   pages: {
     signIn: "/auth/login",
     error: "/auth/login"

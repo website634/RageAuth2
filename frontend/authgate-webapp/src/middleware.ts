@@ -5,9 +5,27 @@ export type Middleware = {
   fn: (req: NextRequest) => Promise<NextResponse>;
   matcher: string;
 };
+
+const AUTH_SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+
+if (process.env.NODE_ENV === "production" && (!AUTH_SECRET || AUTH_SECRET.length < 32)) {
+  throw new Error("AUTH_SECRET or NEXTAUTH_SECRET must be at least 32 characters in production");
+}
+
+const authMiddlewareOptions = {
+  pages: {
+    signIn: "/auth/login",
+    error: "/auth/login"
+  },
+  secret: AUTH_SECRET,
+  callbacks: {
+    authorized: ({ token }: { token: any }) => Boolean(token) && token.error !== "RefreshTokenFailed"
+  }
+};
+
 export async function middleware(req: NextRequest) {
   const middlewares = [{
-    fn: withAuth as any,
+    fn: (request: NextRequest) => withAuth(request as any, authMiddlewareOptions) as Promise<NextResponse>,
     matcher: "/app(.*)|/application-login(.*)"
   }, ensureApplicationSelectedMiddleware];
   for (const {

@@ -8,6 +8,7 @@ from fastapi import Form, HTTPException, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from authgate import config
 from authgate import views
 from authgate.adapters.background_tasks import create_and_run_task
 from authgate.domain.protection import commands, model
@@ -20,6 +21,7 @@ from authgate.entrypoints.fastapi.dependencies import (
     TaskRepository,
     TempFileHandler,
 )
+from authgate.entrypoints.fastapi.downloads import attachment_headers
 from authgate.service_layer import exceptions as service_exceptions
 from .dependencies.auth import AuthenticatedApplication
 
@@ -49,10 +51,15 @@ async def _stream_to_temp_file(
     tmp_file, tmp_file_path = temp_file_handler.create_temp_file()
     try:
         chunk_size = 8192
+        size_bytes = 0
         while chunk := await upload.read(chunk_size):
+            size_bytes += len(chunk)
+            if size_bytes > config.MAX_REQUEST_BODY_BYTES:
+                raise HTTPException(413, "File too large")
             tmp_file.write(chunk)
         tmp_file.close()
     except Exception:
+        tmp_file.close()
         os.unlink(tmp_file_path)
         raise
 
@@ -314,7 +321,10 @@ async def download_file(
     if not file_data["storage_path"]:
         raise HTTPException(404, detail="File not available for download")
 
-    storage_file_path = file_storage._resolve_storage_path(file_data["storage_path"])
+    try:
+        storage_file_path = file_storage._resolve_storage_path(file_data["storage_path"])
+    except ValueError:
+        raise HTTPException(404, detail="File not found in storage")
     if not storage_file_path.exists():
         raise HTTPException(404, detail="File not found in storage")
 
@@ -330,12 +340,7 @@ async def download_file(
 
     return StreamingResponse(
         generate_chunks(),
-        headers={
-            "Content-Disposition": f'attachment; filename="{filename}"',
-            "Content-Length": (
-                str(file_data["size_bytes"]) if file_data["size_bytes"] else ""
-            ),
-        },
+        headers=attachment_headers(filename, file_data["size_bytes"]),
         media_type=file_data["mime_type"],
     )
 

@@ -54,12 +54,30 @@ class BulkDeleteLicensesRequest(BaseModel):
     revoke_granted_time: bool
 
 
+class LicenseNoteRequest(BaseModel):
+    note: str | None = None
+
+
+class AddTimeToUnusedLicensesRequest(BaseModel):
+    minutes: PositiveInt
+
+
+class BulkLicenseMutationResult(BaseModel):
+    affected: int
+
+
+class LicenseExistsResponse(BaseModel):
+    exists: bool
+
+
 class License(BaseModel):
     id: UUID
     application_id: UUID
     code: str
     is_credentials_license: bool
     limited_to_minutes: int | None
+    note: str | None = None
+    is_banned: bool = False
     activated_by_user_id: UUID | None
     license_type_id: UUID | None = None
     license_type_name: str | None = None
@@ -175,6 +193,51 @@ async def update_license(
 
 
 @router.get(
+    "/{application_id}/licenses/exists/by_code/{code}",
+    status_code=200,
+)
+async def license_exists_by_code(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    code: str,
+) -> LicenseExistsResponse:
+    return LicenseExistsResponse(
+        exists=views.ui_admin.check_license_exists_by_code(application_id, code, uow)
+    )
+
+
+@router.get(
+    "/{application_id}/licenses/by_code/{code}",
+    status_code=200,
+)
+async def get_license_by_code(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    code: str,
+) -> License:
+    with uow:
+        row = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT id
+                    FROM license
+                    WHERE application_id = :application_id
+                      AND code = :code
+                      AND is_deleted = false
+                    """
+                ),
+                {"application_id": application_id, "code": code},
+            )
+            .mappings()
+            .one_or_none()
+        )
+    if not row:
+        raise HTTPException(404, "License not found")
+    return await get_license(uow, row["id"], application_id)
+
+
+@router.get(
     "/{application_id}/licenses/{id}",
     status_code=200,
     responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
@@ -190,6 +253,85 @@ async def get_license(
     return rv
 
 
+@router.post(
+    "/{application_id}/licenses/{id}/note",
+    status_code=200,
+)
+async def set_license_note(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    id: UUID,
+    data: LicenseNoteRequest,
+) -> License:
+    with uow:
+        result = uow.session.execute(
+            text(
+                """
+                UPDATE license
+                SET note = :note, updated_at = now()
+                WHERE application_id = :application_id AND id = :id AND is_deleted = false
+                """
+            ),
+            {"application_id": application_id, "id": id, "note": data.note},
+        )
+        if result.rowcount == 0:
+            raise HTTPException(404, "License not found")
+        uow.commit()
+    return await get_license(uow, id, application_id)
+
+
+@router.post(
+    "/{application_id}/licenses/{id}/ban",
+    status_code=200,
+)
+async def ban_license(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    id: UUID,
+) -> License:
+    with uow:
+        result = uow.session.execute(
+            text(
+                """
+                UPDATE license
+                SET is_banned = true, updated_at = now()
+                WHERE application_id = :application_id AND id = :id AND is_deleted = false
+                """
+            ),
+            {"application_id": application_id, "id": id},
+        )
+        if result.rowcount == 0:
+            raise HTTPException(404, "License not found")
+        uow.commit()
+    return await get_license(uow, id, application_id)
+
+
+@router.post(
+    "/{application_id}/licenses/{id}/unban",
+    status_code=200,
+)
+async def unban_license(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    id: UUID,
+) -> License:
+    with uow:
+        result = uow.session.execute(
+            text(
+                """
+                UPDATE license
+                SET is_banned = false, updated_at = now()
+                WHERE application_id = :application_id AND id = :id AND is_deleted = false
+                """
+            ),
+            {"application_id": application_id, "id": id},
+        )
+        if result.rowcount == 0:
+            raise HTTPException(404, "License not found")
+        uow.commit()
+    return await get_license(uow, id, application_id)
+
+
 @router.get(
     "/{application_id}/licenses",
     status_code=200,
@@ -199,6 +341,97 @@ async def list_licenses(
     application_id: str,
 ) -> list[License]:
     return views.ui_admin.list_licenses(application_id, uow)
+
+
+@router.post(
+    "/{application_id}/licenses/bulk/add_time_unused",
+    status_code=200,
+)
+async def add_time_to_unused_licenses(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    data: AddTimeToUnusedLicensesRequest,
+) -> BulkLicenseMutationResult:
+    with uow:
+        result = uow.session.execute(
+            text(
+                """
+                UPDATE license
+                SET limited_to_minutes = limited_to_minutes + :minutes,
+                    updated_at = now()
+                WHERE application_id = :application_id
+                  AND activated = false
+                  AND is_deleted = false
+                  AND limited_to_minutes IS NOT NULL
+                """
+            ),
+            {"application_id": application_id, "minutes": data.minutes},
+        )
+        affected = result.rowcount or 0
+        uow.commit()
+    return BulkLicenseMutationResult(affected=affected)
+
+
+async def _bulk_soft_delete_licenses(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    activated_filter: bool | None,
+) -> BulkLicenseMutationResult:
+    if activated_filter is None:
+        where_activated = ""
+        params = {"application_id": application_id}
+    else:
+        where_activated = "AND activated = :activated"
+        params = {"application_id": application_id, "activated": activated_filter}
+    with uow:
+        result = uow.session.execute(
+            text(
+                f"""
+                UPDATE license
+                SET is_deleted = true, updated_at = now()
+                WHERE application_id = :application_id
+                  AND is_deleted = false
+                  {where_activated}
+                """
+            ),
+            params,
+        )
+        affected = result.rowcount or 0
+        uow.commit()
+    return BulkLicenseMutationResult(affected=affected)
+
+
+@router.post(
+    "/{application_id}/licenses/bulk/delete_all",
+    status_code=200,
+)
+async def delete_all_licenses(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+) -> BulkLicenseMutationResult:
+    return await _bulk_soft_delete_licenses(uow, application_id, None)
+
+
+@router.post(
+    "/{application_id}/licenses/bulk/delete_used",
+    status_code=200,
+)
+async def delete_used_licenses(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+) -> BulkLicenseMutationResult:
+    return await _bulk_soft_delete_licenses(uow, application_id, True)
+
+
+@router.post(
+    "/{application_id}/licenses/bulk/delete_unused",
+    status_code=200,
+)
+async def delete_unused_licenses(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+) -> BulkLicenseMutationResult:
+    return await _bulk_soft_delete_licenses(uow, application_id, False)
 
 
 @router.delete(

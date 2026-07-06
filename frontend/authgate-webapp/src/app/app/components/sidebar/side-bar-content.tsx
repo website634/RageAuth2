@@ -24,6 +24,9 @@ export function SideBarContent({
     items: [{
       name: "Users",
       link: "/app/admin/users"
+    }, {
+      name: "Sessions",
+      link: "/app/admin/sessions"
     }]
   }, {
     icon: HiKey,
@@ -35,8 +38,17 @@ export function SideBarContent({
       name: "License Types",
       link: "/app/admin/license-types"
     }, {
+      name: "Subscriptions",
+      link: "/app/admin/subscriptions"
+    }, {
+      name: "Tokens",
+      link: "/app/admin/tokens"
+    }, {
       name: "Resellers",
       link: "/app/admin/resellers"
+    }, {
+      name: "Seller Settings",
+      link: "/app/admin/seller-settings"
     }]
   }, {
     icon: HiFolder,
@@ -58,6 +70,9 @@ export function SideBarContent({
     items: [{
       name: "Bans",
       link: "/app/admin/bans"
+    }, {
+      name: "Whitelists",
+      link: "/app/admin/whitelists"
     }]
   }, {
     icon: HiChartBar,
@@ -65,6 +80,12 @@ export function SideBarContent({
     items: [{
       name: "Analytics",
       link: "/app/admin/analytics"
+    }, {
+      name: "Logs",
+      link: "/app/admin/logs"
+    }, {
+      name: "Audit Logs",
+      link: "/app/admin/audit-logs"
     }]
   }, {
     icon: HiAdjustmentsHorizontal,
@@ -75,6 +96,12 @@ export function SideBarContent({
     }, {
       name: "API",
       link: "/app/admin/api"
+    }, {
+      name: "Webhooks",
+      link: "/app/admin/webhooks"
+    }, {
+      name: "Chats",
+      link: "/app/admin/chats"
     }]
   }]);
   function handleWindowSizeChange() {

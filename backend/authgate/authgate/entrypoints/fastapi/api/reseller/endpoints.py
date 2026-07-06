@@ -40,6 +40,7 @@ class ResellerPublic(BaseModel):
     name: str
     username: str
     max_keys_total: int | None
+    balance_cents: int
 
 
 class ResellerToken(BaseModel):
@@ -55,12 +56,23 @@ class ResellerClaims(BaseModel):
 
 
 class GenerateLicensesRequest(BaseModel):
-    license_type_id: UUID
+    license_type_id: UUID | None = None
     count: int = Field(ge=1, le=250)
 
 
 class AddTimeRequest(BaseModel):
     minutes: PositiveInt = Field(le=525600)
+
+
+class SellerSettingsPublic(BaseModel):
+    application_id: UUID
+    default_license_type_id: UUID | None
+    max_keys_per_generation: int | None
+    license_generation_cost_cents: int
+    allow_hwid_reset: bool
+    allow_add_time: bool
+    allow_view_user_hwid: bool
+    allow_view_user_ips: bool
 
 
 def _make_license_code() -> str:
@@ -118,6 +130,7 @@ def _load_active_reseller(
             text(
                 """
                 SELECT id, application_id, name, username, max_keys_total
+                     , balance_cents
                 FROM reseller
                 WHERE id = :reseller_id
                   AND application_id = :application_id
@@ -135,6 +148,46 @@ def _load_active_reseller(
     if not row:
         raise HTTPException(status_code=401, detail="Reseller is disabled or missing")
     return dict(row)
+
+
+def _default_seller_settings(application_id: UUID) -> dict:
+    return {
+        "application_id": application_id,
+        "default_license_type_id": None,
+        "max_keys_per_generation": None,
+        "license_generation_cost_cents": 0,
+        "allow_hwid_reset": True,
+        "allow_add_time": True,
+        "allow_view_user_hwid": True,
+        "allow_view_user_ips": True,
+    }
+
+
+def _load_seller_settings(
+    uow: SqlAlchemyUnitOfWork, application_id: UUID
+) -> dict:
+    row = (
+        uow.session.execute(
+            text(
+                """
+                SELECT application_id,
+                       default_license_type_id,
+                       max_keys_per_generation,
+                       license_generation_cost_cents,
+                       allow_hwid_reset,
+                       allow_add_time,
+                       allow_view_user_hwid,
+                       allow_view_user_ips
+                FROM seller_settings
+                WHERE application_id = :application_id
+                """
+            ),
+            {"application_id": application_id},
+        )
+        .mappings()
+        .one_or_none()
+    )
+    return dict(row) if row else _default_seller_settings(application_id)
 
 
 def _ensure_user_belongs_to_reseller(
@@ -172,7 +225,11 @@ def _ensure_user_belongs_to_reseller(
         raise HTTPException(status_code=404, detail="User not found for reseller")
 
 
-def _list_reseller_users(uow: SqlAlchemyUnitOfWork, claims: ResellerClaims) -> list[dict]:
+def _list_reseller_users(
+    uow: SqlAlchemyUnitOfWork,
+    claims: ResellerClaims,
+    settings: dict | None = None,
+) -> list[dict]:
     rows = (
         uow.session.execute(
             text(
@@ -237,7 +294,15 @@ def _list_reseller_users(uow: SqlAlchemyUnitOfWork, claims: ResellerClaims) -> l
         .mappings()
         .all()
     )
-    return [dict(row) for row in rows]
+    users = [dict(row) for row in rows]
+    if settings:
+        if not settings["allow_view_user_hwid"]:
+            for user in users:
+                user["hardware_ids"] = []
+        if not settings["allow_view_user_ips"]:
+            for user in users:
+                user["ip_addresses"] = []
+    return users
 
 
 @router.post("/auth/token", status_code=200)
@@ -251,7 +316,7 @@ async def login(
             uow.session.execute(
                 text(
                     """
-                    SELECT id, application_id, name, username, password, max_keys_total
+                    SELECT id, application_id, name, username, password, max_keys_total, balance_cents
                     FROM reseller
                     WHERE application_id = :application_id
                       AND username = :username
@@ -284,6 +349,7 @@ async def login(
             name=row["name"],
             username=row["username"],
             max_keys_total=row["max_keys_total"],
+            balance_cents=row["balance_cents"],
         ),
     )
 
@@ -296,6 +362,17 @@ async def me(
     with uow:
         reseller = _load_active_reseller(uow, claims)
     return ResellerPublic(**reseller)
+
+
+@router.get("/settings", status_code=200)
+async def settings(
+    uow: SqlAlchemyUnitOfWork,
+    claims: AuthenticatedReseller,
+) -> SellerSettingsPublic:
+    with uow:
+        _load_active_reseller(uow, claims)
+        settings = _load_seller_settings(uow, claims.application_id)
+    return SellerSettingsPublic(**settings)
 
 
 @router.get("/license_types", status_code=200)
@@ -382,6 +459,21 @@ async def generate_licenses(
 ) -> dict:
     with uow:
         reseller = _load_active_reseller(uow, claims)
+        settings = _load_seller_settings(uow, claims.application_id)
+        license_type_id = data.license_type_id or settings["default_license_type_id"]
+        if license_type_id is None:
+            raise HTTPException(
+                status_code=422,
+                detail="license_type_id is required when no default license type is configured",
+            )
+        if (
+            settings["max_keys_per_generation"] is not None
+            and data.count > settings["max_keys_per_generation"]
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="This generation exceeds the seller key count limit",
+            )
         type_row = (
             uow.session.execute(
                 text(
@@ -395,7 +487,7 @@ async def generate_licenses(
                 ),
                 {
                     "application_id": claims.application_id,
-                    "license_type_id": data.license_type_id,
+                    "license_type_id": license_type_id,
                 },
             )
             .mappings()
@@ -427,6 +519,31 @@ async def generate_licenses(
                 status_code=409,
                 detail="This reseller has reached the key generation limit",
             )
+
+        total_cost_cents = settings["license_generation_cost_cents"] * data.count
+        if total_cost_cents > 0:
+            result = uow.session.execute(
+                text(
+                    """
+                    UPDATE reseller
+                    SET balance_cents = balance_cents - :total_cost_cents,
+                        updated_at = now()
+                    WHERE application_id = :application_id
+                      AND id = :reseller_id
+                      AND balance_cents >= :total_cost_cents
+                    """
+                ),
+                {
+                    "application_id": claims.application_id,
+                    "reseller_id": claims.reseller_id,
+                    "total_cost_cents": total_cost_cents,
+                },
+            )
+            if result.rowcount == 0:
+                raise HTTPException(
+                    status_code=402,
+                    detail="Insufficient reseller balance",
+                )
 
         codes: list[str] = []
         seen_codes: set[str] = set()
@@ -481,7 +598,7 @@ async def generate_licenses(
         )
         uow.commit()
 
-    return {"codes": codes, "count": len(codes)}
+    return {"codes": codes, "count": len(codes), "cost_cents": total_cost_cents}
 
 
 @router.get("/analytics", status_code=200)
@@ -491,6 +608,7 @@ async def analytics(
 ) -> dict:
     with uow:
         _load_active_reseller(uow, claims)
+        settings = _load_seller_settings(uow, claims.application_id)
         summary = (
             uow.session.execute(
                 text(
@@ -563,7 +681,7 @@ async def analytics(
             .mappings()
             .all()
         )
-        users = _list_reseller_users(uow, claims)
+        users = _list_reseller_users(uow, claims, settings)
 
     return {
         "summary": dict(summary),
@@ -579,7 +697,8 @@ async def users(
 ) -> list[dict]:
     with uow:
         _load_active_reseller(uow, claims)
-        return _list_reseller_users(uow, claims)
+        settings = _load_seller_settings(uow, claims.application_id)
+        return _list_reseller_users(uow, claims, settings)
 
 
 @router.post("/users/{user_id}/reset_hwid", status_code=204)
@@ -590,6 +709,9 @@ async def reset_hwid(
 ) -> None:
     with uow:
         _load_active_reseller(uow, claims)
+        settings = _load_seller_settings(uow, claims.application_id)
+        if not settings["allow_hwid_reset"]:
+            raise HTTPException(status_code=403, detail="HWID reset is disabled")
         _ensure_user_belongs_to_reseller(uow, claims, user_id)
         user = uow.users.get(user_id, claims.application_id)
         if not user:
@@ -611,6 +733,9 @@ async def add_time(
 ) -> dict:
     with uow:
         _load_active_reseller(uow, claims)
+        settings = _load_seller_settings(uow, claims.application_id)
+        if not settings["allow_add_time"]:
+            raise HTTPException(status_code=403, detail="Add time is disabled")
         _ensure_user_belongs_to_reseller(uow, claims, user_id)
 
     try:
@@ -631,7 +756,8 @@ async def add_time(
 
     with uow:
         _load_active_reseller(uow, claims)
+        settings = _load_seller_settings(uow, claims.application_id)
         _ensure_user_belongs_to_reseller(uow, claims, user_id)
-        users = _list_reseller_users(uow, claims)
+        users = _list_reseller_users(uow, claims, settings)
         user = next((row for row in users if row["id"] == user_id), None)
     return {"user": user}

@@ -49,6 +49,28 @@ export const columns: ColumnDef<License>[] = [{
       </div>;
   }
 }, {
+  accessorKey: "is_banned",
+  header: "Status",
+  meta: {
+    className: "w-[10%]"
+  },
+  cell: ({
+    row
+  }) => {
+    return row.original.is_banned ? <span className="rounded-full bg-rose-200 px-2 py-0.5 text-xs font-medium text-rose-900">Banned</span> : <span className="rounded-full bg-emerald-200 px-2 py-0.5 text-xs font-medium text-emerald-900">Allowed</span>;
+  }
+}, {
+  accessorKey: "note",
+  header: "Note",
+  meta: {
+    className: "w-[15%]"
+  },
+  cell: ({
+    row
+  }) => {
+    return <span className="line-clamp-2 text-xs text-neutral-600 dark:text-neutral-300">{row.original.note || "None"}</span>;
+  }
+}, {
   accessorKey: "is_credentials_license",
   header: "Credentials License",
   meta: {

@@ -28,6 +28,12 @@ class ResponseSigningMiddleware(BaseHTTPMiddleware):
         if not authenticated_application.settings.enable_response_signing:
             return response
 
+        if response.headers.get("content-disposition", "").lower().startswith(
+            "attachment;"
+        ):
+            response.headers.setdefault("x-response-signing", "skipped-streaming")
+            return response
+
         request_signature_data = getattr(request.state, "request_signature_data", None)
 
         response_body = b""

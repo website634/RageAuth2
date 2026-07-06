@@ -6,7 +6,7 @@ from authgate.domain.protection.interfaces import FileStorage
 
 class LocalFileStorage(FileStorage):
     def __init__(self, storage_path):
-        self.storage_path = Path(storage_path)
+        self.storage_path = Path(storage_path).resolve()
         self.storage_path.mkdir(parents=True, exist_ok=True)
 
     def move_to_storage(self, tmp_path):
@@ -49,4 +49,7 @@ class LocalFileStorage(FileStorage):
             storage_file.unlink()
 
     def _resolve_storage_path(self, storage_path):
-        return self.storage_path / storage_path
+        candidate = (self.storage_path / storage_path).resolve()
+        if candidate != self.storage_path and self.storage_path not in candidate.parents:
+            raise ValueError("Storage path escapes configured storage directory")
+        return candidate

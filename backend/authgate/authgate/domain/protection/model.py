@@ -1,6 +1,7 @@
 from __future__ import annotations
 import abc
 import enum
+import hmac
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -692,7 +693,7 @@ class CanonicalResponse:
 
 
 def authenticate_application(identified_application, api_secret):
-    if identified_application.keys.api_secret != api_secret:
+    if not hmac.compare_digest(identified_application.keys.api_secret, api_secret):
         raise exceptions.InvalidApplicationKeys()
     return identified_application
 
@@ -733,7 +734,8 @@ def verify_request_signature(
     window = timedelta(seconds=REQUEST_SIGNING_WINDOW_SECONDS)
     if abs(now - signature_data.timestamp) > window:
         raise exceptions.SignatureTimestampOutOfWindow()
-    if nonce_manager.is_nonce_used(signature_data.nonce):
+    nonce_key = f"{application.id}:{signature_data.nonce}"
+    if nonce_manager.is_nonce_used(nonce_key):
         raise exceptions.NonceAlreadyUsed()
     canonical_string = canonical_request.to_canonical_string()
     expected_signature = signature_provider.generate_signature(
@@ -744,7 +746,8 @@ def verify_request_signature(
     ):
         raise exceptions.InvalidRequestSignature()
     expires_at = now + window
-    nonce_manager.store_nonce(signature_data.nonce, expires_at)
+    if nonce_manager.store_nonce(nonce_key, expires_at) is False:
+        raise exceptions.NonceAlreadyUsed()
 
 
 def generate_response_signature(application, canonical_response, signature_provider):

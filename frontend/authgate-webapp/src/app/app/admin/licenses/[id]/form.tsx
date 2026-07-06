@@ -5,10 +5,12 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useApplication } from "@/app/app/providers/application-provider/context";
+import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { client } from "@/lib/api";
 import { setBackendValidationErrors } from "@/lib/api/utils";
 import { adminApiFetch } from "@/lib/extra-api";
@@ -40,6 +42,9 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
 }) => {
   const application = useApplication();
   const [licenseTypes, setLicenseTypes] = useState<LicenseType[]>([]);
+  const [note, setNote] = useState(object.note || "");
+  const [savingNote, setSavingNote] = useState(false);
+  const [savingBan, setSavingBan] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -57,6 +62,7 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
     });
   }, [application.id, object.license_type_id]);
   useEffect(() => {
+    setNote(object.note || "");
     form.reset({
       code: object.code,
       license_type_id: object.license_type_id ?? null,
@@ -64,6 +70,31 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
       is_credentials_license: object.is_credentials_license
     });
   }, [object]);
+  async function saveNote() {
+    setSavingNote(true);
+    try {
+      await adminApiFetch<License>(`/applications/${application.id}/licenses/${object.id}/note`, {
+        method: "POST",
+        body: JSON.stringify({
+          note: note.trim() || null
+        })
+      });
+      onSuccess();
+    } finally {
+      setSavingNote(false);
+    }
+  }
+  async function toggleBan() {
+    setSavingBan(true);
+    try {
+      await adminApiFetch<License>(`/applications/${application.id}/licenses/${object.id}/${object.is_banned ? "unban" : "ban"}`, {
+        method: "POST"
+      });
+      onSuccess();
+    } finally {
+      setSavingBan(false);
+    }
+  }
   function applyLicenseType(id: string | null) {
     form.setValue("license_type_id", id, {
       shouldDirty: true,
@@ -173,6 +204,26 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
               </FormCard>
               <FormCard>
                 <LicenseUsageStatus className="p-5" license={object} />
+              </FormCard>
+              <FormCard title="License Controls">
+                <FormCardSection>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="license-note">Note</Label>
+                      <Textarea id="license-note" value={note} onChange={event => setNote(event.target.value)} />
+                      <Button type="button" variant="secondary" onClick={saveNote} disabled={savingNote}>
+                        Save note
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="text-xs font-medium uppercase text-neutral-500 dark:text-neutral-400">Access</div>
+                      <div className="text-sm">{object.is_banned ? "License is banned" : "License is allowed"}</div>
+                      <Button type="button" variant={object.is_banned ? "secondary" : "destructive-outline"} onClick={toggleBan} disabled={savingBan}>
+                        {object.is_banned ? "Unban license" : "Ban license"}
+                      </Button>
+                    </div>
+                  </div>
+                </FormCardSection>
               </FormCard>
               <FormCard title="Misc">
                 <FormCardSection>

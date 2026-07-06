@@ -18,7 +18,7 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return <div className={cn("flex items-center gap-2", className)}>
       <Image
-        className={cn("h-9 w-9 rounded-lg object-cover shadow-sm", markClassName)}
+        className={cn("h-9 w-9 object-contain", markClassName)}
         src="/img/logos/rageauth-logo.png"
         width={256}
         height={256}

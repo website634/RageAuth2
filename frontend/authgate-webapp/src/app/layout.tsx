@@ -13,7 +13,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <html lang="en">
+  return <html lang="en" suppressHydrationWarning>
       <body className={`bg-[rgb(var(--rage-bg))] text-[rgb(var(--rage-foreground))] ${inter.className} antialiased`}>
         <ThemeProvider attribute="class">
           <NextAuthSessionProvider>{children}</NextAuthSessionProvider>

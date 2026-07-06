@@ -7,6 +7,7 @@ from . import (
     license,
     license_type,
     onboarding,
+    platform,
     reseller,
     tasks,
     user,

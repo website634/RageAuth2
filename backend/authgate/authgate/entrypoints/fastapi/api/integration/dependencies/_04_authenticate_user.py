@@ -70,9 +70,7 @@ def _legacy_auth_shim(
         )
 
     user_agent = request.headers.get("user-agent")
-    client_host = request.client.host if request.client else "127.0.0.1"
-    forwarded_for = request.headers.get("x-forwarded-for")
-    ip_address = forwarded_for.split(",")[0].strip() if forwarded_for else client_host
+    ip_address = extract_ip_address(request)
 
     try:
         status, session = executor.handle(

@@ -19,6 +19,7 @@ type ResellerMe = {
   name: string;
   username: string;
   max_keys_total: number | null;
+  balance_cents: number;
 };
 
 type LicenseType = {
@@ -54,6 +55,17 @@ type ResellerAnalytics = {
     activations: number;
   }[];
   users: ResellerUser[];
+};
+
+type SellerSettings = {
+  application_id: string;
+  default_license_type_id: string | null;
+  max_keys_per_generation: number | null;
+  license_generation_cost_cents: number;
+  allow_hwid_reset: boolean;
+  allow_add_time: boolean;
+  allow_view_user_hwid: boolean;
+  allow_view_user_ips: boolean;
 };
 
 type ResellerUser = {
@@ -105,6 +117,13 @@ function formatMinutes(minutes: number | null, isLifetime = false) {
   return minutesToDHMString(minutes);
 }
 
+function formatMoney(cents: number) {
+  return new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "USD"
+  }).format(cents / 100);
+}
+
 function PanelCard({
   children,
   className = ""
@@ -144,6 +163,7 @@ export default function Page() {
   const router = useRouter();
   const [me, setMe] = useState<ResellerMe | null>(null);
   const [licenseTypes, setLicenseTypes] = useState<LicenseType[]>([]);
+  const [sellerSettings, setSellerSettings] = useState<SellerSettings | null>(null);
   const [analytics, setAnalytics] = useState<ResellerAnalytics | null>(null);
   const [licenses, setLicenses] = useState<License[]>([]);
   const [licenseTypeId, setLicenseTypeId] = useState("");
@@ -153,6 +173,10 @@ export default function Page() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const requestedCount = Number(count) || 0;
+  const estimatedCost = (sellerSettings?.license_generation_cost_cents ?? 0) * requestedCount;
+  const exceedsBatchLimit = sellerSettings?.max_keys_per_generation ? requestedCount > sellerSettings.max_keys_per_generation : false;
+  const exceedsBalance = me ? estimatedCost > me.balance_cents : false;
 
   async function loadPanel() {
     if (!getResellerToken()) {
@@ -162,17 +186,19 @@ export default function Page() {
     setLoading(true);
     setError(null);
     try {
-      const [meData, typeData, analyticsData, licenseData] = await Promise.all([
+      const [meData, typeData, settingsData, analyticsData, licenseData] = await Promise.all([
         resellerApiFetch<ResellerMe>("/me"),
         resellerApiFetch<LicenseType[]>("/license_types"),
+        resellerApiFetch<SellerSettings>("/settings"),
         resellerApiFetch<ResellerAnalytics>("/analytics"),
         resellerApiFetch<License[]>("/licenses")
       ]);
       setMe(meData);
       setLicenseTypes(typeData);
+      setSellerSettings(settingsData);
       setAnalytics(analyticsData);
       setLicenses(licenseData);
-      setLicenseTypeId(current => current || typeData[0]?.id || "");
+      setLicenseTypeId(current => current || settingsData.default_license_type_id || typeData[0]?.id || "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load reseller panel");
       if (!getResellerToken()) {
@@ -201,10 +227,11 @@ export default function Page() {
       const result = await resellerApiFetch<{
         codes: string[];
         count: number;
+        cost_cents: number;
       }>("/licenses/generate", {
         method: "POST",
         body: JSON.stringify({
-          license_type_id: licenseTypeId,
+          license_type_id: licenseTypeId || null,
           count: Number(count)
         })
       });
@@ -288,6 +315,26 @@ export default function Page() {
             <Metric label="Users" value={analytics.summary.total_users} />
             <Metric label="Active users" value={analytics.summary.active_users} />
           </div>
+          {me && sellerSettings && <div className="grid gap-3 sm:grid-cols-3">
+              <PanelCard>
+                <PanelSection className="space-y-1">
+                  <div className="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Balance</div>
+                  <div className="text-2xl font-semibold tabular-nums">{formatMoney(me.balance_cents)}</div>
+                </PanelSection>
+              </PanelCard>
+              <PanelCard>
+                <PanelSection className="space-y-1">
+                  <div className="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Cost per key</div>
+                  <div className="text-2xl font-semibold tabular-nums">{formatMoney(sellerSettings.license_generation_cost_cents)}</div>
+                </PanelSection>
+              </PanelCard>
+              <PanelCard>
+                <PanelSection className="space-y-1">
+                  <div className="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Max batch</div>
+                  <div className="text-2xl font-semibold tabular-nums">{sellerSettings.max_keys_per_generation ?? 250}</div>
+                </PanelSection>
+              </PanelCard>
+            </div>}
           <div className="grid min-w-0 gap-6 xl:grid-cols-[24rem_1fr]">
             <div className="min-w-0 space-y-6">
               <PanelCard>
@@ -307,9 +354,14 @@ export default function Page() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="key-count">Count</Label>
-                      <Input id="key-count" type="number" min="1" max="250" value={count} onChange={event => setCount(event.target.value)} />
+                      <Input id="key-count" type="number" min="1" max={sellerSettings?.max_keys_per_generation ?? 250} value={count} onChange={event => setCount(event.target.value)} />
                     </div>
-                    <Button type="submit" variant="primary" disabled={saving || !licenseTypeId || Number(count) < 1}>
+                    {sellerSettings && <div className="rounded-md border border-[rgb(var(--rage-border))] bg-primary-color/10 px-3 py-2 text-xs text-[rgb(var(--rage-muted))]">
+                        Estimated cost: {formatMoney(estimatedCost)}
+                      </div>}
+                    {exceedsBatchLimit && <div className="text-xs text-rose-600 dark:text-rose-300">This exceeds the max batch size.</div>}
+                    {exceedsBalance && <div className="text-xs text-rose-600 dark:text-rose-300">Insufficient balance for this generation.</div>}
+                    <Button type="submit" variant="primary" disabled={saving || !licenseTypeId || requestedCount < 1 || exceedsBatchLimit || exceedsBalance}>
                       <HiPlus className="mr-2 h-4 w-4" />
                       Generate
                     </Button>
@@ -381,15 +433,15 @@ export default function Page() {
                   {analytics.users.map(user => <TableRow key={user.id}>
                       <TableCell className="font-medium">{user.username}</TableCell>
                       <TableCell>{formatMinutes(user.minutes_left, user.is_lifetime)}</TableCell>
-                      <TableCell className="max-w-[18rem] break-all font-mono text-xs">{parseList(user.hardware_ids).join(", ") || "None"}</TableCell>
-                      <TableCell className="max-w-[14rem] break-all font-mono text-xs">{parseList(user.ip_addresses).join(", ") || "None"}</TableCell>
+                      <TableCell className="max-w-[18rem] break-all font-mono text-xs">{sellerSettings?.allow_view_user_hwid === false ? "Hidden" : parseList(user.hardware_ids).join(", ") || "None"}</TableCell>
+                      <TableCell className="max-w-[14rem] break-all font-mono text-xs">{sellerSettings?.allow_view_user_ips === false ? "Hidden" : parseList(user.ip_addresses).join(", ") || "None"}</TableCell>
                       <TableCell>{formatDate(user.last_seen_at)}</TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-2">
-                          <Button type="button" variant="secondary" onClick={() => resetHwid(user)}>
+                          <Button type="button" variant="secondary" onClick={() => resetHwid(user)} disabled={sellerSettings?.allow_hwid_reset === false}>
                             Reset HWID
                           </Button>
-                          <Button type="button" variant="secondary" onClick={() => addTime(user)} disabled={user.is_lifetime}>
+                          <Button type="button" variant="secondary" onClick={() => addTime(user)} disabled={user.is_lifetime || sellerSettings?.allow_add_time === false}>
                             Add time
                           </Button>
                         </div>

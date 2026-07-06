@@ -38,24 +38,29 @@ export function getResellerToken() {
   if (typeof window === "undefined") {
     return null;
   }
-  const token = window.localStorage.getItem(RESELLER_TOKEN_KEY);
+  const token = window.sessionStorage.getItem(RESELLER_TOKEN_KEY);
   if (token) {
     return token;
   }
-  const legacyToken = window.localStorage.getItem(LEGACY_RESELLER_TOKEN_KEY);
+  const legacyToken =
+    window.localStorage.getItem(RESELLER_TOKEN_KEY) ||
+    window.localStorage.getItem(LEGACY_RESELLER_TOKEN_KEY);
   if (legacyToken) {
     setResellerToken(legacyToken);
+    window.localStorage.removeItem(RESELLER_TOKEN_KEY);
     window.localStorage.removeItem(LEGACY_RESELLER_TOKEN_KEY);
   }
   return legacyToken;
 }
 
 export function setResellerToken(token: string) {
-  window.localStorage.setItem(RESELLER_TOKEN_KEY, token);
+  window.sessionStorage.setItem(RESELLER_TOKEN_KEY, token);
+  window.localStorage.removeItem(RESELLER_TOKEN_KEY);
   window.localStorage.removeItem(LEGACY_RESELLER_TOKEN_KEY);
 }
 
 export function clearResellerToken() {
+  window.sessionStorage.removeItem(RESELLER_TOKEN_KEY);
   window.localStorage.removeItem(RESELLER_TOKEN_KEY);
   window.localStorage.removeItem(LEGACY_RESELLER_TOKEN_KEY);
 }

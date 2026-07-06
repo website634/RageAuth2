@@ -199,6 +199,7 @@ class SignUpWithUsernamePassword(Command):
     application_id: UUID
     username: str
     password: str
+    email: str | None
     ip_address: str
     hardware_id: str | None
 

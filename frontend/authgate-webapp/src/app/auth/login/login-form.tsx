@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -19,9 +19,34 @@ const loginFormSchema = z.object({
   })
 });
 type LoginFormValues = z.infer<typeof loginFormSchema>;
+
+function getSafeCallbackUrl(rawCallbackUrl: string | null) {
+  if (!rawCallbackUrl) {
+    return "/application-login/select";
+  }
+
+  try {
+    const parsedUrl = rawCallbackUrl.startsWith("/")
+      ? new URL(rawCallbackUrl, window.location.origin)
+      : new URL(rawCallbackUrl);
+    const isSameOrigin = parsedUrl.origin === window.location.origin;
+    const isAuthRoute = parsedUrl.pathname.startsWith("/auth/") || parsedUrl.pathname.startsWith("/api/auth/");
+
+    if (isSameOrigin && !isAuthRoute) {
+      return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+    }
+  } catch {
+    return "/application-login/select";
+  }
+
+  return "/application-login/select";
+}
+
 export function LoginForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [message, setMessage] = useState<string | undefined>();
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
@@ -29,19 +54,24 @@ export function LoginForm() {
       password: ""
     }
   });
-  function onSubmit(data: LoginFormValues) {
+  async function onSubmit(data: LoginFormValues) {
     setIsLoading(true);
-    const rawCallbackUrl = searchParams.get("callbackUrl");
-    const callbackUrl = rawCallbackUrl && rawCallbackUrl.startsWith(window.location.origin)
-      ? rawCallbackUrl
-      : rawCallbackUrl?.startsWith("/")
-        ? rawCallbackUrl
-        : "/app/admin/users";
-    signIn("credentials", {
+    setMessage(undefined);
+    const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
+    const result = await signIn("credentials", {
+      redirect: false,
       username: data.username,
-      password: data.password,
-      callbackUrl
-    }).finally(() => setTimeout(() => setIsLoading(false), 5000));
+      password: data.password
+    });
+
+    if (result?.ok) {
+      router.replace(callbackUrl);
+      router.refresh();
+      return;
+    }
+
+    setMessage("Login failed. Check your username, password, and backend connection.");
+    setIsLoading(false);
   }
   return <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-4">
@@ -63,6 +93,7 @@ export function LoginForm() {
               </FormControl>
               <FormMessage />
             </FormItem>} />
+        {message && <p className="text-sm text-red-500">{message}</p>}
         <Button type="submit" variant="primary" className="w-full">
           <div className="flex items-center justify-center">
             {isLoading && <Spinner size="xs" className="mr-2" />}

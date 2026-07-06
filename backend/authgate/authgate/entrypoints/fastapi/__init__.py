@@ -2,6 +2,7 @@ from typing import Callable
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from authgate.adapters import orm
+from authgate import config
 from authgate.adapters.background_tasks.repository import AbstractTaskRepositoryFactory
 from authgate.adapters.temp_file_handler import TempFileHandler
 from authgate.adapters.unit_of_work import SqlAlchemyUnitOfWorkFactory
@@ -14,6 +15,7 @@ from authgate.entrypoints.fastapi.api.integration import (
 from authgate.entrypoints.fastapi.api.reseller import create_app as create_reseller_app
 from authgate.entrypoints.fastapi.api.ui_admin import create_app as create_ui_admin_app
 from authgate.entrypoints.fastapi.exception_handlers import setup_exception_handlers
+from authgate.entrypoints.fastapi.security import install_security_middleware
 from authgate.service_layer import interfaces
 from authgate.service_layer.executor import Executor
 
@@ -33,10 +35,12 @@ def app_factory(
 ):
     app = FastAPI(root_path=root_path)
 
+    install_security_middleware(app)
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
+        allow_origins=config.CORS_ALLOWED_ORIGINS,
+        allow_credentials="*" not in config.CORS_ALLOWED_ORIGINS,
         allow_methods=["*"],
         allow_headers=["*"],
     )

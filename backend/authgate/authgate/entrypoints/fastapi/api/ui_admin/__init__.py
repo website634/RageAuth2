@@ -24,6 +24,7 @@ def create_app(auth_dependency: Callable):
     router.include_router(endpoints.license_type.router, prefix="/applications")
     router.include_router(endpoints.reseller.router, prefix="/applications")
     router.include_router(endpoints.analytics.router, prefix="/applications")
+    router.include_router(endpoints.platform.router, prefix="/applications")
     router.include_router(endpoints.admin_settings.router, prefix="/admin_settings")
     router.include_router(endpoints.onboarding.router, prefix="/onboarding")
     router.include_router(endpoints.tasks.router, prefix="/tasks")

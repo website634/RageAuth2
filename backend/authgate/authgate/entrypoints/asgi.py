@@ -7,16 +7,17 @@ from authgate.adapters.background_tasks.repository import (
     SqlAlchemyTaskRepositoryFactory,
 )
 from authgate.adapters.background_worker import RQBackgroundWorker
-from authgate.adapters.cache import DictCache
 from authgate.adapters.file_crypto import CryptographyFileCrypto
 from authgate.adapters.file_storage import LocalFileStorage
-from authgate.adapters.nonce_manager import CacheBasedNonceManager
+from authgate.adapters.nonce_manager import RedisNonceManager
 from authgate.adapters.password_hasher import PasslibHasher
 from authgate.adapters.signature_provider import HmacSha256SignatureProvider
 from authgate.adapters.temp_file_handler import StdlibTempFileHandler
 from authgate.adapters.unit_of_work import SqlAlchemyUnitOfWorkFactory
 from authgate.entrypoints.fastapi.api.ui_admin.dependencies import auth
 from . import bootstrap, fastapi
+
+config.validate_security_config()
 
 engine = create_engine(config.DATABASE_URI, echo=config.DATABASE_ECHO)
 session_factory = sessionmaker(engine, expire_on_commit=False)
@@ -35,7 +36,7 @@ executor = bootstrap.bootstrap(
     file_storage=file_storage,
     file_crypto=file_crypto,
     signature_provider=HmacSha256SignatureProvider(),
-    nonce_manager=CacheBasedNonceManager(DictCache()),
+    nonce_manager=RedisNonceManager(redis_client),
     background_worker=background_worker,
 )
 task_repository_factory = SqlAlchemyTaskRepositoryFactory(session_factory)

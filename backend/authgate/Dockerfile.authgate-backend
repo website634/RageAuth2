@@ -13,4 +13,4 @@ RUN pip install -r /authgate/requirements.txt .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn authgate.entrypoints.asgi:app --host 0.0.0.0 --port 8000 --forwarded-allow-ips='*' --proxy-headers"]
+CMD ["sh", "-c", "uvicorn authgate.entrypoints.asgi:app --host 0.0.0.0 --port 8000"]

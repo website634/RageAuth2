@@ -4,6 +4,37 @@ from authgate.domain import admin, protection
 from . import exceptions, interfaces, unit_of_work
 
 
+def _is_whitelisted(uow, application_id, identifiers):
+    for identifier_type, identifier in identifiers:
+        if not identifier:
+            continue
+        row = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT 1
+                    FROM whitelist_entry
+                    WHERE application_id = :application_id
+                      AND type = :type
+                      AND identifier = :identifier
+                      AND is_active = true
+                    LIMIT 1
+                    """
+                ),
+                {
+                    "application_id": application_id,
+                    "type": identifier_type,
+                    "identifier": str(identifier),
+                },
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if row:
+            return True
+    return False
+
+
 def create_application(cmd, uow):
     with uow:
         app = protection.factories.application_factory(
@@ -379,18 +410,28 @@ def sign_up(cmd, uow, password_hasher):
                 raise exceptions.InvalidCredentials()
         if uow.users.get_by_username(cmd.username, cmd.application_id):
             raise exceptions.UsernameTaken()
-        status, affected_bans = (
-            protection.model.check_and_cross_ban_all_identifiers_in_request(
-                cmd.application_id,
-                cmd.ip_address,
-                cmd.hardware_id,
-                None,
-                None,
-                uow.sessions,
-                uow.bans,
-                "during signup",
+        if _is_whitelisted(
+            uow,
+            cmd.application_id,
+            (
+                (protection.model.BanType.IP_ADDRESS.value, cmd.ip_address),
+                (protection.model.BanType.HARDWARE_ID.value, cmd.hardware_id),
+            ),
+        ):
+            status, affected_bans = "not_banned", []
+        else:
+            status, affected_bans = (
+                protection.model.check_and_cross_ban_all_identifiers_in_request(
+                    cmd.application_id,
+                    cmd.ip_address,
+                    cmd.hardware_id,
+                    None,
+                    None,
+                    uow.sessions,
+                    uow.bans,
+                    "during signup",
+                )
             )
-        )
         if status == "banned":
             for ban in affected_bans:
                 uow.bans.add(ban)
@@ -403,6 +444,8 @@ def sign_up(cmd, uow, password_hasher):
         user = protection.factories.user_factory(
             uow.users.get_next_id(), cmd.application_id, username_password_credentials
         )
+        if cmd.email:
+            user.email = cmd.email.lower()
         user.record_ip_address(cmd.ip_address)
         if application.settings.use_device_authentication:
             user.register_device(cmd.hardware_id)
@@ -427,18 +470,31 @@ def activate_license_as_user(cmd, uow, password_hasher):
         license = uow.licenses.get_by_code(cmd.code, cmd.application_id)
         if not license:
             raise exceptions.LicenseCodeInvalid()
-        status, affected_bans = (
-            protection.model.check_and_cross_ban_all_identifiers_in_request(
-                cmd.application_id,
-                cmd.ip_address,
-                None,
-                user,
-                license.id,
-                uow.sessions,
-                uow.bans,
-                "during license activation",
+        if getattr(license, "is_banned", False):
+            raise exceptions.LicenseCodeInvalid()
+        if _is_whitelisted(
+            uow,
+            cmd.application_id,
+            (
+                (protection.model.BanType.IP_ADDRESS.value, cmd.ip_address),
+                (protection.model.BanType.USER.value, user.id),
+                (protection.model.BanType.LICENSE.value, license.id),
+            ),
+        ):
+            status, affected_bans = "not_banned", []
+        else:
+            status, affected_bans = (
+                protection.model.check_and_cross_ban_all_identifiers_in_request(
+                    cmd.application_id,
+                    cmd.ip_address,
+                    None,
+                    user,
+                    license.id,
+                    uow.sessions,
+                    uow.bans,
+                    "during license activation",
+                )
             )
-        )
         if status == "banned":
             for ban in affected_bans:
                 uow.bans.add(ban)
@@ -472,18 +528,31 @@ def sign_up_with_license_code(cmd, uow):
         license = uow.licenses.get_by_code(cmd.code, cmd.application_id)
         if not license:
             raise exceptions.LicenseCodeInvalid()
-        status, affected_bans = (
-            protection.model.check_and_cross_ban_all_identifiers_in_request(
-                cmd.application_id,
-                cmd.ip_address,
-                cmd.hardware_id,
-                None,
-                license.id,
-                uow.sessions,
-                uow.bans,
-                "during signup with license code",
+        if getattr(license, "is_banned", False):
+            raise exceptions.LicenseCodeInvalid()
+        if _is_whitelisted(
+            uow,
+            cmd.application_id,
+            (
+                (protection.model.BanType.IP_ADDRESS.value, cmd.ip_address),
+                (protection.model.BanType.HARDWARE_ID.value, cmd.hardware_id),
+                (protection.model.BanType.LICENSE.value, license.id),
+            ),
+        ):
+            status, affected_bans = "not_banned", []
+        else:
+            status, affected_bans = (
+                protection.model.check_and_cross_ban_all_identifiers_in_request(
+                    cmd.application_id,
+                    cmd.ip_address,
+                    cmd.hardware_id,
+                    None,
+                    license.id,
+                    uow.sessions,
+                    uow.bans,
+                    "during signup with license code",
+                )
             )
-        )
         if status == "banned":
             for ban in affected_bans:
                 uow.bans.add(ban)
@@ -876,18 +945,30 @@ def login(cmd, uow, password_hasher):
     with uow:
         application = uow.applications.get(cmd.application_id)
         user = uow.users.get(user.id, cmd.application_id)
-        status, affected_bans = (
-            protection.model.check_and_cross_ban_all_identifiers_in_request(
-                cmd.application_id,
-                cmd.ip_address,
-                cmd.hardware_id,
-                user,
-                None,
-                uow.sessions,
-                uow.bans,
-                "during login",
+        if _is_whitelisted(
+            uow,
+            cmd.application_id,
+            (
+                (protection.model.BanType.IP_ADDRESS.value, cmd.ip_address),
+                (protection.model.BanType.HARDWARE_ID.value, cmd.hardware_id),
+                (protection.model.BanType.USER.value, user.id),
+                (protection.model.BanType.LICENSE.value, getattr(user, "license_id", None)),
+            ),
+        ):
+            status, affected_bans = "not_banned", []
+        else:
+            status, affected_bans = (
+                protection.model.check_and_cross_ban_all_identifiers_in_request(
+                    cmd.application_id,
+                    cmd.ip_address,
+                    cmd.hardware_id,
+                    user,
+                    None,
+                    uow.sessions,
+                    uow.bans,
+                    "during login",
+                )
             )
-        )
         if status == "banned":
             for ban in affected_bans:
                 uow.bans.add(ban)
@@ -993,18 +1074,29 @@ def authenticate_user(cmd, uow):
     with uow:
         session = uow.sessions.get(cmd.session_token)
         user = uow.users.get(session.user_id, session.application_id)
-        status, affected_bans = (
-            protection.model.check_and_cross_ban_all_identifiers_in_request(
-                session.application_id,
-                cmd.ip_address,
-                None,
-                user,
-                None,
-                uow.sessions,
-                uow.bans,
-                "during user authentication",
+        if _is_whitelisted(
+            uow,
+            session.application_id,
+            (
+                (protection.model.BanType.IP_ADDRESS.value, cmd.ip_address),
+                (protection.model.BanType.USER.value, user.id),
+                (protection.model.BanType.LICENSE.value, getattr(user, "license_id", None)),
+            ),
+        ):
+            status, affected_bans = "not_banned", []
+        else:
+            status, affected_bans = (
+                protection.model.check_and_cross_ban_all_identifiers_in_request(
+                    session.application_id,
+                    cmd.ip_address,
+                    None,
+                    user,
+                    None,
+                    uow.sessions,
+                    uow.bans,
+                    "during user authentication",
+                )
             )
-        )
         if status == "banned":
             for ban in affected_bans:
                 uow.bans.add(ban)
@@ -1021,7 +1113,11 @@ def check_anonymous_ip_ban(cmd, uow):
         bans = uow.bans.get_by_type_and_identifier(
             cmd.application_id, protection.model.BanType.IP_ADDRESS, cmd.ip_address
         )
-        is_banned = bool(bans)
+        is_banned = bool(bans) and not _is_whitelisted(
+            uow,
+            cmd.application_id,
+            ((protection.model.BanType.IP_ADDRESS.value, cmd.ip_address),),
+        )
         return is_banned
 
 
