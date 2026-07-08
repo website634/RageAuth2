@@ -1,18 +1,15 @@
 import { JWT } from "next-auth/jwt";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { API_URL } from "@/constants";
+import { AuthErrorCode } from "@/lib/auth-errors";
 import { components } from "@/lib/api/openapi";
 type AuthUser = components["schemas"]["AuthUser"];
 type Token = components["schemas"]["Token"];
-export enum AuthErrorCode {
-  TECHNICAL_PROBLEM = "technical",
-  INVALID_CREDENTIALS = "invalid_credentials",
-}
 const ACCESS_TOKEN_EXPIRY_MS = 5 * 60 * 1000;
 const AUTH_FETCH_TIMEOUT_MS = 10 * 1000;
 const AUTH_SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
 
-if (process.env.NODE_ENV === "production" && (!AUTH_SECRET || AUTH_SECRET.length < 32)) {
+if (typeof window === "undefined" && process.env.NODE_ENV === "production" && (!AUTH_SECRET || AUTH_SECRET.length < 32)) {
   throw new Error("AUTH_SECRET or NEXTAUTH_SECRET must be at least 32 characters in production");
 }
 

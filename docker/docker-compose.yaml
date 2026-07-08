@@ -98,7 +98,8 @@ services:
       redis-persistent:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test:
+        ["CMD", "curl", "-f", "-H", "Host: ${DOMAIN_NAME}", "http://localhost:8000/health"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -132,6 +133,7 @@ services:
       args:
         - NEXT_PUBLIC_API_URL=${PUBLIC_URL}
         - NEXT_PUBLIC_DOCS_URL=${DOCS_URL}
+        - AUTH_SECRET=${AUTH_SECRET}
     restart: always
     depends_on:
       authgate-backend:

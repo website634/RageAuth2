@@ -1,5 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AuthErrorCode } from "@/lib/auth";
+import { AuthErrorCode } from "@/lib/auth-errors";
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "./login-form";
 export default async function Page(props: {
