@@ -56,7 +56,7 @@ async def create_license_type(
 ) -> LicenseType:
     obj_id = uuid4()
     with uow:
-        uow.session.execute(
+        result = uow.session.execute(
             text(
                 """
                 INSERT INTO license_type (
@@ -67,12 +67,21 @@ async def create_license_type(
                     :id, :application_id, :name, :description, :limited_to_minutes,
                     :is_credentials_license, :is_active
                 )
+                ON CONFLICT (application_id, name)
+                DO UPDATE SET
+                    description = EXCLUDED.description,
+                    limited_to_minutes = EXCLUDED.limited_to_minutes,
+                    is_credentials_license = EXCLUDED.is_credentials_license,
+                    is_active = EXCLUDED.is_active,
+                    updated_at = now()
+                RETURNING id
                 """
             ),
             dict(id=obj_id, application_id=application_id, **data.model_dump()),
         )
+        license_type_id = result.scalar_one()
         uow.commit()
-    return await get_license_type(uow, application_id, obj_id)
+    return await get_license_type(uow, application_id, license_type_id)
 
 
 @router.get("/{application_id}/license_types/{id}", status_code=200)

@@ -349,6 +349,7 @@ export interface components {
         | "lower_letters"
         | "numbers"
         | "hex";
+      note?: string | null;
     };
     HTTPExceptionResponse: {
       detail: string;
