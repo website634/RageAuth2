@@ -20,6 +20,7 @@ type ActiveSession = {
   user_agent: string | null;
   auth_method: string;
   hardware_id: string | null;
+  gpu_hardware_id: string | null;
 };
 
 function dateText(value: string) {
@@ -75,6 +76,7 @@ export default function Page() {
                 <TableHead>Auth</TableHead>
                 <TableHead>IP</TableHead>
                 <TableHead>HWID</TableHead>
+                <TableHead>GPU HWID</TableHead>
                 <TableHead>Issued</TableHead>
                 <TableHead>Expires</TableHead>
                 <TableHead className="w-28">Actions</TableHead>
@@ -90,6 +92,7 @@ export default function Page() {
                   <TableCell>{session.auth_method}</TableCell>
                   <TableCell className="font-mono text-xs">{session.ip_address || "None"}</TableCell>
                   <TableCell className="max-w-[14rem] break-all font-mono text-xs">{session.hardware_id || "None"}</TableCell>
+                  <TableCell className="max-w-[14rem] break-all font-mono text-xs">{session.gpu_hardware_id || "None"}</TableCell>
                   <TableCell>{dateText(session.issued_at)}</TableCell>
                   <TableCell>{dateText(session.expires_at)}</TableCell>
                   <TableCell>
@@ -99,7 +102,7 @@ export default function Page() {
                   </TableCell>
                 </TableRow>)}
               {sessions.length === 0 && <TableRow>
-                  <TableCell colSpan={8} className="text-center text-neutral-500">No active sessions</TableCell>
+                  <TableCell colSpan={9} className="text-center text-neutral-500">No active sessions</TableCell>
                 </TableRow>}
             </TableBody>
           </Table>

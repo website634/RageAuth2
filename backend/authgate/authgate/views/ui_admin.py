@@ -241,7 +241,7 @@ def get_user(application_id, id, uow):
         devices = (
             uow.session.execute(
                 text(
-                    "\n                    SELECT id, hardware_id, registered_at\n                    FROM device\n                    WHERE application_id = :application_id AND user_id = :user_id\n                    ORDER BY registered_at DESC\n                    "
+                    "\n                    SELECT id, hardware_id, gpu_hardware_id, registered_at\n                    FROM device\n                    WHERE application_id = :application_id AND user_id = :user_id\n                    ORDER BY registered_at DESC\n                    "
                 ),
                 dict(application_id=application_id, user_id=id),
             )

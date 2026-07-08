@@ -202,6 +202,7 @@ class SignUpWithUsernamePassword(Command):
     email: str | None
     ip_address: str
     hardware_id: str | None
+    gpu_hardware_id: str | None
 
 
 @dataclass
@@ -210,6 +211,7 @@ class SignUpWithLicenseCode(Command):
     code: str
     ip_address: str
     hardware_id: str | None
+    gpu_hardware_id: str | None
 
 
 @dataclass
@@ -315,6 +317,7 @@ class Login(Command):
     user_agent: str
     auth_method: model.AuthMethod
     hardware_id: str | None
+    gpu_hardware_id: str | None
 
 
 @dataclass

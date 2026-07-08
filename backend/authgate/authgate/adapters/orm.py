@@ -189,6 +189,7 @@ device_table = Table(
     Column("user_id", Uuid()),
     Column("application_id", Uuid()),
     Column("hardware_id", String(255), nullable=False),
+    Column("gpu_hardware_id", String(255), nullable=True),
     Column("registered_at", DateTime(timezone=True), nullable=False),
     Column(
         "created_at", DateTime(timezone=True), nullable=False, server_default=func.now()

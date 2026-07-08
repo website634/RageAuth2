@@ -93,14 +93,16 @@ def run_generate_fake_application(uow):
         if u.membership.is_active:
             num_devices = random.randint(1, min(3, u.allowed_number_of_devices + 2))
             for _ in range(num_devices):
-                hardware_id = (
-                    f"{fake.hexify("^^^^^^^^-^^^^-^^^^-^^^^-^^^^^^^^^^^^").upper()}"
-                )
+                hardware_id = fake.hexify(
+                    "^^^^^^^^-^^^^-^^^^-^^^^-^^^^^^^^^^^^"
+                ).upper()
+                gpu_hardware_id = f"GPU-{fake.hexify('^^^^^^^^^^^^^^^^').upper()}"
                 device = protection.model.Device(
                     id=uuid4(),
                     user_id=u.id,
                     application_id=app.id,
                     hardware_id=hardware_id,
+                    gpu_hardware_id=gpu_hardware_id,
                     registered_at=datetime.now(UTC)
                     - relativedelta(days=random.randint(1, 90)),
                 )

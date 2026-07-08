@@ -324,12 +324,25 @@ class LicenseCodeCredentials(Credentials):
 
 
 class Device:
-    def __init__(self, id, user_id, application_id, hardware_id, registered_at):
+    def __init__(
+        self,
+        id,
+        user_id,
+        application_id,
+        hardware_id,
+        gpu_hardware_id,
+        registered_at,
+    ):
         self.id = id
         self.hardware_id = hardware_id
+        self.gpu_hardware_id = gpu_hardware_id
         self.user_id = user_id
         self.application_id = application_id
         self.registered_at = registered_at
+
+    def record_gpu_hardware_id(self, gpu_hardware_id):
+        if gpu_hardware_id and self.gpu_hardware_id is None:
+            self.gpu_hardware_id = gpu_hardware_id
 
 
 class KnownIpAddress:
@@ -370,13 +383,18 @@ class User:
         self.is_deleted = is_deleted
         self.events = []
 
-    def register_device(self, hardware_id):
+    def register_device(self, hardware_id, gpu_hardware_id=None):
         if len(self.registered_devices) >= self.allowed_number_of_devices:
             raise exceptions.MaximumNumberOfDevicesReached()
         if any(d.hardware_id == hardware_id for d in self.registered_devices):
             raise exceptions.DeviceAlreadyRegistered()
         device = Device(
-            uuid4(), self.id, self.application_id, hardware_id, datetime.now(UTC)
+            uuid4(),
+            self.id,
+            self.application_id,
+            hardware_id,
+            gpu_hardware_id,
+            datetime.now(UTC),
         )
         self.registered_devices.append(device)
         return device
@@ -852,6 +870,7 @@ def login(
     user_agent,
     auth_method,
     hardware_id,
+    gpu_hardware_id,
     session_repository,
 ):
     if application.settings.use_device_authentication:
@@ -859,7 +878,9 @@ def login(
             raise exceptions.DeviceAuthenticationRequired()
         device = user.get_registered_device_by_hardware_id(hardware_id)
         if not device:
-            device = user.register_device(hardware_id)
+            device = user.register_device(hardware_id, gpu_hardware_id)
+        else:
+            device.record_gpu_hardware_id(gpu_hardware_id)
         active_sessions = session_repository.get_active_sessions_for_user(user.id)
         sessions_to_revoke = [s for s in active_sessions if s.device_id == device.id]
         for session in sessions_to_revoke:

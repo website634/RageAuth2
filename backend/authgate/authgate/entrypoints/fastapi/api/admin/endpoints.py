@@ -34,6 +34,7 @@ class ResetDevicesRequest(BaseModel):
 class Device(BaseModel):
     id: UUID
     hardware_id: str
+    gpu_hardware_id: str | None = None
     registered_at: datetime
 
 

@@ -44,6 +44,7 @@ type AdminAnalytics = {
     active_until: string | null;
     minutes_left: number | null;
     hardware_ids: unknown;
+    gpu_hardware_ids: unknown;
     ip_addresses: unknown;
     last_seen_at: string | null;
   }[];
@@ -203,6 +204,7 @@ export default function Page() {
                     <TableHead>Type</TableHead>
                     <TableHead>Time left</TableHead>
                     <TableHead>HWID</TableHead>
+                    <TableHead>GPU HWID</TableHead>
                     <TableHead>IP</TableHead>
                     <TableHead>Last login</TableHead>
                   </TableRow>
@@ -213,11 +215,12 @@ export default function Page() {
                       <TableCell>{user.credentials_type}</TableCell>
                       <TableCell>{formatMinutes(user.minutes_left, user.is_lifetime)}</TableCell>
                       <TableCell className="max-w-[18rem] break-all font-mono text-xs">{parseList(user.hardware_ids).join(", ") || "None"}</TableCell>
+                      <TableCell className="max-w-[18rem] break-all font-mono text-xs">{parseList(user.gpu_hardware_ids).join(", ") || "None"}</TableCell>
                       <TableCell className="max-w-[14rem] break-all font-mono text-xs">{parseList(user.ip_addresses).join(", ") || "None"}</TableCell>
                       <TableCell>{formatDate(user.last_seen_at)}</TableCell>
                     </TableRow>)}
                   {analytics.users.length === 0 && <TableRow>
-                      <TableCell colSpan={6} className="text-center text-neutral-500">No users yet</TableCell>
+                      <TableCell colSpan={7} className="text-center text-neutral-500">No users yet</TableCell>
                     </TableRow>}
                 </TableBody>
               </Table>

@@ -41,15 +41,30 @@ export const DevicesFormCard: React.FC<DevicesFormCardProps> = ({
   return <FormCard title="Devices">
       <FormCardSection>
         <FormDataTable data={activeDevices} emptyMessage="No devices registered yet" pageSize={5} columns={[{
-        header: "Hardware ID",
+        header: "Hardware IDs",
         width: "w-[50%]",
-        render: device => <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm">
-                    {truncateHardwareId(device.hardware_id)}
-                  </span>
-                  <Button type="button" variant="ghost" size="default" className="h-6 w-6 shrink-0 p-0" onClick={() => copyToClipboard(device.hardware_id, device.id)} disabled={disabled}>
-                    {copiedHardwareId === device.id ? <HiOutlineCheck className="h-3 w-3 text-green-600 dark:text-green-400" /> : <HiOutlineClipboard className="h-3 w-3" />}
-                  </Button>
+        render: device => <div className="space-y-1">
+                  {[{
+          label: "HWID",
+          value: device.hardware_id,
+          copyKey: `${device.id}:hwid`
+        }, {
+          label: "GPU",
+          value: device.gpu_hardware_id,
+          copyKey: `${device.id}:gpu`
+        }].map(item => {
+          if (!item.value) {
+            return null;
+          }
+          const value = item.value;
+          return <div key={item.copyKey} className="flex items-center gap-2">
+                        <span className="w-9 shrink-0 text-xs font-medium text-neutral-500 dark:text-neutral-400">{item.label}</span>
+                        <span className="font-mono text-sm">{truncateHardwareId(value)}</span>
+                        <Button type="button" variant="ghost" size="default" className="h-6 w-6 shrink-0 p-0" onClick={() => copyToClipboard(value, item.copyKey)} disabled={disabled}>
+                          {copiedHardwareId === item.copyKey ? <HiOutlineCheck className="h-3 w-3 text-green-600 dark:text-green-400" /> : <HiOutlineClipboard className="h-3 w-3" />}
+                        </Button>
+                      </div>;
+        })}
                 </div>
       }, {
         header: "Registered At",

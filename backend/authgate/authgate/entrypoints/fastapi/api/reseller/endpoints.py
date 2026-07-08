@@ -251,6 +251,7 @@ def _list_reseller_users(
                     ELSE GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (m.active_until - now())) / 60))::int
                   END AS minutes_left,
                   COALESCE(json_agg(DISTINCT d.hardware_id) FILTER (WHERE d.hardware_id IS NOT NULL), '[]') AS hardware_ids,
+                  COALESCE(json_agg(DISTINCT d.gpu_hardware_id) FILTER (WHERE d.gpu_hardware_id IS NOT NULL), '[]') AS gpu_hardware_ids,
                   COALESCE(json_agg(DISTINCT kip.ip_address) FILTER (WHERE kip.ip_address IS NOT NULL), '[]') AS ip_addresses,
                   max(kip.last_seen_at) AS last_seen_at,
                   count(DISTINCT l.id)::int AS reseller_license_count
@@ -299,6 +300,7 @@ def _list_reseller_users(
         if not settings["allow_view_user_hwid"]:
             for user in users:
                 user["hardware_ids"] = []
+                user["gpu_hardware_ids"] = []
         if not settings["allow_view_user_ips"]:
             for user in users:
                 user["ip_addresses"] = []

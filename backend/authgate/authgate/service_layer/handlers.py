@@ -448,7 +448,7 @@ def sign_up(cmd, uow, password_hasher):
             user.email = cmd.email.lower()
         user.record_ip_address(cmd.ip_address)
         if application.settings.use_device_authentication:
-            user.register_device(cmd.hardware_id)
+            user.register_device(cmd.hardware_id, cmd.gpu_hardware_id)
         uow.users.add(user)
         uow.commit()
         return "success", (user.id, user.application_id)
@@ -567,7 +567,7 @@ def sign_up_with_license_code(cmd, uow):
         protection.model.activate_license(license, user)
         user.record_ip_address(cmd.ip_address)
         if application.settings.use_device_authentication:
-            user.register_device(cmd.hardware_id)
+            user.register_device(cmd.hardware_id, cmd.gpu_hardware_id)
         uow.users.add(user)
         uow.licenses.add(license)
         uow.commit()
@@ -982,6 +982,7 @@ def login(cmd, uow, password_hasher):
             cmd.user_agent,
             cmd.auth_method,
             cmd.hardware_id,
+            cmd.gpu_hardware_id,
             uow.sessions,
         )
         uow.sessions.add(session)

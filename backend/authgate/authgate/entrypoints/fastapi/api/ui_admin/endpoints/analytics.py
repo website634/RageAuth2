@@ -108,6 +108,7 @@ async def get_admin_analytics(
                       m.active_until,
                       GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (m.active_until - now())) / 60))::int AS minutes_left,
                       COALESCE(json_agg(DISTINCT d.hardware_id) FILTER (WHERE d.hardware_id IS NOT NULL), '[]') AS hardware_ids,
+                      COALESCE(json_agg(DISTINCT d.gpu_hardware_id) FILTER (WHERE d.gpu_hardware_id IS NOT NULL), '[]') AS gpu_hardware_ids,
                       COALESCE(json_agg(DISTINCT kip.ip_address) FILTER (WHERE kip.ip_address IS NOT NULL), '[]') AS ip_addresses,
                       max(kip.last_seen_at) AS last_seen_at
                     FROM "user" u

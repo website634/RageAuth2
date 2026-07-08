@@ -75,6 +75,7 @@ async def _verify_request_signature(
         "x-api-password",
         "x-api-license-code",
         "x-hardware-id",
+        "x-gpu-hardware-id",
         "authorization",
     }
     headers_to_sign = {

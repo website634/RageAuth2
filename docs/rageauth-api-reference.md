@@ -40,6 +40,7 @@ Legacy auth is still available when enabled:
 x-api-username: <username>
 x-api-password: <password>
 x-hardware-id: <hardware_id>
+x-gpu-hardware-id: <gpu_hardware_id>
 ```
 
 License-code auth is available for license-only users:
@@ -47,6 +48,7 @@ License-code auth is available for license-only users:
 ```http
 x-api-license-code: <license_code>
 x-hardware-id: <hardware_id>
+x-gpu-hardware-id: <gpu_hardware_id>
 ```
 
 ### Admin API auth
@@ -111,7 +113,8 @@ POST /api/integration/auth/login
   "credentials": {
     "code": "LICENSE-KEY"
   },
-  "hardware_id": "stable-device-fingerprint"
+  "hardware_id": "stable-device-fingerprint",
+  "gpu_hardware_id": "stable-gpu-fingerprint"
 }
 ```
 
@@ -135,7 +138,8 @@ POST /api/integration/auth/login
     "username": "user1",
     "password": "secret"
   },
-  "hardware_id": "stable-device-fingerprint"
+  "hardware_id": "stable-device-fingerprint",
+  "gpu_hardware_id": "stable-gpu-fingerprint"
 }
 ```
 
@@ -151,7 +155,8 @@ POST /api/integration/auth/login
     "email": "user@example.com",
     "password": "user_password"
   },
-  "hardware_id": "stable-device-fingerprint"
+  "hardware_id": "stable-device-fingerprint",
+  "gpu_hardware_id": "stable-gpu-fingerprint"
 }
 ```
 
@@ -167,7 +172,8 @@ POST /api/integration/sign_up
   "password": "secret",
   "email": "user@example.com",
   "license_code": "OPTIONAL-LICENSE-KEY",
-  "hardware_id": "stable-device-fingerprint"
+  "hardware_id": "stable-device-fingerprint",
+  "gpu_hardware_id": "stable-gpu-fingerprint"
 }
 ```
 
@@ -182,7 +188,8 @@ POST /api/integration/sign_up_with_license_code
 ```json
 {
   "code": "LICENSE-KEY",
-  "hardware_id": "stable-device-fingerprint"
+  "hardware_id": "stable-device-fingerprint",
+  "gpu_hardware_id": "stable-gpu-fingerprint"
 }
 ```
 
@@ -270,6 +277,7 @@ POST /api/integration/auth/check_blacklist
 ```json
 {
   "hardware_id": "stable-device-fingerprint",
+  "gpu_hardware_id": "stable-gpu-fingerprint",
   "username": "user1",
   "license_code": "LICENSE-KEY"
 }
@@ -599,7 +607,7 @@ Audit logs are append-oriented. The dashboard exposes them read-only.
 GET /analytics
 ```
 
-Returns summary metrics, daily user/license/activation counts, reseller activity, and user security details including hardware IDs, IP addresses, last login, and remaining membership time.
+Returns summary metrics, daily user/license/activation counts, reseller activity, and user security details including hardware IDs, GPU hardware IDs, IP addresses, last login, and remaining membership time.
 
 ### App Settings And Seller Settings
 

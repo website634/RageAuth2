@@ -214,6 +214,7 @@ class ActiveSession(BaseModel):
     auth_method: str
     device_id: UUID | None
     hardware_id: str | None
+    gpu_hardware_id: str | None
 
 
 def _json(value) -> str:
@@ -724,7 +725,7 @@ async def list_sessions(uow: SqlAlchemyUnitOfWork, application_id: UUID) -> list
                 uow.session.execute(
                     text(
                         """
-                        SELECT id, hardware_id
+                        SELECT id, hardware_id, gpu_hardware_id
                         FROM device
                         WHERE application_id = :application_id AND id = ANY(:device_ids)
                         """
@@ -734,7 +735,7 @@ async def list_sessions(uow: SqlAlchemyUnitOfWork, application_id: UUID) -> list
                 .mappings()
                 .all()
             )
-            devices = {str(row["id"]): row["hardware_id"] for row in rows}
+            devices = {str(row["id"]): dict(row) for row in rows}
 
     response = []
     for session in sessions:
@@ -754,7 +755,8 @@ async def list_sessions(uow: SqlAlchemyUnitOfWork, application_id: UUID) -> list
                 "user_agent": session.get("user_agent"),
                 "auth_method": session.get("auth_method"),
                 "device_id": UUID(session["device_id"]) if session.get("device_id") else None,
-                "hardware_id": devices.get(session.get("device_id")),
+                "hardware_id": devices.get(session.get("device_id"), {}).get("hardware_id"),
+                "gpu_hardware_id": devices.get(session.get("device_id"), {}).get("gpu_hardware_id"),
             }
         )
     response.sort(key=lambda item: item["issued_at"], reverse=True)

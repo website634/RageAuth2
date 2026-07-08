@@ -316,6 +316,7 @@ export interface components {
     Device: {
       id: string;
       hardware_id: string;
+      gpu_hardware_id?: string | null;
       registered_at: string;
     };
     File: {

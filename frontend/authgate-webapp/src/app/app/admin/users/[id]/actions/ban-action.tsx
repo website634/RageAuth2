@@ -114,7 +114,8 @@ export function BanAction({
                     </p>
                     <ul className="mt-1 space-y-0.5">
                       {user.registered_devices.map(device => <li key={device.id} className="break-all font-mono text-sm text-neutral-600 dark:text-neutral-400">
-                          • {device.hardware_id}
+                          <div>HWID: {device.hardware_id}</div>
+                          {device.gpu_hardware_id && <div>GPU: {device.gpu_hardware_id}</div>}
                         </li>)}
                     </ul>
                   </div>}

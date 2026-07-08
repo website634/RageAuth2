@@ -78,6 +78,7 @@ type ResellerUser = {
   active_until: string | null;
   minutes_left: number | null;
   hardware_ids: unknown;
+  gpu_hardware_ids: unknown;
   ip_addresses: unknown;
   last_seen_at: string | null;
   reseller_license_count: number;
@@ -424,6 +425,7 @@ export default function Page() {
                     <TableHead>User</TableHead>
                     <TableHead>Time left</TableHead>
                     <TableHead>HWID</TableHead>
+                    <TableHead>GPU HWID</TableHead>
                     <TableHead>IP</TableHead>
                     <TableHead>Last login</TableHead>
                     <TableHead className="w-44">Actions</TableHead>
@@ -434,6 +436,7 @@ export default function Page() {
                       <TableCell className="font-medium">{user.username}</TableCell>
                       <TableCell>{formatMinutes(user.minutes_left, user.is_lifetime)}</TableCell>
                       <TableCell className="max-w-[18rem] break-all font-mono text-xs">{sellerSettings?.allow_view_user_hwid === false ? "Hidden" : parseList(user.hardware_ids).join(", ") || "None"}</TableCell>
+                      <TableCell className="max-w-[18rem] break-all font-mono text-xs">{sellerSettings?.allow_view_user_hwid === false ? "Hidden" : parseList(user.gpu_hardware_ids).join(", ") || "None"}</TableCell>
                       <TableCell className="max-w-[14rem] break-all font-mono text-xs">{sellerSettings?.allow_view_user_ips === false ? "Hidden" : parseList(user.ip_addresses).join(", ") || "None"}</TableCell>
                       <TableCell>{formatDate(user.last_seen_at)}</TableCell>
                       <TableCell>
@@ -448,7 +451,7 @@ export default function Page() {
                       </TableCell>
                     </TableRow>)}
                   {analytics.users.length === 0 && <TableRow>
-                      <TableCell colSpan={6} className="text-center text-neutral-500">No users yet</TableCell>
+                      <TableCell colSpan={7} className="text-center text-neutral-500">No users yet</TableCell>
                     </TableRow>}
                 </TableBody>
               </Table>

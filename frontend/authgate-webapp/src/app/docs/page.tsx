@@ -259,7 +259,8 @@ Headers:
 Body:
 {
   "credentials": { "code": "LICENSE-KEY" },
-  "hardware_id": "stable-device-fingerprint"
+  "hardware_id": "stable-device-fingerprint",
+  "gpu_hardware_id": "stable-gpu-fingerprint"
 }`}</CodeBlock>
           </Section>
 
@@ -364,7 +365,7 @@ Authorization: Bearer <reseller_token>
 
           <Section id="security" title="Security">
             <p>
-              RageAuth includes token sessions, request signing, response signing, device authentication, IP/HWID/user/license bans, whitelist rules, rate limiting, security headers, request size limits, encrypted file storage, encrypted webhook secrets, and production startup checks for weak secrets.
+              RageAuth includes token sessions, request signing, response signing, device authentication with HWID and GPU HWID storage, IP/HWID/user/license bans, whitelist rules, rate limiting, security headers, request size limits, encrypted file storage, encrypted webhook secrets, and production startup checks for weak secrets.
             </p>
             <p>
               For production, enable TLS, pin the expected certificate/public key in your loader, rotate keys after exposure, and keep admin credentials out of distributed binaries.
@@ -415,7 +416,7 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
                 Secure loader flow
               </div>
               <ol className="list-decimal space-y-2 pl-5">
-                <li>Generate a stable hardware ID from multiple machine traits.</li>
+                <li>Generate a stable hardware ID from multiple machine traits and pass a separate GPU hardware ID when available.</li>
                 <li>Initialize RageAuth with the app API key and secret.</li>
                 <li>Log in with a license key or username/password.</li>
                 <li>Send the session token on protected calls.</li>

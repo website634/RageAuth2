@@ -40,11 +40,13 @@ Applications can optionally enable device authentication to restrict users to a 
 
 **Header:**
 - `x-hardware-id`: A unique identifier for the user's device (e.g., MAC address, CPU ID, or composite hash)
+- `x-gpu-hardware-id`: Optional GPU-specific hardware identifier stored beside the primary hardware ID
 
 When device authentication is enabled for your application:
 - The `x-hardware-id` header becomes **required** during login (both legacy auth and `/auth/login`)
+- Send `x-gpu-hardware-id` when your loader can read a stable GPU identifier; RageAuth stores it with the registered device.
 - Users can register up to their allowed number of devices
-- Each device is automatically registered on first login with that hardware_id
+- Each device is automatically registered on first login with that hardware_id and optional gpu_hardware_id
 - Sessions are tied to specific devices
 - Re-logging in on a registered device revokes previous sessions for that device
 - Users are limited to a maximum number of simultaneous sessions across all devices
@@ -109,6 +111,7 @@ Headers:
   x-api-username: john_doe
   x-api-password: user_password
   x-hardware-id: 00:1B:44:11:3A:B7
+  x-gpu-hardware-id: GPU-10DE-2684-ABCDEF
 ```
 
 ### ERROR RESPONSES:
@@ -135,7 +138,7 @@ Headers:
 6. Check membership status regularly to handle expired memberships
 7. Use HTTPS in production to protect credentials in transit
 8. Session tokens are application-specific and cannot be used across different applications
-9. Generate consistent hardware IDs using stable system identifiers (CPU ID, MAC address, etc.)
+9. Generate consistent hardware IDs using stable system identifiers (CPU ID, MAC address, etc.) and pass a separate GPU hardware ID when available.
 
 ### CLIENT LIBRARIES:
 RageAuth provides single-file client libraries for C++ and Python that handle
@@ -249,6 +252,13 @@ def custom_openapi(app):
                 "schema": {"type": "string"},
                 "description": "Hardware/Device ID (required with x-api-username/x-api-password authentication when device authentication is enabled for the application)",
             },
+            {
+                "name": "x-gpu-hardware-id",
+                "in": "header",
+                "required": False,
+                "schema": {"type": "string"},
+                "description": "Optional GPU hardware ID stored alongside x-hardware-id for stronger device fingerprinting",
+            },
         ]
 
         required_session_headers = [
@@ -286,6 +296,13 @@ def custom_openapi(app):
                 "required": False,
                 "schema": {"type": "string"},
                 "description": "Hardware/Device ID (required with x-api-username/x-api-password authentication when device authentication is enabled for the application)",
+            },
+            {
+                "name": "x-gpu-hardware-id",
+                "in": "header",
+                "required": False,
+                "schema": {"type": "string"},
+                "description": "Optional GPU hardware ID stored alongside x-hardware-id for stronger device fingerprinting",
             },
         ]
 

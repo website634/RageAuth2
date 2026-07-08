@@ -23,6 +23,7 @@ class LegacyAuthRequest(BaseModel):
     x_api_password: str | None = Field(None, min_length=1, max_length=255)
     x_api_license_code: str | None = Field(None, min_length=1, max_length=64)
     x_hardware_id: str | None = Field(None, min_length=1, max_length=255)
+    x_gpu_hardware_id: str | None = Field(None, min_length=1, max_length=255)
 
     @model_validator(mode="after")
     def check_auth_schemes(self):
@@ -48,6 +49,7 @@ def _legacy_auth_shim(
     x_api_password = request.headers.get("x-api-password", None)
     x_api_license_code = request.headers.get("x-api-license-code", None)
     x_hardware_id = request.headers.get("x-hardware-id", None)
+    x_gpu_hardware_id = request.headers.get("x-gpu-hardware-id", None)
 
     if x_api_username is None and x_api_password is None and x_api_license_code is None:
         return
@@ -58,6 +60,7 @@ def _legacy_auth_shim(
             x_api_password=x_api_password,
             x_api_license_code=x_api_license_code,
             x_hardware_id=x_hardware_id,
+            x_gpu_hardware_id=x_gpu_hardware_id,
         )
     except ValidationError:
         raise HTTPException(401, "Invalid request")
@@ -82,6 +85,7 @@ def _legacy_auth_shim(
                 user_agent=user_agent,
                 auth_method=protection.model.AuthMethod.LEGACY_AUTH,
                 hardware_id=x_hardware_id,
+                gpu_hardware_id=x_gpu_hardware_id,
             )
         )
     except service_exceptions.InvalidCredentials:
@@ -106,6 +110,7 @@ def _legacy_auth_shim(
         "x-api-password",
         "x-api-license-code",
         "x-hardware-id",
+        "x-gpu-hardware-id",
     ):
         try:
             del mutable_headers[h]

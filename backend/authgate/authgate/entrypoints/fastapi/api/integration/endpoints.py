@@ -49,6 +49,7 @@ EMAIL_FIELD = Field(default=None, max_length=255)
 LICENSE_CODE_FIELD = Field(min_length=1, max_length=64)
 OPTIONAL_LICENSE_CODE_FIELD = Field(default=None, max_length=64)
 HARDWARE_ID_FIELD = Field(default=None, max_length=255)
+GPU_HARDWARE_ID_FIELD = Field(default=None, max_length=255)
 
 
 class Membership(BaseModel):
@@ -96,11 +97,13 @@ class SignUpWithUsernamePasswordRequest(BaseModel):
     email: str | None = EMAIL_FIELD
     license_code: str | None = OPTIONAL_LICENSE_CODE_FIELD
     hardware_id: str | None = HARDWARE_ID_FIELD
+    gpu_hardware_id: str | None = GPU_HARDWARE_ID_FIELD
 
 
 class SignUpWithLicenseCodeRequest(BaseModel):
     code: str = LICENSE_CODE_FIELD
     hardware_id: str | None = HARDWARE_ID_FIELD
+    gpu_hardware_id: str | None = GPU_HARDWARE_ID_FIELD
 
 
 class ActivateLicenseRequest(BaseModel):
@@ -126,6 +129,7 @@ class LicenseCodeCredentials(BaseModel):
 class LoginRequest(BaseModel):
     credentials: UsernamePasswordCredentials | EmailPasswordCredentials | LicenseCodeCredentials
     hardware_id: str | None = HARDWARE_ID_FIELD
+    gpu_hardware_id: str | None = GPU_HARDWARE_ID_FIELD
 
 
 class SessionToken(BaseModel):
@@ -165,6 +169,7 @@ class ResetPasswordRequest(BaseModel):
 
 class BlacklistCheckRequest(BaseModel):
     hardware_id: str | None = HARDWARE_ID_FIELD
+    gpu_hardware_id: str | None = GPU_HARDWARE_ID_FIELD
     username: str | None = Field(default=None, max_length=255)
     license_code: str | None = OPTIONAL_LICENSE_CODE_FIELD
 
@@ -272,6 +277,7 @@ async def auth_login(
                 user_agent=user_agent,
                 auth_method=model.AuthMethod.TOKEN_AUTH,
                 hardware_id=data.hardware_id,
+                gpu_hardware_id=data.gpu_hardware_id,
             )
         )
     except (
@@ -407,6 +413,7 @@ async def sign_up(
                 email=email,
                 ip_address=extract_ip_address(request),
                 hardware_id=sign_up_data.hardware_id,
+                gpu_hardware_id=sign_up_data.gpu_hardware_id,
             ),
         )
     except service_exceptions.InvalidCredentials:
@@ -741,6 +748,7 @@ async def sign_up_with_license_code(
                 code=data.code,
                 ip_address=extract_ip_address(request),
                 hardware_id=data.hardware_id,
+                gpu_hardware_id=data.gpu_hardware_id,
             )
         )
     except service_exceptions.InvalidCredentials:
