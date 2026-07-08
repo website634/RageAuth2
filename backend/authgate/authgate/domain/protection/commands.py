@@ -94,6 +94,7 @@ class GenerateLicensesInBulk(Command):
     code_prefix: str = ""
     code_pattern: str = license_codes.DEFAULT_LICENSE_CODE_PATTERN
     code_character_set: str = license_codes.DEFAULT_LICENSE_CODE_CHARACTER_SET
+    note: str | None = None
 
 
 @dataclass

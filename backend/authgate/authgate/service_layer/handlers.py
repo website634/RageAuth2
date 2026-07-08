@@ -260,6 +260,7 @@ def generate_licenses_in_bulk(cmd, uow):
                 cmd.is_credentials_license,
                 cmd.limited_to_minutes,
             )
+            license.note = cmd.note
             generated_ids.append(license_id)
             uow.licenses.add(license)
         if cmd.license_type_id:

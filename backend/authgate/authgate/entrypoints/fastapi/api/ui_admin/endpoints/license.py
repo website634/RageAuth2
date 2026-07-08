@@ -66,6 +66,7 @@ class GenerateLicensesInBulkRequest(BaseModel):
     code_character_set: LicenseCodeCharacterSet = (
         license_codes.DEFAULT_LICENSE_CODE_CHARACTER_SET
     )
+    note: str | None = Field(default=None, max_length=500)
 
 
 class BulkDeleteLicensesRequest(BaseModel):
@@ -549,6 +550,7 @@ async def generate_licenses_in_bulk(
         code_prefix=data.code_prefix,
         code_pattern=data.code_pattern,
         code_character_set=data.code_character_set,
+        note=data.note.strip() if data.note else None,
     )
 
     task = create_and_run_task(cmd, task_backend, task_repository)
