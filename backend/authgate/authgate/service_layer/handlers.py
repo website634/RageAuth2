@@ -1,6 +1,7 @@
 from uuid import uuid4
 from sqlalchemy import text
 from authgate.domain import admin, protection
+from authgate.domain.protection import license_codes
 from . import exceptions, interfaces, unit_of_work
 
 
@@ -228,12 +229,30 @@ def generate_licenses_in_bulk(cmd, uow):
         app = uow.applications.get(cmd.application_id)
         if not app:
             raise exceptions.NotFoundException()
-        generated_codes = []
+        existing_codes = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT code
+                    FROM license
+                    WHERE application_id = :application_id
+                    """
+                ),
+                {"application_id": cmd.application_id},
+            )
+            .scalars()
+            .all()
+        )
+        generated_codes = license_codes.make_unique_license_codes(
+            count=cmd.number_of_licenses,
+            existing_codes=existing_codes,
+            prefix=cmd.code_prefix,
+            pattern=cmd.code_pattern,
+            character_set_name=cmd.code_character_set,
+        )
         generated_ids = []
-        licenses = []
-        for _ in range(cmd.number_of_licenses):
+        for license_code in generated_codes:
             license_id = uuid4()
-            license_code = str(uuid4())
             license = protection.factories.license_factory(
                 license_id,
                 cmd.application_id,
@@ -241,9 +260,7 @@ def generate_licenses_in_bulk(cmd, uow):
                 cmd.is_credentials_license,
                 cmd.limited_to_minutes,
             )
-            licenses.append(license)
             generated_ids.append(license_id)
-            generated_codes.append(license_code)
             uow.licenses.add(license)
         if cmd.license_type_id:
             uow.session.flush()

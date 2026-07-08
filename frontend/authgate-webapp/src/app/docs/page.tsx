@@ -45,6 +45,9 @@ const navGroups = [
   {
     title: "API",
     items: [
+      ["SDK Setup", "#sdk-setup"],
+      ["API Setup", "#api-setup"],
+      ["API Commands", "#api-commands"],
       ["Client API", "#client-api"],
       ["Admin API", "#admin-api"],
       ["Reseller API", "#reseller-api"],
@@ -55,6 +58,9 @@ const navGroups = [
 
 const onThisPage = [
   ["Architecture", "#architecture"],
+  ["SDK Setup", "#sdk-setup"],
+  ["API Setup", "#api-setup"],
+  ["API Commands", "#api-commands"],
   ["Client API", "#client-api"],
   ["Admin API", "#admin-api"],
   ["Security", "#security"],
@@ -82,6 +88,13 @@ const clientEndpoints = [
   ["Redeem or upgrade", "POST", "/api/integration/activate_license"],
   ["Check session", "GET", "/api/integration/auth/session"],
   ["Logout", "POST", "/api/integration/auth/logout"],
+  ["Change username", "POST", "/api/integration/auth/change_username"],
+  ["Forgot password", "POST", "/api/integration/auth/forgot_password"],
+  ["Reset password", "POST", "/api/integration/auth/reset_password"],
+  ["Check blacklist", "POST", "/api/integration/auth/check_blacklist"],
+  ["Online users", "GET", "/api/integration/online_users"],
+  ["Variables", "GET", "/api/integration/variables"],
+  ["User variables", "GET/PUT", "/api/integration/users/me/variables"],
   ["Download file", "GET", "/api/integration/files/{id}/download"],
 ];
 
@@ -98,6 +111,13 @@ const adminEndpoints = [
   ["Webhooks", "/api/ui/admin/applications/{application_id}/webhooks"],
   ["Logs", "/api/ui/admin/applications/{application_id}/logs"],
   ["Audit Logs", "/api/ui/admin/applications/{application_id}/audit_logs"],
+];
+
+const apiFamilies = [
+  ["Integration API", "/api/integration", "Loaders, desktop apps, and SDK clients. Uses x-api-key and x-api-secret, plus session tokens for user calls."],
+  ["Admin API", "/api/admin", "Trusted backend automation only. Never ship admin keys in a loader or desktop app."],
+  ["UI Admin API", "/api/ui/admin", "RageAuth dashboard API. Uses dashboard login tokens."],
+  ["Reseller API", "/api/reseller", "Reseller panel API. Uses reseller tokens and seller permissions."],
 ];
 
 function Section({
@@ -148,7 +168,7 @@ export default function DocsPage() {
     <main className="min-h-screen bg-[rgb(var(--rage-bg))] text-[rgb(var(--rage-foreground))]">
       <header className="sticky top-0 z-30 border-b border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-bg))]/92 backdrop-blur">
         <div className="mx-auto flex max-w-[92rem] items-center justify-between gap-4 px-4 py-3 md:px-6">
-          <Link href="/docs" className="flex items-center gap-3">
+          <Link href="/documentation" className="flex items-center gap-3">
             <BrandLogo markClassName="h-10 w-10" textClassName="text-lg" priority />
             <span className="hidden rounded-md border border-[rgb(var(--rage-border))] px-2 py-1 text-xs text-[rgb(var(--rage-muted))] sm:inline-flex">Docs</span>
           </Link>
@@ -192,7 +212,7 @@ export default function DocsPage() {
               <HiBookOpen className="h-4 w-4" />
               RageAuth Documentation
             </div>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-5xl">Self-hosted authentication, licensing, reseller, and loader API platform.</h1>
+            <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-5xl">Self-hosted authentication, licensing, reseller, SDK, and loader API platform.</h1>
             <p className="mt-4 max-w-3xl text-base leading-8 text-[rgb(var(--rage-muted))]">
               RageAuth protects desktop applications and loaders with app keys, user sessions, licenses, device checks, reseller controls, server variables, file delivery, analytics, audit logs, and hardened backend security.
             </p>
@@ -248,8 +268,9 @@ export default function DocsPage() {
               <li>Start PostgreSQL, Redis, the backend on port 8500, and the frontend on port 3500.</li>
               <li>Open the admin panel and log in with your configured admin credentials.</li>
               <li>Create an application, then copy the application API key and secret.</li>
-              <li>Create a license type and generate licenses.</li>
-              <li>Connect your loader to the client API using the app key and app secret.</li>
+              <li>Copy the request signing key, response signing key, and file encryption key from the application API page.</li>
+              <li>Create a license type, then generate licenses.</li>
+              <li>Connect your loader through an SDK or direct REST calls using only the Integration API.</li>
             </ol>
             <CodeBlock>{`POST /api/integration/auth/login
 Headers:
@@ -262,6 +283,152 @@ Body:
   "hardware_id": "stable-device-fingerprint",
   "gpu_hardware_id": "stable-gpu-fingerprint"
 }`}</CodeBlock>
+          </Section>
+
+          <Section id="sdk-setup" title="SDK Setup">
+            <p>
+              RageAuth includes SDK/client code in the repo for Python, C++, and the hardened Windows .NET loader. The Python and C++ files still expose the compatibility class name `AuthgateAPI`; use it as the RageAuth SDK client until the package/class names are fully renamed.
+            </p>
+            <p>Required values from the admin application API page:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>`base_url`: `https://your-domain.com/api/integration`.</li>
+              <li>`api_key` and `api_secret`: application credentials, not admin credentials.</li>
+              <li>`files_encryption_key`: base64 key for encrypted file downloads.</li>
+              <li>`request_signing_key` and `response_signing_key`: base64 keys for signed requests and response verification.</li>
+            </ul>
+            <CodeBlock>{`# Python SDK setup
+python -m venv .venv
+.venv\\Scripts\\pip install requests cryptography
+copy clients\\python\\authgate_api.py my_loader\\authgate_api.py`}</CodeBlock>
+            <CodeBlock>{`from authgate_api import AuthgateAPI, TokenAuthStrategy
+
+client = AuthgateAPI(
+    base_url="https://your-domain.com/api/integration",
+    api_key="AGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    api_secret="sk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    files_encryption_key="base64-file-key",
+    request_signing_key="base64-request-signing-key",
+    request_signing_enabled=True,
+    response_signing_key="base64-response-signing-key",
+    response_signing_enabled=True,
+)
+
+auth = TokenAuthStrategy(
+    license_code="LICENSE-KEY",
+    hardware_id="stable-device-fingerprint",
+)
+client.login(auth)
+context = client.get_app_context()
+print(context.user.username)
+print(context.user.membership.remaining_time(context.server_time))`}</CodeBlock>
+            <CodeBlock>{`# C++ SDK setup
+cd clients\\cplusplus
+cmake -S . -B build
+cmake --build build --config Release
+
+Required packages:
+- libcurl
+- OpenSSL
+- nlohmann_json`}</CodeBlock>
+            <CodeBlock>{`# Hardened .NET loader setup
+copy loader\\secure-loader-dotnet\\secure-loader.example.json loader\\secure-loader-dotnet\\secure-loader.json
+
+.\\.local-tools\\dotnet-sdk\\dotnet.exe run ^
+  --project .\\loader\\secure-loader-dotnet\\RageAuth.SecureLoader.csproj ^
+  -- --config .\\loader\\secure-loader-dotnet\\secure-loader.json --license --no-launch`}</CodeBlock>
+          </Section>
+
+          <Section id="api-setup" title="API Setup">
+            <p>
+              Use the Integration API from your loader or SDK. Use Admin API, UI Admin API, and privileged reseller actions only from trusted servers or authenticated dashboards.
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-[rgb(var(--rage-border))]">
+              <table className="w-full min-w-[50rem] text-left text-sm">
+                <tbody>
+                  {apiFamilies.map(([name, path, detail]) => (
+                    <tr key={name} className="border-b border-[rgb(var(--rage-border))] last:border-b-0">
+                      <td className="w-44 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">{name}</td>
+                      <td className="w-44 px-4 py-3 font-mono text-xs text-primary-color">{path}</td>
+                      <td className="px-4 py-3">{detail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <CodeBlock>{`# Integration API headers
+x-api-key: <application_api_key>
+x-api-secret: <application_api_secret>
+Authorization: Bearer <session_token>  # user-protected endpoints only
+
+# Legacy/device headers when enabled
+x-api-username: <username>
+x-api-password: <password>
+x-api-license-code: <license_code>
+x-hardware-id: <hardware_id>
+x-gpu-hardware-id: <gpu_hardware_id>`}</CodeBlock>
+            <p>
+              When request signing is enabled, the SDK adds nonce, timestamp, and HMAC signature headers automatically. When response signing is enabled, the SDK rejects tampered or spoofed responses.
+            </p>
+          </Section>
+
+          <Section id="api-commands" title="API Commands">
+            <p>These examples use the public deployment URL. Replace keys, IDs, and tokens with values from your application.</p>
+            <CodeBlock>{`# Health
+curl http://91.208.206.112/api/health
+
+# Initialize app context
+curl -X GET http://91.208.206.112/api/integration/app_context ^
+  -H "x-api-key: <application_api_key>" ^
+  -H "x-api-secret: <application_api_secret>"
+
+# License login with HWID and GPU HWID
+curl -X POST http://91.208.206.112/api/integration/auth/login ^
+  -H "Content-Type: application/json" ^
+  -H "x-api-key: <application_api_key>" ^
+  -H "x-api-secret: <application_api_secret>" ^
+  -d "{\\"credentials\\":{\\"code\\":\\"LICENSE-KEY\\"},\\"hardware_id\\":\\"device-hwid\\",\\"gpu_hardware_id\\":\\"gpu-hwid\\"}"
+
+# Username/password login
+curl -X POST http://91.208.206.112/api/integration/auth/login ^
+  -H "Content-Type: application/json" ^
+  -H "x-api-key: <application_api_key>" ^
+  -H "x-api-secret: <application_api_secret>" ^
+  -d "{\\"credentials\\":{\\"username\\":\\"user\\",\\"password\\":\\"pass\\"},\\"hardware_id\\":\\"device-hwid\\",\\"gpu_hardware_id\\":\\"gpu-hwid\\"}"
+
+# Check authenticated session
+curl -X GET http://91.208.206.112/api/integration/auth/session ^
+  -H "x-api-key: <application_api_key>" ^
+  -H "x-api-secret: <application_api_secret>" ^
+  -H "Authorization: Bearer <session_token>"
+
+# Redeem or upgrade with a license
+curl -X POST http://91.208.206.112/api/integration/activate_license ^
+  -H "Content-Type: application/json" ^
+  -H "x-api-key: <application_api_key>" ^
+  -H "x-api-secret: <application_api_secret>" ^
+  -H "Authorization: Bearer <session_token>" ^
+  -d "{\\"code\\":\\"LICENSE-KEY\\"}"`}</CodeBlock>
+            <CodeBlock>{`# Dashboard/admin login token
+curl -X POST http://91.208.206.112/api/ui/admin/auth/token ^
+  -H "Content-Type: application/x-www-form-urlencoded" ^
+  --data "username=<admin_email>&password=<admin_password>"
+
+# Create a license from a trusted admin session
+curl -X POST http://91.208.206.112/api/ui/admin/applications/<application_id>/licenses ^
+  -H "Content-Type: application/json" ^
+  -H "Authorization: Bearer <dashboard_access_token>" ^
+  -d "{\\"code\\":\\"OPTIONAL-CUSTOM-CODE\\",\\"is_credentials_license\\":true,\\"limited_to_minutes\\":43200,\\"license_type_id\\":\\"<license_type_id>\\"}"
+
+# Reseller login
+curl -X POST http://91.208.206.112/api/reseller/auth/token ^
+  -H "Content-Type: application/json" ^
+  -d "{\\"application_id\\":\\"<application_id>\\",\\"username\\":\\"seller\\",\\"password\\":\\"seller_password\\"}"
+
+# Reseller key generation
+curl -X POST http://91.208.206.112/api/reseller/licenses/generate ^
+  -H "Content-Type: application/json" ^
+  -H "Authorization: Bearer <reseller_token>" ^
+  -d "{\\"license_type_id\\":\\"<license_type_id>\\",\\"count\\":5}"`}</CodeBlock>
           </Section>
 
           <Section id="local-hosting" title="Local Hosting">
@@ -482,14 +649,14 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
                 <HiCommandLine className="h-4 w-4 text-primary-color" />
                 API Base
               </div>
-              <div className="font-mono">http://192.168.4.81:8500/api</div>
+              <div className="font-mono">http://91.208.206.112/api</div>
             </div>
             <div className="mt-3 rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4 text-xs leading-6 text-[rgb(var(--rage-muted))]">
               <div className="mb-2 flex items-center gap-2 font-medium text-[rgb(var(--rage-foreground))]">
                 <HiCodeBracket className="h-4 w-4 text-primary-color" />
                 Dashboard
               </div>
-              <div className="font-mono">http://192.168.4.81:3500</div>
+              <div className="font-mono">http://91.208.206.112</div>
             </div>
           </div>
         </aside>

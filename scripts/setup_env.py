@@ -242,7 +242,7 @@ def main():
             append_env_var("PUBLIC_URL", public_url, env_file_path)
 
         if "DOCS_URL" not in existing_vars:
-            docs_url = f"https://{domain_name}/docs"
+            docs_url = f"https://{domain_name}/documentation"
             append_env_var("DOCS_URL", docs_url, env_file_path)
     elif "PUBLIC_URL" not in existing_vars:
         domain_name = existing_vars["DOMAIN_NAME"]
@@ -254,7 +254,7 @@ def main():
         domain_name = existing_vars.get("DOMAIN_NAME") or prompt_user(
             "Your domain name for the application (e.g., example.com)", required=True
         )
-        docs_url = f"https://{domain_name}/docs"
+        docs_url = f"https://{domain_name}/documentation"
         append_env_var("DOCS_URL", docs_url, env_file_path)
         new_vars_added = True
 

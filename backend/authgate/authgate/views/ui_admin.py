@@ -138,7 +138,7 @@ def check_license_exists_by_code(application_id, code, uow):
     with uow:
         result = uow.session.execute(
             text(
-                "SELECT EXISTS (SELECT 1 FROM license WHERE application_id = :application_id AND code = :code AND is_deleted = false)"
+                "SELECT EXISTS (SELECT 1 FROM license WHERE application_id = :application_id AND code = :code)"
             ),
             dict(application_id=application_id, code=code),
         )

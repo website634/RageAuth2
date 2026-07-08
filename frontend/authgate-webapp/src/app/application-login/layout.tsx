@@ -16,7 +16,7 @@ export default function ApplicationLoginLayout({
       <footer className="mt-10">
         <p className="text-center text-sm">
           Learn more about&nbsp;
-          <Link href={`${DOCS_URL}/sdk`} className="text-primary-color underline-offset-1 hover:underline">
+          <Link href={`${DOCS_URL}#sdk-setup`} className="text-primary-color underline-offset-1 hover:underline">
             integrating your application
           </Link>
           .

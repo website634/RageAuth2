@@ -1,12 +1,14 @@
+from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, HTTPException
 from fastapi.exceptions import RequestValidationError
-from pydantic import BaseModel, PositiveInt
+from pydantic import BaseModel, Field, PositiveInt
 from sqlalchemy import text
 from authgate import views
 from authgate.adapters.background_tasks import create_and_run_task
 from authgate.domain.protection import commands
 from authgate.domain.protection import exceptions as domain_exceptions
+from authgate.domain.protection import license_codes
 from authgate.entrypoints.fastapi import pydantic_models
 from authgate.entrypoints.fastapi.dependencies import (
     Executor,
@@ -22,6 +24,14 @@ LICENSE_ALREADY_ACTIVATED_MESSAGE = "This license has already been activated"
 NO_UPGRADE_POSSIBLE_MESSAGE = (
     "No upgrade possible. User already has a lifetime membership"
 )
+LicenseCodeCharacterSet = Literal[
+    "upper_alnum",
+    "lower_alnum",
+    "letters",
+    "lower_letters",
+    "numbers",
+    "hex",
+]
 
 
 class CreateLicenseRequest(BaseModel):
@@ -47,6 +57,15 @@ class GenerateLicensesInBulkRequest(BaseModel):
     limited_to_minutes: PositiveInt | None
     number_of_licenses: PositiveInt
     license_type_id: UUID | None = None
+    code_prefix: str = Field(default="", max_length=license_codes.LICENSE_CODE_PREFIX_MAX_LENGTH)
+    code_pattern: str = Field(
+        default=license_codes.DEFAULT_LICENSE_CODE_PATTERN,
+        min_length=1,
+        max_length=license_codes.LICENSE_CODE_MAX_LENGTH,
+    )
+    code_character_set: LicenseCodeCharacterSet = (
+        license_codes.DEFAULT_LICENSE_CODE_CHARACTER_SET
+    )
 
 
 class BulkDeleteLicensesRequest(BaseModel):
@@ -121,6 +140,26 @@ def apply_license_type_overrides(
         )
     data.limited_to_minutes = license_type["limited_to_minutes"]
     data.is_credentials_license = license_type["is_credentials_license"]
+
+
+def validate_license_generation_format(data: GenerateLicensesInBulkRequest) -> None:
+    try:
+        license_codes.validate_license_code_generation_options(
+            prefix=data.code_prefix,
+            pattern=data.code_pattern,
+            character_set_name=data.code_character_set,
+            count=data.number_of_licenses,
+        )
+    except ValueError as exc:
+        message = str(exc)
+        field = "code_pattern"
+        if "Prefix" in message or "prefix" in message:
+            field = "code_prefix"
+        elif "character set" in message:
+            field = "code_character_set"
+        elif "Number of licenses" in message:
+            field = "number_of_licenses"
+        raise RequestValidationError([{"loc": ["body", field], "msg": message}])
 
 
 @router.post(
@@ -500,12 +539,16 @@ async def generate_licenses_in_bulk(
     task_repository: TaskRepository,
 ) -> Task:
     apply_license_type_overrides(uow, application_id, data)
+    validate_license_generation_format(data)
     cmd = commands.GenerateLicensesInBulk(
         application_id=application_id,
         is_credentials_license=data.is_credentials_license,
         limited_to_minutes=data.limited_to_minutes,
         number_of_licenses=data.number_of_licenses,
         license_type_id=data.license_type_id,
+        code_prefix=data.code_prefix,
+        code_pattern=data.code_pattern,
+        code_character_set=data.code_character_set,
     )
 
     task = create_and_run_task(cmd, task_backend, task_repository)

@@ -1,4 +1,3 @@
-import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -13,6 +12,7 @@ from sqlalchemy import text
 from authgate.config import SECRET_KEY
 from authgate.domain.protection import commands
 from authgate.domain.protection import exceptions as protection_exceptions
+from authgate.domain.protection import license_codes
 from authgate.entrypoints.fastapi.dependencies import (
     Executor,
     PasswordHasher,
@@ -22,7 +22,7 @@ from authgate.service_layer import exceptions as service_exceptions
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 12
-LICENSE_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+RESELLER_LICENSE_CODE_PATTERN = "XXXXXXXXXXXXXXXXXXXXXXXX"
 
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
@@ -73,10 +73,6 @@ class SellerSettingsPublic(BaseModel):
     allow_add_time: bool
     allow_view_user_hwid: bool
     allow_view_user_ips: bool
-
-
-def _make_license_code() -> str:
-    return "".join(secrets.choice(LICENSE_CODE_ALPHABET) for _ in range(24))
 
 
 def _create_access_token(reseller_id: UUID, application_id: UUID) -> tuple[str, int]:
@@ -547,13 +543,26 @@ async def generate_licenses(
                     detail="Insufficient reseller balance",
                 )
 
-        codes: list[str] = []
-        seen_codes: set[str] = set()
-        while len(codes) < data.count:
-            code = _make_license_code()
-            if code not in seen_codes:
-                seen_codes.add(code)
-                codes.append(code)
+        existing_codes = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT code
+                    FROM license
+                    WHERE application_id = :application_id
+                    """
+                ),
+                {"application_id": claims.application_id},
+            )
+            .scalars()
+            .all()
+        )
+        codes = license_codes.make_unique_license_codes(
+            count=data.count,
+            existing_codes=existing_codes,
+            pattern=RESELLER_LICENSE_CODE_PATTERN,
+            character_set_name="upper_alnum",
+        )
 
         rows = [
             {

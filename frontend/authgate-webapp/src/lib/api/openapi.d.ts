@@ -339,6 +339,16 @@ export interface components {
       is_credentials_license: boolean;
       limited_to_minutes: number | null;
       number_of_licenses: number;
+      license_type_id?: string | null;
+      code_prefix?: string;
+      code_pattern?: string;
+      code_character_set?:
+        | "upper_alnum"
+        | "lower_alnum"
+        | "letters"
+        | "lower_letters"
+        | "numbers"
+        | "hex";
     };
     HTTPExceptionResponse: {
       detail: string;

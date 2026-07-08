@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID
 from authgate.domain.commands import Command
-from authgate.domain.protection import model
+from authgate.domain.protection import license_codes, model
 
 
 @dataclass
@@ -91,6 +91,9 @@ class GenerateLicensesInBulk(Command):
     limited_to_minutes: int | None
     number_of_licenses: int
     license_type_id: UUID | None = None
+    code_prefix: str = ""
+    code_pattern: str = license_codes.DEFAULT_LICENSE_CODE_PATTERN
+    code_character_set: str = license_codes.DEFAULT_LICENSE_CODE_CHARACTER_SET
 
 
 @dataclass
