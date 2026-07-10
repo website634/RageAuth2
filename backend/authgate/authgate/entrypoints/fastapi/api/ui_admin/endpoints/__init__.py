@@ -3,6 +3,7 @@ from . import (
     analytics,
     application,
     ban,
+    discord_bot,
     file,
     license,
     license_type,

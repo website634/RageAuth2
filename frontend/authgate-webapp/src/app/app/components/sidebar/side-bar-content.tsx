@@ -93,6 +93,9 @@ export function SideBarContent({
     items: [{
       name: "Update & Loader",
       link: "/app/admin/update-loader"
+    }, {
+      name: "Discord Bot",
+      link: "/app/admin/discord-bot"
     }]
   }, {
     icon: HiAdjustmentsHorizontal,

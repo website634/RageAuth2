@@ -204,6 +204,7 @@ int main(int argc, char** argv) {
         config.max_response_bytes = 256 * 1024;
         config.auto_presence_heartbeat = true;
         config.presence_heartbeat_seconds = 20;
+        config.require_encrypted_responses = true;
         rageauth_loader_gateway::Client client(std::move(config));
 
         const auto loader_status = client.check_loader_status();

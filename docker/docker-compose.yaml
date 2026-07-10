@@ -31,6 +31,15 @@ x-authgate-backend-common: &authgate-backend-common
     WEBHOOK_REQUIRE_HTTPS: "true"
     ALLOW_PASSWORD_RESET_TOKEN_RESPONSE: "false"
     SESSION_PRESENCE_TIMEOUT_SECONDS: ${SESSION_PRESENCE_TIMEOUT_SECONDS:-75}
+    DISCORD_BOT_ENABLED: ${DISCORD_BOT_ENABLED:-false}
+    DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-}
+    DISCORD_BOT_SIGNING_KEY: ${DISCORD_BOT_SIGNING_KEY:-}
+    DISCORD_BOT_APPROVAL_BASE_URL: ${DISCORD_BOT_APPROVAL_BASE_URL:-${PUBLIC_URL}/app/admin/discord-bot}
+    DISCORD_BOT_CHALLENGE_TTL_SECONDS: ${DISCORD_BOT_CHALLENGE_TTL_SECONDS:-300}
+    DISCORD_BOT_SESSION_TTL_SECONDS: ${DISCORD_BOT_SESSION_TTL_SECONDS:-3600}
+    DISCORD_BOT_SIGNATURE_WINDOW_SECONDS: ${DISCORD_BOT_SIGNATURE_WINDOW_SECONDS:-30}
+    DISCORD_BOT_RATE_LIMIT_PER_MINUTE: ${DISCORD_BOT_RATE_LIMIT_PER_MINUTE:-300}
+    DISCORD_BOT_MAX_KEYS_PER_COMMAND: ${DISCORD_BOT_MAX_KEYS_PER_COMMAND:-25}
 
 services:
   postgres:
@@ -205,6 +214,45 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  discord-bot:
+    profiles: ["discord"]
+    build:
+      context: ../backend/discord-bot
+      dockerfile: Dockerfile
+    restart: always
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      authgate-backend:
+        condition: service_healthy
+    environment:
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      DISCORD_APPLICATION_ID: ${DISCORD_APPLICATION_ID}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID}
+      DISCORD_ADMIN_ROLE_IDS: ${DISCORD_ADMIN_ROLE_IDS:-}
+      RAGEAUTH_DISCORD_BOT_URL: http://authgate-backend:8000/bot
+      RAGEAUTH_HOST_HEADER: ${DOMAIN_NAME}
+      DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN}
+      DISCORD_BOT_SIGNING_KEY: ${DISCORD_BOT_SIGNING_KEY}
+      DISCORD_BOT_REQUEST_TIMEOUT_MS: ${DISCORD_BOT_REQUEST_TIMEOUT_MS:-8000}
+      DISCORD_BOT_HEALTH_PORT: 3000
+    networks:
+      - authgate-network
+    healthcheck:
+      test:
+        ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+    stop_grace_period: 10s
 
   authgate-init:
     <<: *authgate-backend-common

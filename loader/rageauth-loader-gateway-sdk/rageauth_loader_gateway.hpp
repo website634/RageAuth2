@@ -44,6 +44,7 @@ struct Config {
     size_t max_response_bytes = 256 * 1024;
     bool auto_presence_heartbeat = true;
     long presence_heartbeat_seconds = 20;
+    bool require_encrypted_responses = true;
 };
 
 struct LoginResult {
@@ -471,8 +472,16 @@ private:
             }
         }
 
-        if (!bearer_token.empty() && is_encrypted_envelope(parsed)) {
-            parsed = decrypt_session_payload(path, parsed, bearer_token, "response");
+        if (!bearer_token.empty()) {
+            if (is_encrypted_envelope(parsed)) {
+                parsed = decrypt_session_payload(path, parsed, bearer_token, "response");
+            } else if (config_.require_encrypted_responses && status >= 200 && status < 300) {
+                throw GatewayError(
+                    status,
+                    "Gateway returned an unencrypted authenticated response",
+                    "session_payload_missing"
+                );
+            }
         }
 
         if (status < 200 || status >= 300) {

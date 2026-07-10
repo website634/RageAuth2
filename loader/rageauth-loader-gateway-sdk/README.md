@@ -1,169 +1,175 @@
 # RageAuth Loader Gateway C++ SDK
 
-This SDK is for loaders that authenticate with a license key through the secure
-gateway. It does not contain RageAuth API keys, API secrets, admin keys, request
-signing keys, response signing keys, database credentials, or encryption keys.
+This is the Windows C++17 client for license-only authentication through the
+RageAuth loader gateway. The loader sends a license key plus stable machine and
+GPU identifiers. A successful login creates a short-lived, device-bound session.
 
-## Values to give the loader developer
+The package is production-oriented, but no desktop binary can be made
+uncrackable. Keep final authorization and valuable operations on the server.
+Read `SECURITY.md` before releasing a loader.
 
-Give the developer only these values:
+## Files
+
+```text
+rageauth_loader_gateway.hpp  Header-only SDK
+example.cpp                  Complete Windows integration example
+CMakeLists.txt               Hardened Release build
+vcpkg.json                   Official dependency manifest
+SECURITY.md                  Threat boundary and release checklist
+```
+
+## Values for the loader developer
 
 ```text
 Gateway URL: https://api.ragebyte.xyz/loader-gateway
-Loader version: 1.0.0
-TLS public key pin: optional, only if you intentionally enable certificate/public-key pinning
-Loader manifest signing key: optional, only if you enable SDK verification of loader status manifests
+Loader protocol version: 1.0.0
+TLS SPKI pin: optional; supply it only with a tested pin-rotation process
 ```
 
-Do not give the developer:
+Do not give a loader developer or embed in the binary:
 
 ```text
-RageAuth API key
-RageAuth API secret
-Files encryption key
-Request signing key
-Response signing key
+RageAuth API key or API secret
 Admin API key
+Request or response signing key
+Files encryption key
 Database credentials
-Backend session secret
-Session encryption key
+Backend session/encryption secrets
+Gateway trusted-client credentials
 ```
 
-Those secrets stay in the Docker `.env` on the server and are used only by the
-gateway.
+Those values remain in the production server environment. The SDK does not need
+them.
 
-`Loader manifest signing key` is not an admin/API secret. It only lets the SDK
-verify that the loader status/update manifest was signed by your gateway. Keep
-real RageAuth and gateway admin secrets on the backend only.
+## Requirements
 
-## Dependencies
+- Windows 10/11 x64
+- Visual Studio Build Tools with Desktop development with C++
+- CMake 3.24 or newer
+- C++17
+- official libcurl with TLS support
+- official nlohmann/json
+- vcpkg is recommended
 
-- C++17 or newer
-- libcurl with TLS support
-- nlohmann/json
+The cryptographic implementation in this release uses Windows CNG. Non-Windows
+builds intentionally fail at runtime and are not production-supported.
 
-## Example build
+## Production build
 
-```bash
-g++ -std=c++17 example.cpp -o rageauth-loader -lcurl
+Set `VCPKG_ROOT` to a vcpkg checkout, then run from this directory:
+
+```powershell
+cmake -S . -B build `
+  -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+  -DVCPKG_TARGET_TRIPLET=x64-windows-static
+cmake --build build --config Release
 ```
 
-For MSVC, link against libcurl and make sure `nlohmann/json.hpp` is available in
-your include path.
+To enable TLS SPKI pinning for a release:
 
-## Minimal usage
+```powershell
+cmake -S . -B build `
+  -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+  -DVCPKG_TARGET_TRIPLET=x64-windows-static `
+  -DRAGEAUTH_TLS_SPKI_PIN="sha256//BASE64_SPKI_HASH"
+cmake --build build --config Release
+```
+
+An incorrect or expired pin fails closed with `tls_pin_mismatch`. Standard CA
+and hostname validation remains enabled even when no pin is configured. Do not
+enable pinning without a backup-pin and certificate rotation procedure.
+
+## Integration
+
+Prefer named configuration assignments so future SDK fields do not silently
+change aggregate-initializer behavior:
 
 ```cpp
-#include "rageauth_loader_gateway.hpp"
+rageauth_loader_gateway::Config config{};
+config.gateway_url = "https://api.ragebyte.xyz/loader-gateway";
+config.loader_version = "1.0.0";
+config.timeout_seconds = 15;
+config.allow_insecure_http = false;
+config.auto_rotate_session = true;
+config.session_rotation_window_seconds = 60;
+config.auto_presence_heartbeat = true;
+config.presence_heartbeat_seconds = 20;
+config.require_encrypted_responses = true;
 
-rageauth_loader_gateway::Client client({
-    "https://api.ragebyte.xyz/loader-gateway",
-    "1.0.0",
-    "",       // TLS public key pin, for example sha256//base64-pin
-    15,
-    "",       // Optional loader manifest signing key
-    60,       // Rotate gateway session this many seconds before expiry
-    false,    // Require TLS public key pin
-    false,    // Allow non-HTTPS outside localhost
-    true,     // Auto-rotate short-lived sessions
-    256 * 1024, // Maximum response size
-    true,     // Send managed presence heartbeats
-    20,       // Heartbeat interval in seconds
-});
-
+rageauth_loader_gateway::Client client(std::move(config));
 rageauth_loader_gateway::HardwareIds hardware{
-    "stable-machine-hwid",
-    "stable-gpu-hwid",
+    stable_machine_hwid,
+    stable_gpu_hwid,
 };
 
-auto login = client.login("rage-x-x-x", hardware);
-auto presence = client.heartbeat(hardware); // Optional immediate check
+auto login = client.login(license, hardware);
 auto session = client.check_session(hardware);
-auto result = client.protected_action(hardware);
+client.protected_action(hardware);
+
+// Start protected functionality only after the server checks above pass.
+
 client.logout(hardware);
 ```
 
-To require TLS public key pinning:
+`example.cpp` includes Windows machine/GPU fingerprint generation, hidden license
+input, license-memory clearing, error mapping, encrypted-response enforcement,
+protected-action authorization, and best-effort logout on failures.
 
-```cpp
-rageauth_loader_gateway::Client client({
-    "https://api.ragebyte.xyz/loader-gateway",
-    "1.0.0",
-    "sha256//base64-public-key-pin",
-    15,
-    "loader-manifest-signing-key",
-    60,
-    true,
-    false,
-    true,
-});
-```
+Do not change the HWID algorithms after release without deliberately resetting
+existing bindings. Hardware IDs are binding signals, not secrets, and must not
+replace server-side authorization.
 
-`login()` checks the gateway loader status before sending the license. If the
-admin panel puts the loader in update mode, the SDK throws
-`loader_update_required`. Use `error.title()` and `error.server_message()` for
-the message box shown to the user, then close the loader.
+## Protocol security
 
-If `loader_manifest_signing_key` is set, the SDK verifies the loader status
-manifest before accepting online/update status. If the signature is missing or
-invalid, it throws `loader_manifest_signature_missing` or
-`loader_manifest_signature_invalid`.
+`login()` checks loader status before transmitting the license. If the panel puts
+the loader into update mode, it throws `loader_update_required` with the admin's
+custom title and message.
 
-After login the gateway returns a short-lived session token and a separate
-session proof key. The SDK keeps both in memory, encrypts every authenticated
-request body with AES-256-GCM, and signs the encrypted envelope with:
+After login, the gateway returns a short-lived session token and a separate
+proof key. Both remain private inside `Client`. Each authenticated request:
 
-```text
-x-session-payload
-x-session-timestamp
-x-session-nonce
-x-session-signature
-```
+1. Encrypts the JSON body with AES-256-GCM.
+2. Binds encryption to the HTTP method, path, direction, and session.
+3. Adds a recent timestamp and cryptographically random one-time nonce.
+4. Signs the encrypted envelope with the session proof key.
+5. Includes machine HWID, GPU HWID, and loader version in binding checks.
 
-The nonce is accepted once, the timestamp must be recent, and the signature is
-bound to the encrypted request body and session token. The gateway encrypts
-successful authenticated responses back to the SDK. A copied request, visible
-JSON body, or session token without the proof key will be rejected.
+Successful authenticated responses must also be AES-256-GCM envelopes. The SDK
+rejects a plaintext success as `session_payload_missing`, preventing response
+encryption downgrade.
 
-The SDK also rotates the temporary gateway session automatically when it is near
-expiry. Rotation is an encrypted and signed `/auth/rotate` request that returns
-a new session token and proof key, then the gateway revokes the old token.
+The gateway accepts each nonce once and rejects stale timestamps, altered
+payloads, copied requests, wrong devices, revoked sessions, and invalid loader
+versions. Automatic session rotation replaces and revokes temporary credentials
+before expiry.
 
-After a successful login, the SDK starts a managed presence heartbeat every 20
-seconds by default. Heartbeats use `/presence/heartbeat` with the same encrypted
-body, one-time nonce, session proof, machine HWID, GPU HWID, and loader-version
-binding as other authenticated calls. The backend alone determines whether a
-session is online. Explicit logout marks it offline immediately; a crash or lost
-network connection becomes offline after the server presence timeout (75
-seconds by default). Set `auto_presence_heartbeat` to `false` only when the host
-application calls `heartbeat(hardware)` itself on a reliable schedule.
+Managed presence heartbeats run every 20 seconds by default. Explicit logout
+marks the session offline immediately. A crash or lost network connection ages
+offline after the server timeout, currently 75 seconds.
 
-## Authentication error handling
+## Error handling
 
-`Client` throws `rageauth_loader_gateway::GatewayError` for rejected requests.
-Use `error.code()` for application logic and `error.what()` only for display or
-logs.
+Catch `rageauth_loader_gateway::GatewayError` and branch on `error.code()`:
 
 ```cpp
 try {
-    auto login = client.login(license, hardware);
-    auto session = client.check_session(hardware);
+    client.login(license, hardware);
 } catch (const rageauth_loader_gateway::GatewayError& error) {
     if (error.code() == "license_not_found") {
-        // License does not exist or cannot be used for this app.
+        // Unknown key.
+    } else if (error.code() == "license_inactive_or_banned") {
+        // Expired, disabled, or banned key.
     } else if (error.code() == "hwid_mismatch") {
-        // Machine HWID does not match the bound device.
+        // Machine binding mismatch.
     } else if (error.code() == "gpu_hwid_mismatch") {
-        // GPU HWID does not match the gateway session binding.
-    } else if (error.code() == "session_expired") {
-        // Ask the user to sign in with the license again.
+        // GPU binding mismatch.
     } else if (error.code() == "loader_update_required") {
-        // Show error.title() / error.server_message(), then close the loader.
+        // Display error.title()/error.server_message(), then close.
     }
 }
 ```
 
-Common gateway codes:
+Common codes:
 
 ```text
 license_not_found
@@ -189,23 +195,11 @@ tls_pin_mismatch
 network_error
 ```
 
-## Security rules for the loader
+## Loader-status signatures
 
-- Keep the gateway session token in memory only.
-- Keep the session proof key in memory only.
-- Keep `LOADER_GATEWAY_REQUIRE_ENCRYPTED_PAYLOADS=true` in production.
-- Send both the machine HWID and GPU HWID. The gateway rejects missing device identifiers.
-- Do not copy `Client` instances or expose gateway session/proof material to application code.
-- Use HTTPS only.
-- Enable TLS public-key pinning when the deployment certificate lifecycle is
-  stable enough for your release process.
-- Keep automatic session rotation enabled.
-- Keep automatic presence heartbeat enabled, or call `heartbeat()` every 10-60 seconds.
-- Configure loader manifest verification when you can safely distribute the
-  manifest verification key to the loader developer.
-- Do not trust loader-side checks for paid features; call gateway protected
-  endpoints before sensitive server-side actions.
-- Do not log license keys, session tokens, HWIDs, or gateway responses containing
-  user identifiers.
-- Treat `loader_update_required` as fail-closed: show the configured message and
-  stop the loader process.
+`Config::loader_manifest_signing_key` supports the current HMAC-SHA-256 status
+manifest. Never reuse an API or backend secret for this field. Because a local
+HMAC key can be recovered from a desktop binary, treat this feature as defense
+in depth only. Authenticode-sign releases and use HTTPS/TLS pinning for the
+current production design; use asymmetric signatures for publisher-grade update
+manifest verification.

@@ -9,6 +9,7 @@ from authgate.adapters.unit_of_work import SqlAlchemyUnitOfWorkFactory
 from authgate.domain.protection.interfaces import FileCrypto, FileStorage
 from authgate.entrypoints.fastapi import dependencies
 from authgate.entrypoints.fastapi.api.admin import create_app as create_admin_app
+from authgate.entrypoints.fastapi.api.discord_bot import create_app as create_discord_bot_app
 from authgate.entrypoints.fastapi.api.integration import (
     create_app as create_integration_app,
 )
@@ -116,6 +117,14 @@ def app_factory(
     admin_app.dependency_overrides[dependencies._file_crypto] = lambda: file_crypto
     admin_app.dependency_overrides[dependencies._file_storage] = lambda: file_storage
     app.mount("/admin", admin_app, "Admin API")
+
+    discord_bot_app = create_discord_bot_app()
+    setup_exception_handlers(discord_bot_app)
+    discord_bot_app.dependency_overrides[dependencies._executor] = lambda: executor
+    discord_bot_app.dependency_overrides[dependencies._sql_alchemy_unit_of_work] = (
+        lambda: uow_factory()
+    )
+    app.mount("/bot", discord_bot_app, "Discord Bot Internal API")
 
     if start_mappers:
         orm.start_mappers()

@@ -21,6 +21,8 @@ Authenticated request bodies are AES-256-GCM encrypted and signed with a
 short-lived session proof key. Session/proof secrets remain private inside the
 SDK client and are cleared when replaced or destroyed. A managed heartbeat keeps
 the server-authoritative online status current and logout marks it offline.
+Successful authenticated responses are required to use encrypted envelopes;
+plaintext success responses fail closed.
 
 ## Build
 

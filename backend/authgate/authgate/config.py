@@ -49,6 +49,28 @@ SESSION_PRESENCE_TIMEOUT_SECONDS = int(
     os.environ.get("SESSION_PRESENCE_TIMEOUT_SECONDS", "75")
 )
 
+DISCORD_BOT_ENABLED = os.environ.get("DISCORD_BOT_ENABLED", "false").lower() == "true"
+DISCORD_BOT_SERVICE_TOKEN = os.environ.get("DISCORD_BOT_SERVICE_TOKEN", "")
+DISCORD_BOT_SIGNING_KEY = os.environ.get("DISCORD_BOT_SIGNING_KEY", "")
+DISCORD_BOT_APPROVAL_BASE_URL = os.environ.get(
+    "DISCORD_BOT_APPROVAL_BASE_URL", "http://localhost:3000/app/admin/discord-bot"
+).rstrip("/")
+DISCORD_BOT_CHALLENGE_TTL_SECONDS = int(
+    os.environ.get("DISCORD_BOT_CHALLENGE_TTL_SECONDS", "300")
+)
+DISCORD_BOT_SESSION_TTL_SECONDS = int(
+    os.environ.get("DISCORD_BOT_SESSION_TTL_SECONDS", "3600")
+)
+DISCORD_BOT_SIGNATURE_WINDOW_SECONDS = int(
+    os.environ.get("DISCORD_BOT_SIGNATURE_WINDOW_SECONDS", "30")
+)
+DISCORD_BOT_RATE_LIMIT_PER_MINUTE = int(
+    os.environ.get("DISCORD_BOT_RATE_LIMIT_PER_MINUTE", "300")
+)
+DISCORD_BOT_MAX_KEYS_PER_COMMAND = int(
+    os.environ.get("DISCORD_BOT_MAX_KEYS_PER_COMMAND", "25")
+)
+
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "*").split(",")
@@ -135,3 +157,26 @@ def validate_security_config():
             "SESSION_PRESENCE_TIMEOUT_SECONDS must be between 15 seconds and "
             "SESSION_EXPIRY_SECONDS"
         )
+
+    if DISCORD_BOT_ENABLED:
+        discord_secret_errors = []
+        if len(DISCORD_BOT_SERVICE_TOKEN) < 32:
+            discord_secret_errors.append("DISCORD_BOT_SERVICE_TOKEN")
+        if len(DISCORD_BOT_SIGNING_KEY) < 32:
+            discord_secret_errors.append("DISCORD_BOT_SIGNING_KEY")
+        if not DISCORD_BOT_APPROVAL_BASE_URL.startswith("https://"):
+            discord_secret_errors.append("DISCORD_BOT_APPROVAL_BASE_URL")
+        if discord_secret_errors:
+            raise RuntimeError(
+                "Invalid Discord bot security configuration: "
+                + ", ".join(discord_secret_errors)
+            )
+
+    if not 60 <= DISCORD_BOT_CHALLENGE_TTL_SECONDS <= 900:
+        raise RuntimeError("DISCORD_BOT_CHALLENGE_TTL_SECONDS must be between 60 and 900")
+    if not 300 <= DISCORD_BOT_SESSION_TTL_SECONDS <= 86400:
+        raise RuntimeError("DISCORD_BOT_SESSION_TTL_SECONDS must be between 300 and 86400")
+    if not 10 <= DISCORD_BOT_SIGNATURE_WINDOW_SECONDS <= 120:
+        raise RuntimeError("DISCORD_BOT_SIGNATURE_WINDOW_SECONDS must be between 10 and 120")
+    if not 1 <= DISCORD_BOT_MAX_KEYS_PER_COMMAND <= 100:
+        raise RuntimeError("DISCORD_BOT_MAX_KEYS_PER_COMMAND must be between 1 and 100")
