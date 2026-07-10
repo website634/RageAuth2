@@ -1,10 +1,11 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { allowedLoaderVersions } from "../config/env.js";
 import { loginHwidRateLimit, loginIpRateLimit } from "../middleware/rateLimit.js";
 import { sessionProofFailureCode, verifySessionProof } from "../middleware/sessionProof.js";
 import type { LoaderStatusService } from "../services/loaderStatus.service.js";
 import { isLoaderInUpdateMode, loaderUpdatePayload } from "../services/loaderStatus.service.js";
 import type { RageAuthService } from "../services/rageauth.service.js";
+import type { SecurityEventService } from "../services/securityEvent.service.js";
 import type { SessionService, SessionValidationFailure } from "../services/session.service.js";
 import { AppError, getClientIp } from "../utils/errors.js";
 import { decryptSessionRequestBody, sendEncryptedSessionJson } from "../utils/secureEnvelope.js";
@@ -14,10 +15,11 @@ export function authRoutes(deps: {
   rageAuthService: RageAuthService;
   sessionService: SessionService;
   loaderStatusService: LoaderStatusService;
+  securityEventService: SecurityEventService;
 }) {
   const router = Router();
 
-  router.post("/login", loginIpRateLimit, loginHwidRateLimit(), async (req, res, next) => {
+  router.post("/login", loginIpRateLimit(deps.securityEventService), loginHwidRateLimit(deps.securityEventService), async (req, res, next) => {
     try {
       const input = loginSchema.parse(req.body);
       if (!allowedLoaderVersions.has(input.loader_version)) {
@@ -26,6 +28,12 @@ export function authRoutes(deps: {
 
       const loaderStatus = await deps.loaderStatusService.getStatus();
       if (isLoaderInUpdateMode(loaderStatus)) {
+        deps.securityEventService.recordFromRequest(req, {
+          type: "loader_update_block",
+          severity: "info",
+          code: "loader_update_required",
+          message: "Login blocked by loader update mode."
+        });
         res.status(423).json(loaderUpdatePayload(loaderStatus));
         return;
       }
@@ -49,9 +57,11 @@ export function authRoutes(deps: {
         success: true,
         session: backendSession.rawToken,
         proof_key: backendSession.proofKey,
-        expires_in: backendSession.expiresIn
+        expires_in: backendSession.expiresIn,
+        expires_at: backendSession.session.expiresAt.toISOString()
       });
     } catch (error) {
+      recordAppError(deps.securityEventService, req, error, "login_rejected");
       next(error);
     }
   });
@@ -77,15 +87,26 @@ export function authRoutes(deps: {
         rawToken: match[1]
       });
       if (!proof.ok) {
+        deps.securityEventService.recordFromRequest(req, {
+          type: "session_rejected",
+          code: sessionProofFailureCode(proof.failure),
+          message: "Session proof validation failed.",
+          sessionToken: match[1]
+        });
         throw new AppError(401, "Invalid license or session.", sessionProofFailureCode(proof.failure));
       }
 
-      req.body = decryptSessionRequestBody({
-        req,
-        sessionService: deps.sessionService,
-        session,
-        rawToken: match[1]
-      });
+      try {
+        req.body = decryptSessionRequestBody({
+          req,
+          sessionService: deps.sessionService,
+          session,
+          rawToken: match[1]
+        });
+      } catch (error) {
+        recordAppError(deps.securityEventService, req, error, "payload_rejected", match[1]);
+        throw error;
+      }
 
       const input = loginSchema
         .pick({
@@ -101,11 +122,27 @@ export function authRoutes(deps: {
         loaderVersion: input.loader_version
       });
       if (!binding.session) {
+        deps.securityEventService.recordFromRequest(req, {
+          type: "session_rejected",
+          code: sessionFailureCode(binding.failure),
+          message: "Session binding validation failed.",
+          hardwareId: input.hardware_id,
+          gpuHardwareId: input.gpu_hardware_id,
+          loaderVersion: input.loader_version,
+          sessionToken: match[1]
+        });
         throw new AppError(401, "Invalid license or session.", sessionFailureCode(binding.failure));
       }
 
       const loaderStatus = await deps.loaderStatusService.getStatus();
       if (isLoaderInUpdateMode(loaderStatus)) {
+        deps.securityEventService.recordFromRequest(req, {
+          type: "loader_update_block",
+          severity: "info",
+          code: "loader_update_required",
+          message: "Session check blocked by loader update mode.",
+          sessionToken: match[1]
+        });
         sendEncryptedSessionJson({
           req,
           res,
@@ -128,17 +165,137 @@ export function authRoutes(deps: {
         session,
         rawToken: match[1],
         body: {
-        success: true,
-        user_id: session.rageAuthUserId,
-        expires_at: session.expiresAt.toISOString(),
-        membership: {
-          is_active: membership.isActive,
-          is_lifetime: membership.isLifetime,
-          active_until: membership.activeUntil,
-          remaining_seconds: membership.remainingSeconds
-        }
+          success: true,
+          user_id: session.rageAuthUserId,
+          expires_at: session.expiresAt.toISOString(),
+          membership: {
+            is_active: membership.isActive,
+            is_lifetime: membership.isLifetime,
+            active_until: membership.activeUntil,
+            remaining_seconds: membership.remainingSeconds
+          }
         }
       });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/rotate", async (req, res, next) => {
+    try {
+      const authorization = req.header("authorization") ?? "";
+      const match = authorization.match(/^Bearer ([A-Za-z0-9_-]+)$/);
+      if (!match) {
+        throw new AppError(401, "Invalid license or session.", "session_missing");
+      }
+
+      const tokenValidation = await deps.sessionService.validateSessionTokenDetailed(match[1]);
+      if (!tokenValidation.session) {
+        throw new AppError(401, "Invalid license or session.", sessionFailureCode(tokenValidation.failure));
+      }
+
+      const session = tokenValidation.session;
+      const proof = await verifySessionProof({
+        req,
+        sessionService: deps.sessionService,
+        session,
+        rawToken: match[1]
+      });
+      if (!proof.ok) {
+        deps.securityEventService.recordFromRequest(req, {
+          type: "session_rejected",
+          code: sessionProofFailureCode(proof.failure),
+          message: "Session rotation proof validation failed.",
+          sessionToken: match[1]
+        });
+        throw new AppError(401, "Invalid license or session.", sessionProofFailureCode(proof.failure));
+      }
+
+      try {
+        req.body = decryptSessionRequestBody({
+          req,
+          sessionService: deps.sessionService,
+          session,
+          rawToken: match[1]
+        });
+      } catch (error) {
+        recordAppError(deps.securityEventService, req, error, "payload_rejected", match[1]);
+        throw error;
+      }
+
+      const input = loginSchema
+        .pick({
+          hardware_id: true,
+          gpu_hardware_id: true,
+          loader_version: true
+        })
+        .parse(req.body);
+
+      const binding = deps.sessionService.validateSessionBindingDetailed(session, {
+        hardwareId: input.hardware_id,
+        gpuHardwareId: input.gpu_hardware_id,
+        loaderVersion: input.loader_version
+      });
+      if (!binding.session) {
+        deps.securityEventService.recordFromRequest(req, {
+          type: "session_rejected",
+          code: sessionFailureCode(binding.failure),
+          message: "Session rotation binding validation failed.",
+          hardwareId: input.hardware_id,
+          gpuHardwareId: input.gpu_hardware_id,
+          loaderVersion: input.loader_version,
+          sessionToken: match[1]
+        });
+        throw new AppError(401, "Invalid license or session.", sessionFailureCode(binding.failure));
+      }
+
+      const loaderStatus = await deps.loaderStatusService.getStatus();
+      if (isLoaderInUpdateMode(loaderStatus)) {
+        deps.securityEventService.recordFromRequest(req, {
+          type: "loader_update_block",
+          severity: "info",
+          code: "loader_update_required",
+          message: "Session rotation blocked by loader update mode.",
+          sessionToken: match[1]
+        });
+        sendEncryptedSessionJson({
+          req,
+          res,
+          sessionService: deps.sessionService,
+          session,
+          rawToken: match[1],
+          body: loaderUpdatePayload(loaderStatus),
+          statusCode: 423
+        });
+        return;
+      }
+
+      const rageAuthToken = deps.sessionService.getRageAuthSessionToken(session);
+      await deps.rageAuthService.assertSessionAllowed(rageAuthToken);
+      const rotated = await deps.sessionService.createSession({
+        rageAuthUserId: session.rageAuthUserId,
+        hardwareId: input.hardware_id,
+        gpuHardwareId: input.gpu_hardware_id,
+        rageAuthSessionToken: rageAuthToken,
+        loaderVersion: input.loader_version,
+        ipAddress: getClientIp(req)
+      });
+
+      sendEncryptedSessionJson({
+        req,
+        res,
+        sessionService: deps.sessionService,
+        session,
+        rawToken: match[1],
+        body: {
+          success: true,
+          session: rotated.rawToken,
+          proof_key: rotated.proofKey,
+          expires_in: rotated.expiresIn,
+          expires_at: rotated.session.expiresAt.toISOString()
+        }
+      });
+      await deps.sessionService.revoke(match[1]);
     } catch (error) {
       next(error);
     }
@@ -161,15 +318,26 @@ export function authRoutes(deps: {
           rawToken: match[1]
         });
         if (!proof.ok) {
+          deps.securityEventService.recordFromRequest(req, {
+            type: "session_rejected",
+            code: sessionProofFailureCode(proof.failure),
+            message: "Logout proof validation failed.",
+            sessionToken: match[1]
+          });
           throw new AppError(401, "Invalid license or session.", sessionProofFailureCode(proof.failure));
         }
 
-        req.body = decryptSessionRequestBody({
-          req,
-          sessionService: deps.sessionService,
-          session: tokenValidation.session,
-          rawToken: match[1]
-        });
+        try {
+          req.body = decryptSessionRequestBody({
+            req,
+            sessionService: deps.sessionService,
+            session: tokenValidation.session,
+            rawToken: match[1]
+          });
+        } catch (error) {
+          recordAppError(deps.securityEventService, req, error, "payload_rejected", match[1]);
+          throw error;
+        }
 
         const input = loginSchema
           .pick({
@@ -185,6 +353,15 @@ export function authRoutes(deps: {
           loaderVersion: input.loader_version
         });
         if (!binding.session) {
+          deps.securityEventService.recordFromRequest(req, {
+            type: "session_rejected",
+            code: sessionFailureCode(binding.failure),
+            message: "Logout binding validation failed.",
+            hardwareId: input.hardware_id,
+            gpuHardwareId: input.gpu_hardware_id,
+            loaderVersion: input.loader_version,
+            sessionToken: match[1]
+          });
           throw new AppError(401, "Invalid license or session.", sessionFailureCode(binding.failure));
         }
 
@@ -224,4 +401,26 @@ function sessionFailureCode(failure: SessionValidationFailure): string {
     default:
       return "session_invalid";
   }
+}
+
+function recordAppError(
+  securityEvents: SecurityEventService,
+  req: Request,
+  error: unknown,
+  type: "login_rejected" | "payload_rejected" | "session_rejected",
+  sessionToken?: string
+): void {
+  if (!(error instanceof AppError) || !error.publicCode) {
+    return;
+  }
+
+  securityEvents.recordFromRequest(req, {
+    type,
+    code: error.publicCode,
+    message: error.publicMessage,
+    hardwareId: typeof req.body?.hardware_id === "string" ? req.body.hardware_id : undefined,
+    gpuHardwareId: typeof req.body?.gpu_hardware_id === "string" ? req.body.gpu_hardware_id : undefined,
+    loaderVersion: typeof req.body?.loader_version === "string" ? req.body.loader_version : undefined,
+    sessionToken
+  });
 }

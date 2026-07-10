@@ -1,7 +1,7 @@
 import { createClient, type RedisClientType } from "redis";
-import { env } from "../config/env.js";
+import { env, loaderManifestSigningKey } from "../config/env.js";
 import type { LoaderStatusRecord, LoaderOperationalStatus } from "../types/loaderStatus.js";
-import { randomToken } from "../utils/crypto.js";
+import { hmacSha256Base64Url, randomToken } from "../utils/crypto.js";
 
 const STATUS_KEY = "rageauth:loader-gateway:loader-status";
 
@@ -78,7 +78,31 @@ export function isLoaderInUpdateMode(status: LoaderStatusRecord): boolean {
 }
 
 export function publicLoaderStatus(status: LoaderStatusRecord) {
+  const manifest = publicLoaderManifest(status);
   return {
+    status: status.status,
+    title: status.title,
+    message: status.message,
+    revision: status.revision,
+    updated_at: status.updatedAt.toISOString(),
+    manifest,
+    manifest_signature: signLoaderManifest(manifest)
+  };
+}
+
+export function loaderUpdatePayload(status: LoaderStatusRecord) {
+  const publicStatus = publicLoaderStatus(status);
+  return {
+    success: false,
+    error: status.message || "The loader is currently unavailable.",
+    code: "loader_update_required",
+    ...publicStatus
+  };
+}
+
+export function publicLoaderManifest(status: LoaderStatusRecord) {
+  return {
+    schema: "rageauth.loader.manifest.v1",
     status: status.status,
     title: status.title,
     message: status.message,
@@ -87,17 +111,20 @@ export function publicLoaderStatus(status: LoaderStatusRecord) {
   };
 }
 
-export function loaderUpdatePayload(status: LoaderStatusRecord) {
-  return {
-    success: false,
-    error: status.message || "The loader is currently unavailable.",
-    code: "loader_update_required",
-    status: status.status,
-    title: status.title,
-    message: status.message,
-    revision: status.revision,
-    updated_at: status.updatedAt.toISOString()
-  };
+export function signLoaderManifest(manifest: ReturnType<typeof publicLoaderManifest>): string {
+  const key = Buffer.from(loaderManifestSigningKey(), "utf8");
+  return `v1,hmac-sha256,${hmacSha256Base64Url(key, canonicalLoaderManifest(manifest))}`;
+}
+
+export function canonicalLoaderManifest(manifest: ReturnType<typeof publicLoaderManifest>): string {
+  return [
+    manifest.schema,
+    manifest.status,
+    manifest.title,
+    manifest.message,
+    manifest.revision,
+    manifest.updated_at
+  ].join("\n");
 }
 
 function normalizeStatus(input: {

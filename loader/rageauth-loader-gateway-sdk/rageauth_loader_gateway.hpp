@@ -11,6 +11,7 @@
 #pragma comment(lib, "bcrypt.lib")
 #endif
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <iomanip>
@@ -32,6 +33,11 @@ struct Config {
     std::string loader_version;
     std::string pinned_public_key_sha256;
     long timeout_seconds = 15;
+    std::string loader_manifest_signing_key;
+    long session_rotation_window_seconds = 60;
+    bool require_tls_public_key_pin = false;
+    bool allow_insecure_http = false;
+    bool auto_rotate_session = true;
 };
 
 struct LoginResult {
@@ -39,6 +45,7 @@ struct LoginResult {
     std::string session;
     std::string proof_key;
     int expires_in = 0;
+    std::string expires_at;
 };
 
 struct MembershipInfo {
@@ -62,6 +69,7 @@ struct LoaderStatus {
     std::string message;
     std::string revision;
     std::string updated_at;
+    std::string manifest_signature;
 };
 
 class GatewayError : public std::runtime_error {
@@ -112,6 +120,12 @@ public:
         if (config_.loader_version.empty()) {
             throw std::invalid_argument("loader_version is required");
         }
+        if (!config_.allow_insecure_http && !is_https_url(config_.gateway_url) && !is_local_http_url(config_.gateway_url)) {
+            throw std::invalid_argument("gateway_url must use HTTPS outside local development");
+        }
+        if (config_.require_tls_public_key_pin && config_.pinned_public_key_sha256.empty()) {
+            throw std::invalid_argument("pinned_public_key_sha256 is required when require_tls_public_key_pin is true");
+        }
     }
 
     LoginResult login(const std::string& license, const HardwareIds& hardware) {
@@ -129,29 +143,35 @@ public:
         const auto response = post_json("/auth/login", body, "");
         session_ = response.body.value("session", "");
         proof_key_ = response.body.value("proof_key", "");
+        session_expires_at_unix_ = current_unix_seconds() + response.body.value("expires_in", 0);
 
         return LoginResult{
             response.body.value("success", false),
             session_,
             proof_key_,
             response.body.value("expires_in", 0),
+            response.body.value("expires_at", ""),
         };
     }
 
     LoaderStatus check_loader_status() const {
         const auto response = post_json("/loader/status", nlohmann::json::object(), "");
-        return LoaderStatus{
+        LoaderStatus status{
             response.body.value("success", false),
             response.body.value("status", ""),
             response.body.value("title", ""),
             response.body.value("message", ""),
             response.body.value("revision", ""),
             response.body.value("updated_at", ""),
+            response.body.value("manifest_signature", ""),
         };
+        verify_loader_status_signature(status);
+        return status;
     }
 
-    SessionStatus check_session(const HardwareIds& hardware) const {
+    SessionStatus check_session(const HardwareIds& hardware) {
         require_session();
+        rotate_if_needed(hardware);
         const auto response = post_json("/auth/session", device_body(hardware), session_);
         const auto membership = response.body.value("membership", nlohmann::json::object());
         return SessionStatus{
@@ -167,9 +187,25 @@ public:
         };
     }
 
-    nlohmann::json protected_action(const HardwareIds& hardware) const {
+    nlohmann::json protected_action(const HardwareIds& hardware) {
         require_session();
+        rotate_if_needed(hardware);
         return post_json("/protected/action", device_body(hardware), session_).body;
+    }
+
+    LoginResult rotate_session(const HardwareIds& hardware) {
+        require_session();
+        const auto response = post_json("/auth/rotate", device_body(hardware), session_);
+        session_ = response.body.value("session", "");
+        proof_key_ = response.body.value("proof_key", "");
+        session_expires_at_unix_ = current_unix_seconds() + response.body.value("expires_in", 0);
+        return LoginResult{
+            response.body.value("success", false),
+            session_,
+            proof_key_,
+            response.body.value("expires_in", 0),
+            response.body.value("expires_at", ""),
+        };
     }
 
     void logout(const HardwareIds& hardware) {
@@ -185,6 +221,7 @@ public:
         }
         session_.clear();
         proof_key_.clear();
+        session_expires_at_unix_ = 0;
     }
 
     void logout() = delete;
@@ -249,7 +286,9 @@ private:
         curl_easy_setopt(curl, CURLOPT_USERAGENT, "RageAuthLoaderGateway/1.0");
 
         if (!config_.pinned_public_key_sha256.empty()) {
-            const std::string pin = "sha256//" + config_.pinned_public_key_sha256;
+            const std::string pin = starts_with(config_.pinned_public_key_sha256, "sha256//")
+                ? config_.pinned_public_key_sha256
+                : "sha256//" + config_.pinned_public_key_sha256;
             curl_easy_setopt(curl, CURLOPT_PINNEDPUBLICKEY, pin.c_str());
         }
 
@@ -321,6 +360,39 @@ private:
         }
     }
 
+    void rotate_if_needed(const HardwareIds& hardware) {
+        if (!config_.auto_rotate_session || session_expires_at_unix_ <= 0) {
+            return;
+        }
+        const long long rotate_at = session_expires_at_unix_ - std::max<long>(1, config_.session_rotation_window_seconds);
+        if (current_unix_seconds() >= rotate_at) {
+            rotate_session(hardware);
+        }
+    }
+
+    void verify_loader_status_signature(const LoaderStatus& status) const {
+        if (config_.loader_manifest_signing_key.empty()) {
+            return;
+        }
+        if (status.manifest_signature.empty()) {
+            throw GatewayError(0, "Loader manifest signature is missing", "loader_manifest_signature_missing");
+        }
+        const std::string expected =
+            "v1,hmac-sha256," + hmac_sha256_base64url(config_.loader_manifest_signing_key, canonical_loader_manifest(status));
+        if (!constant_time_equal(status.manifest_signature, expected)) {
+            throw GatewayError(0, "Loader manifest signature is invalid", "loader_manifest_signature_invalid");
+        }
+    }
+
+    static std::string canonical_loader_manifest(const LoaderStatus& status) {
+        return std::string("rageauth.loader.manifest.v1") + "\n" +
+            status.status + "\n" +
+            status.title + "\n" +
+            status.message + "\n" +
+            status.revision + "\n" +
+            status.updated_at;
+    }
+
     std::vector<std::string> proof_headers(
         const std::string& path,
         const std::string& payload,
@@ -343,6 +415,23 @@ private:
             "x-session-nonce: " + nonce,
             "x-session-signature: " + signature,
         };
+    }
+
+    static bool constant_time_equal(const std::string& left, const std::string& right) {
+        if (left.size() != right.size()) {
+            return false;
+        }
+        unsigned char diff = 0;
+        for (size_t index = 0; index < left.size(); ++index) {
+            diff |= static_cast<unsigned char>(left[index] ^ right[index]);
+        }
+        return diff == 0;
+    }
+
+    static long long current_unix_seconds() {
+        return std::chrono::duration_cast<std::chrono::seconds>(
+            std::chrono::system_clock::now().time_since_epoch()
+        ).count();
     }
 
     static std::string base64url_encode(const std::vector<unsigned char>& bytes) {
@@ -745,9 +834,24 @@ private:
         }
     }
 
+    static bool starts_with(const std::string& value, const std::string& prefix) {
+        return value.size() >= prefix.size() && value.compare(0, prefix.size(), prefix) == 0;
+    }
+
+    static bool is_https_url(const std::string& value) {
+        return starts_with(value, "https://");
+    }
+
+    static bool is_local_http_url(const std::string& value) {
+        return starts_with(value, "http://127.0.0.1") ||
+            starts_with(value, "http://localhost") ||
+            starts_with(value, "http://[::1]");
+    }
+
     Config config_;
     std::string session_;
     std::string proof_key_;
+    long long session_expires_at_unix_ = 0;
 };
 
 }  // namespace rageauth_loader_gateway

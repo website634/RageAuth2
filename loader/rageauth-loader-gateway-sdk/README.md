@@ -12,6 +12,7 @@ Give the developer only these values:
 Gateway URL: https://api.ragebyte.xyz/loader-gateway
 Loader version: 1.0.0
 TLS public key pin: optional, only if you intentionally enable certificate/public-key pinning
+Loader manifest signing key: optional, only if you enable SDK verification of loader status manifests
 ```
 
 Do not give the developer:
@@ -30,6 +31,10 @@ Session encryption key
 
 Those secrets stay in the Docker `.env` on the server and are used only by the
 gateway.
+
+`Loader manifest signing key` is not an admin/API secret. It only lets the SDK
+verify that the loader status/update manifest was signed by your gateway. Keep
+real RageAuth and gateway admin secrets on the backend only.
 
 ## Dependencies
 
@@ -54,8 +59,13 @@ your include path.
 rageauth_loader_gateway::Client client({
     "https://api.ragebyte.xyz/loader-gateway",
     "1.0.0",
-    "",
+    "",       // TLS public key pin, for example sha256//base64-pin
     15,
+    "",       // Optional loader manifest signing key
+    60,       // Rotate gateway session this many seconds before expiry
+    false,    // Require TLS public key pin
+    false,    // Allow non-HTTPS outside localhost
+    true,     // Auto-rotate short-lived sessions
 });
 
 rageauth_loader_gateway::HardwareIds hardware{
@@ -69,10 +79,31 @@ auto result = client.protected_action(hardware);
 client.logout(hardware);
 ```
 
+To require TLS public key pinning:
+
+```cpp
+rageauth_loader_gateway::Client client({
+    "https://api.ragebyte.xyz/loader-gateway",
+    "1.0.0",
+    "sha256//base64-public-key-pin",
+    15,
+    "loader-manifest-signing-key",
+    60,
+    true,
+    false,
+    true,
+});
+```
+
 `login()` checks the gateway loader status before sending the license. If the
 admin panel puts the loader in update mode, the SDK throws
 `loader_update_required`. Use `error.title()` and `error.server_message()` for
 the message box shown to the user, then close the loader.
+
+If `loader_manifest_signing_key` is set, the SDK verifies the loader status
+manifest before accepting online/update status. If the signature is missing or
+invalid, it throws `loader_manifest_signature_missing` or
+`loader_manifest_signature_invalid`.
 
 After login the gateway returns a short-lived session token and a separate
 session proof key. The SDK keeps both in memory, encrypts every authenticated
@@ -89,6 +120,10 @@ The nonce is accepted once, the timestamp must be recent, and the signature is
 bound to the encrypted request body and session token. The gateway encrypts
 successful authenticated responses back to the SDK. A copied request, visible
 JSON body, or session token without the proof key will be rejected.
+
+The SDK also rotates the temporary gateway session automatically when it is near
+expiry. Rotation is an encrypted and signed `/auth/rotate` request that returns
+a new session token and proof key, then the gateway revokes the old token.
 
 ## Authentication error handling
 
@@ -130,9 +165,13 @@ session_signature_missing
 session_signature_invalid
 session_signature_stale
 session_nonce_replayed
+session_payload_missing
+session_payload_invalid
 loader_update_required
 loader_version_not_allowed
 loader_version_mismatch
+loader_manifest_signature_missing
+loader_manifest_signature_invalid
 network_error
 ```
 
@@ -145,6 +184,9 @@ network_error
 - Use HTTPS only.
 - Enable TLS public-key pinning when the deployment certificate lifecycle is
   stable enough for your release process.
+- Keep automatic session rotation enabled.
+- Configure loader manifest verification when you can safely distribute the
+  manifest verification key to the loader developer.
 - Do not trust loader-side checks for paid features; call gateway protected
   endpoints before sensitive server-side actions.
 - Do not log license keys, session tokens, HWIDs, or gateway responses containing

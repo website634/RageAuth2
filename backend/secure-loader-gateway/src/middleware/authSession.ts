@@ -2,12 +2,18 @@ import type { NextFunction, Request, Response } from "express";
 import { allowedLoaderVersions } from "../config/env.js";
 import type { LoaderStatusService } from "../services/loaderStatus.service.js";
 import { isLoaderInUpdateMode, loaderUpdatePayload } from "../services/loaderStatus.service.js";
+import type { SecurityEventService } from "../services/securityEvent.service.js";
 import type { SessionService, SessionValidationFailure } from "../services/session.service.js";
+import { AppError } from "../utils/errors.js";
 import { decryptSessionRequestBody, sendEncryptedSessionJson } from "../utils/secureEnvelope.js";
 import { sessionProofFailureCode, verifySessionProof } from "./sessionProof.js";
 import { protectedActionSchema } from "../validators/auth.validators.js";
 
-export function authSession(sessionService: SessionService, loaderStatusService: LoaderStatusService) {
+export function authSession(
+  sessionService: SessionService,
+  loaderStatusService: LoaderStatusService,
+  securityEvents: SecurityEventService
+) {
   return async (req: Request, res: Response, next: NextFunction) => {
     const authorization = req.header("authorization") ?? "";
     const match = authorization.match(/^Bearer ([A-Za-z0-9_-]+)$/);
@@ -35,6 +41,12 @@ export function authSession(sessionService: SessionService, loaderStatusService:
         rawToken: match[1]
       });
       if (!proof.ok) {
+        securityEvents.recordFromRequest(req, {
+          type: "session_rejected",
+          code: sessionProofFailureCode(proof.failure),
+          message: "Protected action proof validation failed.",
+          sessionToken: match[1]
+        });
         res.status(401).json({
           success: false,
           error: "Invalid license or session.",
@@ -43,15 +55,29 @@ export function authSession(sessionService: SessionService, loaderStatusService:
         return;
       }
 
-      req.body = decryptSessionRequestBody({
-        req,
-        sessionService,
-        session: tokenValidation.session,
-        rawToken: match[1]
-      });
+      try {
+        req.body = decryptSessionRequestBody({
+          req,
+          sessionService,
+          session: tokenValidation.session,
+          rawToken: match[1]
+        });
+      } catch (error) {
+        recordAppError(securityEvents, req, error, match[1]);
+        throw error;
+      }
 
       const parsed = protectedActionSchema.safeParse(req.body);
       if (!parsed.success || !allowedLoaderVersions.has(parsed.data.loader_version)) {
+        securityEvents.recordFromRequest(req, {
+          type: "session_rejected",
+          code: "loader_version_not_allowed",
+          message: "Protected action loader version validation failed.",
+          hardwareId: typeof req.body?.hardware_id === "string" ? req.body.hardware_id : undefined,
+          gpuHardwareId: typeof req.body?.gpu_hardware_id === "string" ? req.body.gpu_hardware_id : undefined,
+          loaderVersion: typeof req.body?.loader_version === "string" ? req.body.loader_version : undefined,
+          sessionToken: match[1]
+        });
         res.status(403).json({ success: false, error: "Invalid license or session.", code: "loader_version_not_allowed" });
         return;
       }
@@ -62,6 +88,15 @@ export function authSession(sessionService: SessionService, loaderStatusService:
         loaderVersion: parsed.data.loader_version
       });
       if (!validation.session) {
+        securityEvents.recordFromRequest(req, {
+          type: "session_rejected",
+          code: sessionFailureCode(validation.failure),
+          message: "Protected action session binding validation failed.",
+          hardwareId: parsed.data.hardware_id,
+          gpuHardwareId: parsed.data.gpu_hardware_id,
+          loaderVersion: parsed.data.loader_version,
+          sessionToken: match[1]
+        });
         res.status(401).json({
           success: false,
           error: "Invalid license or session.",
@@ -72,6 +107,16 @@ export function authSession(sessionService: SessionService, loaderStatusService:
 
       const loaderStatus = await loaderStatusService.getStatus();
       if (isLoaderInUpdateMode(loaderStatus)) {
+        securityEvents.recordFromRequest(req, {
+          type: "loader_update_block",
+          severity: "info",
+          code: "loader_update_required",
+          message: "Protected action blocked by loader update mode.",
+          hardwareId: parsed.data.hardware_id,
+          gpuHardwareId: parsed.data.gpu_hardware_id,
+          loaderVersion: parsed.data.loader_version,
+          sessionToken: match[1]
+        });
         sendEncryptedSessionJson({
           req,
           res,
@@ -91,6 +136,24 @@ export function authSession(sessionService: SessionService, loaderStatusService:
       next(error);
     }
   };
+}
+
+function recordAppError(
+  securityEvents: SecurityEventService,
+  req: Request,
+  error: unknown,
+  sessionToken: string
+): void {
+  if (!(error instanceof AppError) || !error.publicCode) {
+    return;
+  }
+
+  securityEvents.recordFromRequest(req, {
+    type: "payload_rejected",
+    code: error.publicCode,
+    message: error.publicMessage,
+    sessionToken
+  });
 }
 
 function sessionFailureCode(failure: SessionValidationFailure): string {

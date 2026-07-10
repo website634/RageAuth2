@@ -13,9 +13,22 @@ const envSchema = z.object({
   LOADER_GATEWAY_ADMIN_KEY: z.string().optional().default(""),
   REDIS_URL: z.string().url().optional(),
   LOADER_STATUS_REDIS_URL: z.string().url().optional(),
+  SECURITY_EVENTS_REDIS_URL: z.string().url().optional(),
   ALLOWED_LOADER_VERSIONS: z.string().default("1.0.0"),
   SESSION_TTL_SECONDS: z.coerce.number().int().positive().max(3600).default(300),
+  SESSION_ROTATION_WINDOW_SECONDS: z.coerce.number().int().positive().max(1800).default(60),
   SESSION_PROOF_WINDOW_SECONDS: z.coerce.number().int().positive().max(300).default(120),
+  LOADER_MANIFEST_SIGNING_KEY: z.string().optional().default(""),
+  SECURITY_EVENTS_RETENTION: z.coerce.number().int().positive().max(5000).default(500),
+  LOGIN_IP_RATE_LIMIT: z.coerce.number().int().positive().max(1000).default(12),
+  LOGIN_HWID_RATE_LIMIT: z.coerce.number().int().positive().max(1000).default(5),
+  LOADER_STATUS_RATE_LIMIT: z.coerce.number().int().positive().max(5000).default(120),
+  SESSION_RATE_LIMIT: z.coerce.number().int().positive().max(5000).default(90),
+  ADMIN_RATE_LIMIT: z.coerce.number().int().positive().max(1000).default(60),
+  TRUSTED_CLIENT_MODE: z.enum(["off", "optional", "required"]).default("off"),
+  TRUSTED_CLIENT_FINGERPRINTS: z.string().optional().default(""),
+  TRUSTED_CLIENT_FINGERPRINT_HEADER: z.string().optional().default("x-rageauth-client-fingerprint"),
+  TRUSTED_CLIENT_VERIFIED_HEADER: z.string().optional().default("x-rageauth-client-verified"),
   REQUIRE_ENCRYPTED_SESSION_PAYLOADS: z
     .string()
     .optional()
@@ -50,3 +63,13 @@ export function sessionEncryptionKey(): Buffer {
   }
   return key;
 }
+
+export function loaderManifestSigningKey(): string {
+  return env.LOADER_MANIFEST_SIGNING_KEY || env.BACKEND_SESSION_SECRET;
+}
+
+export const trustedClientFingerprints = new Set(
+  env.TRUSTED_CLIENT_FINGERPRINTS.split(",")
+    .map((fingerprint) => fingerprint.trim().toLowerCase())
+    .filter(Boolean)
+);

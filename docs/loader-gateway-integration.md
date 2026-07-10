@@ -26,6 +26,7 @@ Optional:
 
 ```text
 TLS public key pin: sha256//... value, only if you decide to pin certificates
+Loader manifest signing key: optional status-manifest verification key
 ```
 
 Never send the developer:
@@ -79,6 +80,7 @@ Response:
 {
   "success": true,
   "session": "temporary-gateway-session-token",
+  "proof_key": "temporary-session-proof-key",
   "expires_in": 300
 }
 ```
@@ -110,6 +112,23 @@ Response:
   "success": true,
   "user_id": "rageauth-user-id",
   "expires_at": "2026-07-09T20:00:00.000Z"
+}
+```
+
+### `POST /auth/rotate`
+
+Rotates the temporary gateway session before expiry. This uses the same encrypted
+payload and HMAC proof headers as `/auth/session`.
+
+Response:
+
+```json
+{
+  "success": true,
+  "session": "new-temporary-gateway-session-token",
+  "proof_key": "new-temporary-session-proof-key",
+  "expires_in": 300,
+  "expires_at": "2026-07-09T20:05:00.000Z"
 }
 ```
 
@@ -173,6 +192,16 @@ LOADER_GATEWAY_SESSION_SECRET=
 LOADER_GATEWAY_SESSION_ENCRYPTION_KEY=
 LOADER_GATEWAY_ALLOWED_VERSIONS=1.0.0
 LOADER_GATEWAY_SESSION_TTL_SECONDS=300
+LOADER_GATEWAY_SESSION_ROTATION_WINDOW_SECONDS=60
+LOADER_GATEWAY_MANIFEST_SIGNING_KEY=
+LOADER_GATEWAY_SECURITY_EVENTS_RETENTION=500
+LOADER_GATEWAY_LOGIN_IP_RATE_LIMIT=12
+LOADER_GATEWAY_LOGIN_HWID_RATE_LIMIT=5
+LOADER_GATEWAY_STATUS_RATE_LIMIT=120
+LOADER_GATEWAY_SESSION_RATE_LIMIT=90
+LOADER_GATEWAY_ADMIN_RATE_LIMIT=60
+LOADER_GATEWAY_TRUSTED_CLIENT_MODE=off
+LOADER_GATEWAY_TRUSTED_CLIENT_FINGERPRINTS=
 LOADER_GATEWAY_RAGEAUTH_REQUEST_TIMEOUT_MS=8000
 LOADER_GATEWAY_RECHECK_RAGEAUTH=true
 ```
@@ -195,8 +224,13 @@ loader project. Install or vendor `nlohmann/json.hpp` and link libcurl.
 rageauth_loader_gateway::Client client({
     "https://api.ragebyte.xyz/loader-gateway",
     "1.0.0",
-    "",
+    "",       // Optional TLS public key pin
     15,
+    "",       // Optional loader manifest signing key
+    60,
+    false,
+    false,
+    true,
 });
 
 rageauth_loader_gateway::HardwareIds hardware{
@@ -207,7 +241,7 @@ rageauth_loader_gateway::HardwareIds hardware{
 auto login = client.login(license_from_user, hardware);
 auto status = client.check_session(hardware);
 auto protected_result = client.protected_action(hardware);
-client.logout();
+client.logout(hardware);
 ```
 
 ## Production security behavior
@@ -216,6 +250,12 @@ client.logout();
 - RageAuth session tokens are encrypted with AES-256-GCM before storage.
 - Machine HWID and GPU HWID are HMAC-hashed before storage.
 - Sessions are short-lived.
+- The SDK can auto-rotate the temporary gateway session before expiry.
+- Authenticated request and response bodies are AES-256-GCM encrypted envelopes.
+- Authenticated requests are signed with nonce + timestamp replay protection.
+- Loader update/status responses include a signed manifest.
+- Admins can view security alerts for replay attempts, invalid signatures,
+  payload failures, HWID/GPU mismatch, and rate limits.
 - Protected calls verify the session token, HWID, GPU HWID when present, and
   loader version.
 - The gateway can recheck RageAuth on each protected action.

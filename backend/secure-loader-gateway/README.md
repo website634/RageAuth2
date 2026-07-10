@@ -14,7 +14,8 @@ stay on this backend as environment variables.
 5. The gateway verifies `/app_context`, creates its own short-lived backend session, stores only hashed tokens/HWIDs, and encrypts the RageAuth session token and session proof key if stored.
 6. The loader checks `/loader/status`. If status is `update`, the SDK raises `loader_update_required` with the configured title/message.
 7. The loader encrypts authenticated request bodies with AES-256-GCM, then signs the encrypted envelope with the per-session proof key.
-8. The gateway decrypts, verifies HWID/GPU HWID/version, runs the action, and encrypts authenticated responses back to the SDK.
+8. The gateway decrypts, verifies HWID/GPU HWID/version, rotates short-lived sessions when needed, runs the action, and encrypts authenticated responses back to the SDK.
+9. Security events are recorded for replay attempts, bad signatures, device mismatches, payload failures, and rate limits.
 
 ## Run
 
@@ -66,7 +67,8 @@ Response:
   "success": true,
   "session": "backend-session-token",
   "proof_key": "session-proof-key",
-  "expires_in": 300
+  "expires_in": 300,
+  "expires_at": "2026-07-10T00:05:00.000Z"
 }
 ```
 
@@ -96,7 +98,29 @@ secrets.
   "title": "Loader online",
   "message": "The loader is accepting sign-ins.",
   "revision": "status-revision",
-  "updated_at": "2026-07-10T00:00:00.000Z"
+  "updated_at": "2026-07-10T00:00:00.000Z",
+  "manifest_signature": "v1,hmac-sha256,base64url-hmac"
+}
+```
+
+If the SDK is configured with `loader_manifest_signing_key`, it verifies this
+signature before trusting update-mode status.
+
+### `POST /auth/rotate`
+
+Rotates the short-lived gateway session and proof key. The request uses the same
+encrypted body and HMAC headers as `/auth/session`. The response is encrypted
+with the old session proof key so the SDK can safely receive the new token pair.
+
+Decrypted response body:
+
+```json
+{
+  "success": true,
+  "session": "new-backend-session-token",
+  "proof_key": "new-session-proof-key",
+  "expires_in": 300,
+  "expires_at": "2026-07-10T00:10:00.000Z"
 }
 ```
 
@@ -176,6 +200,10 @@ Response:
 - Session proof keys are encrypted server-side and never logged.
 - Authenticated SDK bodies and successful authenticated responses are encrypted with AES-256-GCM.
 - Session requests require HMAC proof, a recent timestamp, and a one-use nonce.
+- The SDK can rotate sessions before expiry through `/auth/rotate`.
+- Loader status responses include an HMAC-signed manifest.
+- Security events are retained for admin review.
+- Optional trusted-client mode can require an nginx-supplied client certificate fingerprint.
 - Loader update mode is enforced server-side on login, session checks, and protected actions.
 - Only trusted server-side tools should call the gateway admin API.
 - HWIDs are stored as HMAC hashes.
@@ -211,3 +239,14 @@ curl -X PUT https://api.ragebyte.xyz/loader-gateway/admin/loader-status \
   -H "x-admin-api-key: <loader_gateway_admin_key>" \
   -d '{"status":"online","title":"Loader online","message":"The loader is accepting sign-ins."}'
 ```
+
+Read recent gateway security alerts:
+
+```bash
+curl -X GET 'https://api.ragebyte.xyz/loader-gateway/admin/security-events?limit=50&minutes=60' \
+  -H "x-admin-api-key: <loader_gateway_admin_key>"
+```
+
+The response includes a summary and recent records for codes such as
+`session_nonce_replayed`, `session_signature_invalid`, `hwid_mismatch`,
+`gpu_hwid_mismatch`, `session_payload_missing`, and `rate_limited`.

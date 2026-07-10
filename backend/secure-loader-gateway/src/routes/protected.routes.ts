@@ -3,6 +3,7 @@ import { env } from "../config/env.js";
 import { authSession } from "../middleware/authSession.js";
 import type { LoaderStatusService } from "../services/loaderStatus.service.js";
 import type { RageAuthService } from "../services/rageauth.service.js";
+import type { SecurityEventService } from "../services/securityEvent.service.js";
 import type { SessionService } from "../services/session.service.js";
 import { sendEncryptedSessionJson } from "../utils/secureEnvelope.js";
 
@@ -10,10 +11,11 @@ export function protectedRoutes(deps: {
   rageAuthService: RageAuthService;
   sessionService: SessionService;
   loaderStatusService: LoaderStatusService;
+  securityEventService: SecurityEventService;
 }) {
   const router = Router();
 
-  router.post("/action", authSession(deps.sessionService, deps.loaderStatusService), async (req, res, next) => {
+  router.post("/action", authSession(deps.sessionService, deps.loaderStatusService, deps.securityEventService), async (req, res, next) => {
     try {
       if (env.RECHECK_RAGEAUTH_ON_PROTECTED_ACTION && req.backendSession) {
         const rageAuthToken = deps.sessionService.getRageAuthSessionToken(req.backendSession);
