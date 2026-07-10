@@ -139,8 +139,9 @@ public:
     TokenAuthStrategy(const std::string& username = "", 
                      const std::string& password = "",
                      const std::string& license_code = "",
-                     const std::string& hardware_id = "")
-        : username(username), password(password), license_code(license_code), hardware_id(hardware_id) {}
+                     const std::string& hardware_id = "",
+                     const std::string& gpu_hardware_id = "")
+        : username(username), password(password), license_code(license_code), hardware_id(hardware_id), gpu_hardware_id(gpu_hardware_id) {}
 
     std::map<std::string, std::string> get_headers() const override {
         std::map<std::string, std::string> headers;
@@ -161,6 +162,7 @@ public:
     std::string password;
     std::string license_code;
     std::string hardware_id;
+    std::string gpu_hardware_id;
 };
 
 class LegacyAuthStrategy : public AuthStrategy {
@@ -168,8 +170,9 @@ public:
     LegacyAuthStrategy(const std::string& username = "",
                       const std::string& password = "",
                       const std::string& license_code = "",
-                      const std::string& hardware_id = "")
-        : username(username), password(password), license_code(license_code), hardware_id(hardware_id) {}
+                      const std::string& hardware_id = "",
+                      const std::string& gpu_hardware_id = "")
+        : username(username), password(password), license_code(license_code), hardware_id(hardware_id), gpu_hardware_id(gpu_hardware_id) {}
 
     std::map<std::string, std::string> get_headers() const override {
         std::map<std::string, std::string> headers;
@@ -183,6 +186,9 @@ public:
         // Add hardware_id header if provided (required when device authentication is enabled)
         if (!hardware_id.empty()) {
             headers["x-hardware-id"] = hardware_id;
+        }
+        if (!gpu_hardware_id.empty()) {
+            headers["x-gpu-hardware-id"] = gpu_hardware_id;
         }
         
         return headers;
@@ -201,6 +207,7 @@ private:
     std::string password;
     std::string license_code;
     std::string hardware_id;
+    std::string gpu_hardware_id;
 };
 
 // Data models
@@ -397,11 +404,13 @@ public:
     }
     
     User sign_up(const std::string& username, const std::string& password, 
-                 const std::string& hardware_id = "") {
+                 const std::string& hardware_id = "",
+                 const std::string& gpu_hardware_id = "") {
         json data = {
             {"username", username},
             {"password", password},
-            {"hardware_id", hardware_id.empty() ? nullptr : json(hardware_id)}
+            {"hardware_id", hardware_id.empty() ? nullptr : json(hardware_id)},
+            {"gpu_hardware_id", gpu_hardware_id.empty() ? nullptr : json(gpu_hardware_id)}
         };
         
         auto response = request("POST", "/sign_up", data);
@@ -410,10 +419,12 @@ public:
     }
     
     User sign_up_with_license_code(const std::string& code, 
-                                    const std::string& hardware_id = "") {
+                                    const std::string& hardware_id = "",
+                                    const std::string& gpu_hardware_id = "") {
         json data = {
             {"code", code},
-            {"hardware_id", hardware_id.empty() ? nullptr : json(hardware_id)}
+            {"hardware_id", hardware_id.empty() ? nullptr : json(hardware_id)},
+            {"gpu_hardware_id", gpu_hardware_id.empty() ? nullptr : json(gpu_hardware_id)}
         };
         
         auto response = request("POST", "/sign_up_with_license_code", data);
@@ -553,7 +564,8 @@ public:
                 token_auth->username,
                 token_auth->password, 
                 token_auth->license_code,
-                token_auth->hardware_id
+                token_auth->hardware_id,
+                token_auth->gpu_hardware_id
             );
             token_auth->token = token;
         }
@@ -589,7 +601,8 @@ private:
     std::string _get_token_from_credentials(const std::string& username = "",
                                           const std::string& password = "",
                                           const std::string& license_code = "",
-                                          const std::string& hardware_id = "");
+                                          const std::string& hardware_id = "",
+                                          const std::string& gpu_hardware_id = "");
     
     // Generate a cryptographically secure nonce
     std::string generate_nonce() {
@@ -659,19 +672,28 @@ private:
     
     // Parse URL and extract host
     std::string extract_host(const std::string& url) {
-        // Simple URL parsing to extract host
+        // Simple URL parsing to extract host. Strip default ports because
+        // nginx forwards Host via $host, which does not include :80/:443.
         size_t protocol_end = url.find("://");
         if (protocol_end == std::string::npos) {
             return "";
         }
-        
+
+        std::string protocol = url.substr(0, protocol_end);
         size_t host_start = protocol_end + 3;
         size_t host_end = url.find("/", host_start);
         if (host_end == std::string::npos) {
             host_end = url.length();
         }
-        
-        return url.substr(host_start, host_end - host_start);
+
+        std::string host = url.substr(host_start, host_end - host_start);
+        if (protocol == "http" && host.size() > 3 && host.rfind(":80") == host.size() - 3) {
+            host.resize(host.size() - 3);
+        } else if (protocol == "https" && host.size() > 4 && host.rfind(":443") == host.size() - 4) {
+            host.resize(host.size() - 4);
+        }
+
+        return host;
     }
     
     // Sign request and add signature headers to curl_headers

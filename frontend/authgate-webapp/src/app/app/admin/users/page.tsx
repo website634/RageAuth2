@@ -27,15 +27,11 @@ export default function Page() {
   return <DataViewPage title="Users" learnMoreLink={{
     href: "/features/users",
     text: "users"
-  }} newItemButton={{
-    type: "single",
-    href: "/app/admin/users/new",
-    text: "Add user"
   }} noDataSection={{
     imageSrc: noDataIllustration,
     imageAlt: "A male avatar",
-    title: "Manage your user base",
-    description: "Your application is ready, but there are no users yet. Start adding users to ensure your software reaches the right people and maximize the potential of your software."
+    title: "Users appear after license login",
+    description: "Generate license keys first. When a customer signs in with a valid license key from the loader, RageAuth creates and tracks the user automatically."
   }} tableConfig={{
     columns,
     tabs: {

@@ -31,13 +31,10 @@ class LegacyAuthRequest(BaseModel):
         password = self.x_api_password
         license_code = self.x_api_license_code
 
-        if username and password and not license_code:
-            return self
-
         if license_code and not (username or password):
             return self
 
-        raise ValueError("Provide either username/password or license_code, not both")
+        raise ValueError("Provide x-api-license-code only")
 
 
 def _legacy_auth_shim(
@@ -53,6 +50,11 @@ def _legacy_auth_shim(
 
     if x_api_username is None and x_api_password is None and x_api_license_code is None:
         return
+    if x_api_username is not None or x_api_password is not None:
+        raise HTTPException(
+            401,
+            "Username/password authentication is disabled. Use x-api-license-code.",
+        )
 
     try:
         LegacyAuthRequest(
@@ -65,12 +67,7 @@ def _legacy_auth_shim(
     except ValidationError:
         raise HTTPException(401, "Invalid request")
 
-    if x_api_license_code:
-        credentials = protection.model.LicenseCodeCredentials(x_api_license_code)
-    else:
-        credentials = protection.model.UsernamePasswordCredentials(
-            x_api_username, x_api_password
-        )
+    credentials = protection.model.LicenseCodeCredentials(x_api_license_code)
 
     user_agent = request.headers.get("user-agent")
     ip_address = extract_ip_address(request)

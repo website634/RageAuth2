@@ -34,16 +34,7 @@ Preferred user auth is a bearer session token:
 Authorization: Bearer <session_token>
 ```
 
-Legacy auth is still available when enabled:
-
-```http
-x-api-username: <username>
-x-api-password: <password>
-x-hardware-id: <hardware_id>
-x-gpu-hardware-id: <gpu_hardware_id>
-```
-
-License-code auth is available for license-only users:
+License-code auth is available for loader users and legacy per-request calls:
 
 ```http
 x-api-license-code: <license_code>
@@ -126,58 +117,7 @@ Returns:
 }
 ```
 
-### Login With Username And Password
-
-```http
-POST /api/integration/auth/login
-```
-
-```json
-{
-  "credentials": {
-    "username": "user1",
-    "password": "secret"
-  },
-  "hardware_id": "stable-device-fingerprint",
-  "gpu_hardware_id": "stable-gpu-fingerprint"
-}
-```
-
-### Login With Email And Password
-
-```http
-POST /api/integration/auth/login
-```
-
-```json
-{
-  "credentials": {
-    "email": "user@example.com",
-    "password": "user_password"
-  },
-  "hardware_id": "stable-device-fingerprint",
-  "gpu_hardware_id": "stable-gpu-fingerprint"
-}
-```
-
-### Register Username And Password
-
-```http
-POST /api/integration/sign_up
-```
-
-```json
-{
-  "username": "user1",
-  "password": "secret",
-  "email": "user@example.com",
-  "license_code": "OPTIONAL-LICENSE-KEY",
-  "hardware_id": "stable-device-fingerprint",
-  "gpu_hardware_id": "stable-gpu-fingerprint"
-}
-```
-
-When `license_code` is supplied, RageAuth validates and redeems the license during registration. Invalid, banned, or already-used licenses are rejected before the user is created.
+Username/password and email/password client authentication are disabled. Loader users authenticate with a unique license key only.
 
 ### Register With License
 
@@ -200,18 +140,7 @@ POST /api/integration/auth/logout
 Authorization: Bearer <session_token>
 ```
 
-### Redeem Or Upgrade With License
-
-```http
-POST /api/integration/activate_license
-Authorization: Bearer <session_token>
-```
-
-```json
-{
-  "code": "LICENSE-KEY"
-}
-```
+`/api/integration/auth/login` also creates the license-code user automatically on first valid use of an unused credentials license. `/api/integration/sign_up_with_license_code` remains available for SDKs that explicitly perform license-code registration before login.
 
 ### Check Session
 
@@ -222,51 +151,17 @@ GET /api/integration/auth/session
 Authorization: Bearer <session_token>
 ```
 
-### Change Username
+### Disabled Password Account Endpoints
+
+These old password-account endpoints now return `410`:
 
 ```http
+POST /api/integration/sign_up
+POST /api/integration/activate_license
 POST /api/integration/auth/change_username
-Authorization: Bearer <session_token>
-```
-
-```json
-{
-  "new_username": "new_name",
-  "password": "current_password"
-}
-```
-
-Only username/password accounts can change usernames. License-code accounts keep the license code as their credential.
-
-### Forgot And Reset Password
-
-Start a reset:
-
-```http
 POST /api/integration/auth/forgot_password
-```
-
-```json
-{
-  "username_or_email": "user@example.com"
-}
-```
-
-Complete a reset:
-
-```http
 POST /api/integration/auth/reset_password
 ```
-
-```json
-{
-  "username_or_email": "user@example.com",
-  "reset_token": "token-from-reset-start",
-  "new_password": "new_password"
-}
-```
-
-In a real deployment, deliver reset tokens through your trusted backend or mail system. Do not expose password reset flows from an untrusted loader without rate limits and abuse controls.
 
 ### Check Blacklist
 
@@ -278,7 +173,6 @@ POST /api/integration/auth/check_blacklist
 {
   "hardware_id": "stable-device-fingerprint",
   "gpu_hardware_id": "stable-gpu-fingerprint",
-  "username": "user1",
   "license_code": "LICENSE-KEY"
 }
 ```
@@ -402,11 +296,11 @@ Create license request:
 
 | Feature | Method and path |
 | --- | --- |
-| Create user | `POST /users` |
+| Create user | Disabled, returns `410` |
 | List users | `GET /users` |
 | Get user | `GET /users/{id}` |
 | Update user | `PUT /users/{id}` |
-| Change password | `POST /users/{id}/change_password` |
+| Change password | Disabled, returns `410` |
 | Ban user | `POST /users/{id}/ban` |
 | Delete user | `DELETE /users/{id}` |
 | Bulk adjust memberships | `POST /users/tasks/bulk_adjust_memberships` |
@@ -666,7 +560,7 @@ Generate licenses request:
 
 1. Fetch app context at startup.
 2. Generate a stable hardware ID from multiple machine traits, not a single spoofable value.
-3. Login with license or username/password through `/api/integration/auth/login`.
+3. Login with a license key through `/api/integration/auth/login`.
 4. Store the returned session token only for the current run unless your threat model allows persistent sessions.
 5. Send `Authorization: Bearer <session_token>` on protected calls.
 6. Enable request signing and response signing for production loaders.

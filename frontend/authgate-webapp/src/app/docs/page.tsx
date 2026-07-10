@@ -25,72 +25,154 @@ const navGroups = [
   {
     title: "Installation",
     items: [
-      ["Local Hosting", "#local-hosting"],
-      ["Production Deploy", "#production-deploy"],
-      ["Configuration", "#configuration"],
+      ["Setup Script", "#local-hosting"],
+      ["Update Script", "#production-deploy"],
+      ["Docker Compose", "#production-deploy"],
+    ],
+  },
+  {
+    title: "Configuration",
+    items: [
+      ["Environment Variables", "#configuration"],
+      ["Domain and SSL Setup", "#production-deploy"],
+      ["Timezone & Formats", "#configuration"],
     ],
   },
   {
     title: "Features",
     items: [
-      ["Applications", "#applications"],
-      ["Licenses", "#licenses"],
       ["Users", "#users"],
-      ["Resellers", "#resellers"],
-      ["Files and Variables", "#files-and-variables"],
-      ["Analytics and Logs", "#analytics-and-logs"],
-      ["Security", "#security"],
+      ["Licenses", "#licenses"],
+      ["Server-Sided Variables", "#files-and-variables"],
+      ["User Variables", "#files-and-variables"],
+      ["Files", "#files-and-variables"],
+      ["Ban System", "#security"],
     ],
   },
   {
-    title: "API",
+    title: "Auth & Security",
     items: [
-      ["SDK Setup", "#sdk-setup"],
-      ["API Setup", "#api-setup"],
-      ["API Commands", "#api-commands"],
-      ["Client API", "#client-api"],
-      ["Admin API", "#admin-api"],
+      ["Token Auth", "#security"],
+      ["Legacy Auth", "#security"],
+      ["Anonymous Access", "#security"],
+      ["Device Authentication", "#security"],
+      ["Request Signing", "#security"],
+      ["Response Signing", "#security"],
+    ],
+  },
+  {
+    title: "SDK",
+    items: [
+      ["Overview", "#sdk-setup"],
+      ["C++", "#cplusplus-sdk"],
+      ["Python", "#sdk-setup"],
+    ],
+  },
+  {
+    title: "API Reference",
+    items: [
+      ["Overview", "#api-setup"],
+      ["Login", "#client-api"],
+      ["License Sign Up", "#client-api"],
+      ["Get App Context", "#client-api"],
+      ["Download File", "#client-api"],
+    ],
+  },
+  {
+    title: "Admin API Reference",
+    items: [
+      ["Overview", "#admin-api"],
+      ["Get User", "#admin-api"],
+      ["Get License", "#admin-api"],
+      ["Check Credentials", "#admin-api"],
+      ["Reset Devices", "#admin-api"],
+      ["Get Active Users", "#admin-api"],
+      ["Adjust Membership Time", "#admin-api"],
+      ["Manage Files", "#admin-api"],
+    ],
+  },
+  {
+    title: "RageAuth",
+    items: [
+      ["Applications", "#applications"],
+      ["Resellers", "#resellers"],
+      ["Analytics and Logs", "#analytics-and-logs"],
       ["Reseller API", "#reseller-api"],
       ["Loader Integration", "#loader-integration"],
+      ["Production Checklist", "#production-checklist"],
+      ["Support", "#support"],
     ],
   },
 ];
 
 const onThisPage = [
-  ["Architecture", "#architecture"],
-  ["SDK Setup", "#sdk-setup"],
+  ["What is RageAuth?", "#introduction"],
+  ["How it Works", "#how-it-works"],
+  ["Quickstart", "#quickstart"],
+  ["SDK", "#sdk-setup"],
+  ["C++", "#cplusplus-sdk"],
+  ["C++ Installation", "#cplusplus-installation"],
+  ["C++ Quick Start", "#cplusplus-quick-start"],
+  ["C++ Compilation", "#cplusplus-compilation"],
+  ["C++ Authentication", "#cplusplus-authentication"],
+  ["C++ Operations", "#cplusplus-common-operations"],
+  ["C++ Errors", "#cplusplus-error-handling"],
+  ["C++ Device Auth", "#cplusplus-device-authentication"],
+  ["C++ API", "#cplusplus-api-reference"],
   ["API Setup", "#api-setup"],
   ["API Commands", "#api-commands"],
   ["Client API", "#client-api"],
   ["Admin API", "#admin-api"],
   ["Security", "#security"],
+  ["Support", "#support"],
   ["Production Checklist", "#production-checklist"],
 ];
 
 const featureRows = [
-  ["Applications", "Create and manage protected apps, API keys, signing keys, and runtime settings."],
-  ["Licenses", "Generate keys, assign durations, ban/unban licenses, add notes, and bulk manage used or unused keys."],
-  ["Users", "Register, authenticate, view devices/IPs, reset HWIDs, ban accounts, and adjust membership time."],
-  ["Resellers", "Give sellers their own panel with key generation, balance, analytics, user lookup, HWID reset, and add-time controls."],
-  ["Files", "Upload, store, and deliver files with optional encrypted storage."],
-  ["Variables", "Expose server-side values to apps without shipping them in the loader."],
-  ["Webhooks", "Register signed outbound hooks for application events. Webhook secrets are encrypted at rest."],
-  ["Audit Logs", "Record admin and reseller actions for review and incident response."],
+  [
+    "Applications",
+    "Create and manage protected apps, API keys, signing keys, and runtime settings.",
+  ],
+  [
+    "Licenses",
+    "Generate keys, assign durations, ban/unban licenses, add notes, and bulk manage used or unused keys.",
+  ],
+  [
+    "Users",
+    "Register, authenticate, view devices/IPs, reset HWIDs, ban accounts, and adjust membership time.",
+  ],
+  [
+    "Resellers",
+    "Give sellers their own panel with key generation, balance, analytics, user lookup, HWID reset, and add-time controls.",
+  ],
+  [
+    "Files",
+    "Upload, store, and deliver files with optional encrypted storage.",
+  ],
+  [
+    "Variables",
+    "Expose server-side values to apps without shipping them in the loader.",
+  ],
+  [
+    "Webhooks",
+    "Register signed outbound hooks for application events. Webhook secrets are encrypted at rest.",
+  ],
+  [
+    "Audit Logs",
+    "Record admin and reseller actions for review and incident response.",
+  ],
 ];
 
 const clientEndpoints = [
   ["Initialize context", "GET", "/api/integration/app_context"],
   ["License login", "POST", "/api/integration/auth/login"],
-  ["Username/password login", "POST", "/api/integration/auth/login"],
-  ["Email/password login", "POST", "/api/integration/auth/login"],
-  ["Register", "POST", "/api/integration/sign_up"],
-  ["License-only register", "POST", "/api/integration/sign_up_with_license_code"],
-  ["Redeem or upgrade", "POST", "/api/integration/activate_license"],
+  [
+    "License register",
+    "POST",
+    "/api/integration/sign_up_with_license_code",
+  ],
   ["Check session", "GET", "/api/integration/auth/session"],
   ["Logout", "POST", "/api/integration/auth/logout"],
-  ["Change username", "POST", "/api/integration/auth/change_username"],
-  ["Forgot password", "POST", "/api/integration/auth/forgot_password"],
-  ["Reset password", "POST", "/api/integration/auth/reset_password"],
   ["Check blacklist", "POST", "/api/integration/auth/check_blacklist"],
   ["Online users", "GET", "/api/integration/online_users"],
   ["Variables", "GET", "/api/integration/variables"],
@@ -101,12 +183,21 @@ const clientEndpoints = [
 const adminEndpoints = [
   ["Applications", "/api/ui/admin/applications"],
   ["Licenses", "/api/ui/admin/applications/{application_id}/licenses"],
-  ["License Types", "/api/ui/admin/applications/{application_id}/license_types"],
+  [
+    "License Types",
+    "/api/ui/admin/applications/{application_id}/license_types",
+  ],
   ["Users", "/api/ui/admin/applications/{application_id}/users"],
   ["Tokens", "/api/ui/admin/applications/{application_id}/tokens"],
-  ["Subscriptions", "/api/ui/admin/applications/{application_id}/subscriptions"],
+  [
+    "Subscriptions",
+    "/api/ui/admin/applications/{application_id}/subscriptions",
+  ],
   ["Resellers", "/api/ui/admin/applications/{application_id}/resellers"],
-  ["Seller Settings", "/api/ui/admin/applications/{application_id}/seller_settings"],
+  [
+    "Seller Settings",
+    "/api/ui/admin/applications/{application_id}/seller_settings",
+  ],
   ["Sessions", "/api/ui/admin/applications/{application_id}/sessions"],
   ["Webhooks", "/api/ui/admin/applications/{application_id}/webhooks"],
   ["Logs", "/api/ui/admin/applications/{application_id}/logs"],
@@ -114,10 +205,26 @@ const adminEndpoints = [
 ];
 
 const apiFamilies = [
-  ["Integration API", "/api/integration", "Loaders, desktop apps, and SDK clients. Uses x-api-key and x-api-secret, plus session tokens for user calls."],
-  ["Admin API", "/api/admin", "Trusted backend automation only. Never ship admin keys in a loader or desktop app."],
-  ["UI Admin API", "/api/ui/admin", "RageAuth dashboard API. Uses dashboard login tokens."],
-  ["Reseller API", "/api/reseller", "Reseller panel API. Uses reseller tokens and seller permissions."],
+  [
+    "Integration API",
+    "/api/integration",
+    "Loaders, desktop apps, and SDK clients. Uses x-api-key and x-api-secret, plus session tokens for user calls.",
+  ],
+  [
+    "Admin API",
+    "/api/admin",
+    "Trusted backend automation only. Never ship admin keys in a loader or desktop app.",
+  ],
+  [
+    "UI Admin API",
+    "/api/ui/admin",
+    "RageAuth dashboard API. Uses dashboard login tokens.",
+  ],
+  [
+    "Reseller API",
+    "/api/reseller",
+    "Reseller panel API. Uses reseller tokens and seller permissions.",
+  ],
 ];
 
 function Section({
@@ -130,9 +237,16 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-24 border-b border-[rgb(var(--rage-border))] py-10 last:border-b-0">
-      <h2 className="mb-4 text-2xl font-semibold text-[rgb(var(--rage-foreground))]">{title}</h2>
-      <div className="space-y-4 text-sm leading-7 text-[rgb(var(--rage-muted))]">{children}</div>
+    <section
+      id={id}
+      className="scroll-mt-24 border-b border-[rgb(var(--rage-border))] py-10 last:border-b-0"
+    >
+      <h2 className="mb-4 text-2xl font-semibold text-[rgb(var(--rage-foreground))]">
+        {title}
+      </h2>
+      <div className="space-y-4 text-sm leading-7 text-[rgb(var(--rage-muted))]">
+        {children}
+      </div>
     </section>
   );
 }
@@ -151,10 +265,19 @@ function EndpointTable({ rows }: { rows: string[][] }) {
       <table className="w-full min-w-[42rem] border-collapse text-left text-sm">
         <tbody>
           {rows.map((row) => (
-            <tr key={row.join(":")} className="border-b border-[rgb(var(--rage-border))] last:border-b-0">
-              <td className="w-48 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">{row[0]}</td>
-              <td className="w-24 px-4 py-3 font-mono text-xs text-primary-color">{row[1]}</td>
-              <td className="px-4 py-3 font-mono text-xs text-[rgb(var(--rage-muted))]">{row[2]}</td>
+            <tr
+              key={row.join(":")}
+              className="border-b border-[rgb(var(--rage-border))] last:border-b-0"
+            >
+              <td className="w-48 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">
+                {row[0]}
+              </td>
+              <td className="w-24 px-4 py-3 font-mono text-xs text-primary-color">
+                {row[1]}
+              </td>
+              <td className="px-4 py-3 font-mono text-xs text-[rgb(var(--rage-muted))]">
+                {row[2]}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -169,18 +292,32 @@ export default function DocsPage() {
       <header className="sticky top-0 z-30 border-b border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-bg))]/92 backdrop-blur">
         <div className="mx-auto flex max-w-[92rem] items-center justify-between gap-4 px-4 py-3 md:px-6">
           <Link href="/documentation" className="flex items-center gap-3">
-            <BrandLogo markClassName="h-10 w-10" textClassName="text-lg" priority />
-            <span className="hidden rounded-md border border-[rgb(var(--rage-border))] px-2 py-1 text-xs text-[rgb(var(--rage-muted))] sm:inline-flex">Docs</span>
+            <BrandLogo
+              markClassName="h-10 w-10"
+              textClassName="text-lg"
+              priority
+            />
+            <span className="hidden rounded-md border border-[rgb(var(--rage-border))] px-2 py-1 text-xs text-[rgb(var(--rage-muted))] sm:inline-flex">
+              Docs
+            </span>
           </Link>
           <div className="hidden h-9 min-w-[18rem] items-center justify-between rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] px-3 text-xs text-[rgb(var(--rage-muted))] md:flex">
             <span>Search documentation</span>
-            <span className="rounded border border-[rgb(var(--rage-border))] px-1.5 py-0.5 font-mono">CTRL K</span>
+            <span className="rounded border border-[rgb(var(--rage-border))] px-1.5 py-0.5 font-mono">
+              CTRL K
+            </span>
           </div>
           <div className="flex items-center gap-2">
-            <Link href="/app/admin/users" className="rounded-md border border-[rgb(var(--rage-border))] px-3 py-2 text-sm hover:bg-primary-color/10">
+            <Link
+              href="/app/admin/users"
+              className="rounded-md border border-[rgb(var(--rage-border))] px-3 py-2 text-sm hover:bg-primary-color/10"
+            >
               Admin
             </Link>
-            <Link href="/reseller/login" className="rounded-md bg-primary-color px-3 py-2 text-sm text-white hover:bg-primary-color-focus">
+            <Link
+              href="/reseller/login"
+              className="rounded-md bg-primary-color px-3 py-2 text-sm text-white hover:bg-primary-color-focus"
+            >
               Reseller
             </Link>
           </div>
@@ -192,10 +329,16 @@ export default function DocsPage() {
           <nav className="sticky top-20 space-y-7 pr-6 text-sm">
             {navGroups.map((group) => (
               <div key={group.title}>
-                <div className="mb-2 text-xs font-semibold uppercase text-[rgb(var(--rage-muted))]">{group.title}</div>
+                <div className="mb-2 text-xs font-semibold uppercase text-[rgb(var(--rage-muted))]">
+                  {group.title}
+                </div>
                 <div className="space-y-1">
                   {group.items.map(([label, href]) => (
-                    <a key={href} href={href} className="flex items-center justify-between rounded-md px-2 py-1.5 text-[rgb(var(--rage-muted))] hover:bg-primary-color/10 hover:text-[rgb(var(--rage-foreground))]">
+                    <a
+                      key={`${group.title}:${label}:${href}`}
+                      href={href}
+                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[rgb(var(--rage-muted))] hover:bg-primary-color/10 hover:text-[rgb(var(--rage-foreground))]"
+                    >
                       <span>{label}</span>
                       <HiChevronRight className="h-3.5 w-3.5" />
                     </a>
@@ -212,47 +355,87 @@ export default function DocsPage() {
               <HiBookOpen className="h-4 w-4" />
               RageAuth Documentation
             </div>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-5xl">Self-hosted authentication, licensing, reseller, SDK, and loader API platform.</h1>
+            <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-5xl">
+              RageAuth is a self-hosted platform for desktop apps.
+            </h1>
             <p className="mt-4 max-w-3xl text-base leading-8 text-[rgb(var(--rage-muted))]">
-              RageAuth protects desktop applications and loaders with app keys, user sessions, licenses, device checks, reseller controls, server variables, file delivery, analytics, audit logs, and hardened backend security.
+              Built from the developer source documentation and extended for the
+              RageAuth dashboard, client API, admin API, reseller panel, SDKs,
+              secure loader integration, and production deployment.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4">
                 <HiShieldCheck className="mb-3 h-5 w-5 text-primary-color" />
                 <div className="font-medium">Protected Client API</div>
-                <p className="mt-1 text-xs leading-5 text-[rgb(var(--rage-muted))]">Session auth, request signing, response signing, device checks, and blacklist checks.</p>
+                <p className="mt-1 text-xs leading-5 text-[rgb(var(--rage-muted))]">
+                  Session auth, request signing, response signing, device
+                  checks, and blacklist checks.
+                </p>
               </div>
               <div className="rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4">
                 <HiKey className="mb-3 h-5 w-5 text-primary-color" />
                 <div className="font-medium">Licensing System</div>
-                <p className="mt-1 text-xs leading-5 text-[rgb(var(--rage-muted))]">Duration keys, lifetime keys, notes, bans, license types, bulk generation, and reseller ownership.</p>
+                <p className="mt-1 text-xs leading-5 text-[rgb(var(--rage-muted))]">
+                  Duration keys, lifetime keys, notes, bans, license types, bulk
+                  generation, and reseller ownership.
+                </p>
               </div>
               <div className="rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4">
                 <HiUserGroup className="mb-3 h-5 w-5 text-primary-color" />
                 <div className="font-medium">Seller Panel</div>
-                <p className="mt-1 text-xs leading-5 text-[rgb(var(--rage-muted))]">Reseller balance, generation limits, user visibility controls, analytics, HWID reset, and add-time controls.</p>
+                <p className="mt-1 text-xs leading-5 text-[rgb(var(--rage-muted))]">
+                  Reseller balance, generation limits, user visibility controls,
+                  analytics, HWID reset, and add-time controls.
+                </p>
               </div>
             </div>
           </div>
 
-          <Section id="introduction" title="Introduction">
+          <Section id="introduction" title="What is RageAuth?">
             <p>
-              RageAuth is the rebranded and extended authentication platform for your desktop apps. The dashboard manages applications, licenses, users, files, variables, analytics, webhooks, logs, blacklists, whitelists, reseller accounts, and seller settings.
+              RageAuth is a self-hosted platform for desktop apps. It gives you
+              a backend, admin panel, reseller panel, SDK/client API, and secure
+              loader integration for software that needs controlled access.
             </p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>Manage users, subscriptions, and licenses.</li>
+              <li>Host files for your project.</li>
+              <li>
+                Protect your app with authorization, device checks, request
+                signing, response signing, and encryption.
+              </li>
+            </ul>
             <p>
-              Your loader or app should only call the client integration API. Admin API keys, dashboard credentials, reseller credentials, and management tokens must stay on trusted servers.
+              Your loader or desktop application should only call the client
+              Integration API. Admin API keys, dashboard credentials, reseller
+              credentials, and management tokens must stay on trusted servers.
             </p>
           </Section>
 
           <Section id="how-it-works" title="How it Works">
             <div id="architecture" className="grid gap-3 md:grid-cols-2">
               {[
-                ["Application", "Your loader or desktop application calls the RageAuth client API to initialize, log in, redeem licenses, check sessions, and download allowed files."],
-                ["Frontend Service", "The web panel is the operator interface for admins and resellers. It talks to the backend API and never replaces server-side enforcement."],
-                ["Backend Service", "The backend validates app keys, user credentials, licenses, sessions, device IDs, IP/HWID bans, request signatures, and response signatures."],
-                ["Background Worker", "Longer tasks such as bulk license generation, bulk deletes, file encryption work, and queued jobs run outside the request path."],
+                [
+                  "Application",
+                  "Your loader or desktop application calls the RageAuth client API to initialize, log in, redeem licenses, check sessions, and download allowed files.",
+                ],
+                [
+                  "Frontend Service",
+                  "The web panel is the operator interface for admins and resellers. It talks to the backend API and never replaces server-side enforcement.",
+                ],
+                [
+                  "Backend Service",
+                  "The backend validates app keys, user credentials, licenses, sessions, device IDs, IP/HWID bans, request signatures, and response signatures.",
+                ],
+                [
+                  "Background Worker",
+                  "Longer tasks such as bulk license generation, bulk deletes, file encryption work, and queued jobs run outside the request path.",
+                ],
               ].map(([title, copy]) => (
-                <div key={title} className="rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4">
+                <div
+                  key={title}
+                  className="rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4"
+                >
                   <div className="mb-2 flex items-center gap-2 font-medium text-[rgb(var(--rage-foreground))]">
                     <HiServerStack className="h-4 w-4 text-primary-color" />
                     {title}
@@ -265,12 +448,27 @@ export default function DocsPage() {
 
           <Section id="quickstart" title="Quickstart">
             <ol className="list-decimal space-y-2 pl-5">
-              <li>Start PostgreSQL, Redis, the backend on port 8500, and the frontend on port 3500.</li>
-              <li>Open the admin panel and log in with your configured admin credentials.</li>
-              <li>Create an application, then copy the application API key and secret.</li>
-              <li>Copy the request signing key, response signing key, and file encryption key from the application API page.</li>
+              <li>
+                Start PostgreSQL, Redis, the backend on port 8500, and the
+                frontend on port 3500.
+              </li>
+              <li>
+                Open the admin panel and log in with your configured admin
+                credentials.
+              </li>
+              <li>
+                Create an application, then copy the application API key and
+                secret.
+              </li>
+              <li>
+                Copy the request signing key, response signing key, and file
+                encryption key from the application API page.
+              </li>
               <li>Create a license type, then generate licenses.</li>
-              <li>Connect your loader through an SDK or direct REST calls using only the Integration API.</li>
+              <li>
+                Connect your loader through an SDK or direct REST calls using
+                only the Integration API.
+              </li>
             </ol>
             <CodeBlock>{`POST /api/integration/auth/login
 Headers:
@@ -287,15 +485,40 @@ Body:
 
           <Section id="sdk-setup" title="SDK Setup">
             <p>
-              RageAuth includes SDK/client code in the repo for Python, C++, and the hardened Windows .NET loader. The Python and C++ files still expose the compatibility class name `AuthgateAPI`; use it as the RageAuth SDK client until the package/class names are fully renamed.
+              RageAuth includes SDK/client code in the repo for Python, C++, and
+              the hardened Windows .NET loader. The Python and C++ clients still
+              expose the compatibility class name `AuthgateAPI`; treat it as the
+              RageAuth SDK client until the class names are fully rebranded.
             </p>
             <p>Required values from the admin application API page:</p>
             <ul className="list-disc space-y-1 pl-5">
-              <li>`base_url`: `https://your-domain.com/api/integration`.</li>
-              <li>`api_key` and `api_secret`: application credentials, not admin credentials.</li>
-              <li>`files_encryption_key`: base64 key for encrypted file downloads.</li>
-              <li>`request_signing_key` and `response_signing_key`: base64 keys for signed requests and response verification.</li>
+              <li>
+                `base_url`: your Integration API URL, normally
+                `https://your-domain.com/api/integration`.
+              </li>
+              <li>
+                `api_key` and `api_secret`: application credentials, not admin
+                credentials.
+              </li>
+              <li>
+                `files_encryption_key`: base64 AES key used when downloading
+                encrypted files.
+              </li>
+              <li>
+                `request_signing_key`: base64 HMAC key used to sign client
+                requests when request signing is enabled.
+              </li>
+              <li>
+                `response_signing_key`: base64 HMAC key used to verify server
+                responses when response signing is enabled.
+              </li>
             </ul>
+            <p>
+              Never place dashboard credentials, admin API keys, reseller
+              passwords, database credentials, or server secrets in a
+              distributed SDK client. A loader should only contain the
+              application-level Integration API values.
+            </p>
             <CodeBlock>{`# Python SDK setup
 python -m venv .venv
 .venv\\Scripts\\pip install requests cryptography
@@ -321,15 +544,524 @@ client.login(auth)
 context = client.get_app_context()
 print(context.user.username)
 print(context.user.membership.remaining_time(context.server_time))`}</CodeBlock>
-            <CodeBlock>{`# C++ SDK setup
-cd clients\\cplusplus
-cmake -S . -B build
-cmake --build build --config Release
+            <div id="cplusplus-sdk" className="scroll-mt-24 space-y-4">
+              <h3 className="text-xl font-semibold text-[rgb(var(--rage-foreground))]">
+                C++ SDK
+              </h3>
+              <p>
+                The RageAuth C++ SDK is a drop-in C++17 client library for
+                trusted desktop integrations. For distributed loaders, use the
+                secure gateway SDK in{" "}
+                <span className="font-mono text-[rgb(var(--rage-foreground))]">
+                  loader/rageauth-loader-gateway-sdk
+                </span>
+                . It talks only to the loader gateway and never contains the
+                RageAuth API key, API secret, signing keys, file encryption key,
+                or admin key.
+              </p>
+              <div className="rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4">
+                <div className="mb-2 font-medium text-[rgb(var(--rage-foreground))]">
+                  Values to send to the loader developer
+                </div>
+                <CodeBlock>{`Gateway URL: https://api.ragebyte.xyz/loader-gateway
+Loader version: 1.0.0
+C++ SDK: loader/rageauth-loader-gateway-sdk/rageauth_loader_gateway.hpp
+Example: loader/rageauth-loader-gateway-sdk/example.cpp
 
-Required packages:
-- libcurl
-- OpenSSL
-- nlohmann_json`}</CodeBlock>
+Do not send:
+API key, API secret, files encryption key, request signing key,
+response signing key, admin API key, database credentials, or gateway secrets.`}</CodeBlock>
+              </div>
+              <div id="cplusplus-installation" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Installation
+                </h4>
+                <ol className="list-decimal space-y-1 pl-5">
+                  <li>
+                    Copy `rageauth_loader_gateway.hpp` into your C++ project.
+                  </li>
+                  <li>Include `rageauth_loader_gateway.hpp` in your loader code.</li>
+                  <li>
+                    Link your executable against libcurl and include
+                    nlohmann/json.
+                  </li>
+                </ol>
+                <div>
+                  <div className="mb-2 font-medium text-[rgb(var(--rage-foreground))]">
+                    Requirements
+                  </div>
+                  <ul className="list-disc space-y-1 pl-5">
+                    <li>C++17 or higher.</li>
+                    <li>libcurl for HTTP requests.</li>
+                    <li>nlohmann/json for JSON parsing.</li>
+                  </ul>
+                </div>
+                <CodeBlock>{`# Folder layout
+loader/rageauth-loader-gateway-sdk/
+  rageauth_loader_gateway.hpp   # Header-only loader gateway SDK
+  example.cpp                   # Minimal loader example
+  README.md                     # Integration notes`}</CodeBlock>
+                <CodeBlock>{`# Ubuntu/Debian
+sudo apt-get install libcurl4-openssl-dev nlohmann-json3-dev
+
+# macOS
+brew install curl nlohmann-json
+
+# Windows with vcpkg
+vcpkg install curl nlohmann-json`}</CodeBlock>
+              </div>
+              <div id="cplusplus-quick-start" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Quick Start
+                </h4>
+                <p>
+                  The loader receives only the gateway URL and loader version.
+                  All RageAuth secrets stay on the server in the gateway Docker
+                  environment.
+                </p>
+                <CodeBlock>{`#include "rageauth_loader_gateway.hpp"
+#include <iostream>
+
+int main() {
+    rageauth_loader_gateway::Client client({
+        "https://api.ragebyte.xyz/loader-gateway",
+        "1.0.0",
+        "",
+        15
+    });
+
+    try {
+        rageauth_loader_gateway::HardwareIds hardware{
+            "stable-machine-hwid",
+            "optional-stable-gpu-hwid"
+        };
+
+        auto login = client.login("rage-license-key", hardware);
+        auto session = client.check_session(hardware);
+        auto result = client.protected_action(hardware);
+        client.logout();
+    } catch (const rageauth_loader_gateway::GatewayError& error) {
+        std::cerr << "Auth failed: " << error.what() << std::endl;
+    }
+
+    return 0;
+}`}</CodeBlock>
+              </div>
+              <div id="cplusplus-compilation" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Compilation
+                </h4>
+                <CodeBlock>{`# Using g++
+g++ -std=c++17 example.cpp -o rageauth-loader -lcurl`}</CodeBlock>
+                <CodeBlock>{`# Using CMake
+find_package(CURL REQUIRED)
+find_package(OpenSSL REQUIRED)
+find_package(nlohmann_json REQUIRED)
+
+add_executable(rageauth-loader example.cpp)
+target_link_libraries(
+    rageauth-loader
+    CURL::libcurl
+    nlohmann_json::nlohmann_json
+)`}</CodeBlock>
+              </div>
+              <div id="cplusplus-authentication" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Authentication Strategies
+                </h4>
+                <p>The SDK supports license-only client authentication.</p>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  TokenAuthStrategy (Recommended)
+                </div>
+                <p>
+                  `TokenAuthStrategy` gets a session token on login and can
+                  refresh it when the SDK has reusable credentials.
+                </p>
+                <CodeBlock>{`// License-key login
+auto auth = std::make_unique<authgate::TokenAuthStrategy>(
+    "",
+    "",
+    "LICENSE-CODE"
+);
+client.login(std::move(auth));
+
+// Device-authenticated license login
+auto auth = std::make_unique<authgate::TokenAuthStrategy>(
+    "",
+    "",
+    "LICENSE-CODE",
+    "stable-device-hwid"
+);
+client.login(std::move(auth));`}</CodeBlock>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  LegacyAuthStrategy
+                </div>
+                <p>
+                  `LegacyAuthStrategy` sends credentials with every request. In
+                  RageAuth it should only be used with `x-api-license-code` for
+                  compatibility with older license-code clients.
+                </p>
+                <CodeBlock>{`// Legacy license auth, only for compatibility
+auto auth = std::make_unique<authgate::LegacyAuthStrategy>(
+    "",
+    "",
+    "LICENSE-CODE",
+    "stable-device-hwid"
+);
+client.login(std::move(auth));`}</CodeBlock>
+              </div>
+              <div id="cplusplus-common-operations" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Common Operations
+                </h4>
+                <p>
+                  `get_app_context()` returns the application, public server
+                  variables, available files, authenticated user, membership
+                  state, and server time.
+                </p>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  Check Membership Status
+                </div>
+                <CodeBlock>{`// Check membership status
+authgate::AppContext context = client.get_app_context();
+
+if (context.user.has_value() && context.user->membership.is_active) {
+    // User can continue into the protected app.
+} else {
+    // Block access or show upgrade flow.
+}`}</CodeBlock>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  Show Remaining Time
+                </div>
+                <p>
+                  `active_until` is the UTC time the membership expires. Compare
+                  it against `context.server_time`, not the local device clock,
+                  so the loader is not affected by clock tampering.
+                </p>
+                <CodeBlock>{`// Show remaining membership time using server time
+authgate::AppContext context = client.get_app_context();
+const auto& membership = context.user->membership;
+
+if (membership.is_lifetime) {
+    std::cout << "Lifetime access\\n";
+} else if (membership.active_until.has_value()) {
+    std::cout << "Active until: "
+              << membership.active_until.value()
+              << " (server time: " << context.server_time << ")\\n";
+}`}</CodeBlock>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  First License Use
+                </div>
+                <CodeBlock>{`// First valid license login creates the license user automatically.
+auto auth = std::make_unique<authgate::TokenAuthStrategy>(
+    "",
+    "",
+    "LICENSE-CODE",
+    "stable-device-hwid"
+);
+client.login(std::move(auth));`}</CodeBlock>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  Access Server Variables
+                </div>
+                <CodeBlock>{`// Read server-sided variables from app context
+authgate::AppContext context = client.get_app_context();
+
+for (const auto& variable : context.application.variables) {
+    std::cout << variable.name << ": " << variable.value << "\\n";
+}`}</CodeBlock>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  User Variables
+                </div>
+                <CodeBlock>{`// User variables
+authgate::UserVariable saved = client.set_user_variable("theme", "dark");
+
+std::optional<authgate::UserVariable> theme = client.get_user_variable("theme");
+if (theme.has_value()) {
+    std::cout << theme->name << ": " << theme->value << "\\n";
+}
+
+std::vector<authgate::UserVariable> variables = client.get_all_user_variables();
+for (const auto& variable : variables) {
+    std::cout << variable.name << ": " << variable.value << "\\n";
+}`}</CodeBlock>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  Download Files
+                </div>
+                <p>
+                  To download an encrypted file, first read the files from
+                  `get_app_context()`, then call `download_file`. The SDK
+                  decrypts AES-GCM files when `decrypt` is `true`.
+                </p>
+                <CodeBlock>{`authgate::AppContext context = client.get_app_context();
+
+for (const auto& file : context.application.files) {
+    std::cout << file.name << " => " << file.id << "\\n";
+}
+
+std::vector<uint8_t> bytes = client.download_file(
+    "file-uuid-from-context",
+    true,
+    "downloaded.bin"
+);
+
+std::cout << "Downloaded " << bytes.size() << " bytes\\n";`}</CodeBlock>
+              </div>
+              <div id="cplusplus-error-handling" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Error Handling
+                </h4>
+                <p>
+                  The SDK raises specific exception types. Treat authentication,
+                  authorization, signature, and validation failures as hard
+                  failures inside the loader.
+                </p>
+                <CodeBlock>{`try {
+    client.get_app_context();
+
+} catch (const authgate::AuthenticationError& error) {
+    std::cerr << "Authentication failed: wrong credentials, expired token, or not logged in\\n";
+
+} catch (const authgate::AuthorizationError& error) {
+    std::string code = error.get_error_code();
+    if (code == "BANNED") {
+        std::cerr << "Account banned\\n";
+    } else if (code == "INACTIVE_MEMBERSHIP") {
+        std::cerr << "Membership expired\\n";
+    } else {
+        std::cerr << "Access denied: " << code << "\\n";
+    }
+
+} catch (const authgate::ValidationError& error) {
+    for (const auto& [field, message] : error.get_validation_errors()) {
+        std::cerr << field << ": " << message << "\\n";
+    }
+
+} catch (const authgate::ResponseSignatureError& error) {
+    std::cerr << "Response signature failed verification\\n";
+
+} catch (const authgate::NetworkError& error) {
+    std::cerr << "Connection failed: " << error.what() << "\\n";
+
+} catch (const authgate::AuthgateApiError& error) {
+    std::cerr << "RageAuth API error: " << error.what() << "\\n";
+}`}</CodeBlock>
+              </div>
+              <div id="cplusplus-device-authentication" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Device Authentication
+                </h4>
+                <p>
+                  If device authentication is enabled for the application, pass
+                  a stable `hardware_id` during license login. Use a
+                  composite device fingerprint that remains stable across normal
+                  reboots and updates.
+                </p>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  During Login
+                </div>
+                <CodeBlock>{`// Login with device authentication
+std::string hardwareId = "stable-device-hwid";
+
+auto auth = std::make_unique<authgate::TokenAuthStrategy>(
+    "",
+    "",
+    "LICENSE-CODE",
+    hardwareId
+);
+client.login(std::move(auth));`}</CodeBlock>
+                <div className="font-medium text-[rgb(var(--rage-foreground))]">
+                  License Registration
+                </div>
+                <CodeBlock>{`// Explicit license-code registration is optional.
+// Normal /auth/login also creates the license user on first valid use.
+std::string hardwareId = "stable-device-hwid";
+authgate::User user =
+    client.sign_up_with_license_code("LICENSE-CODE", hardwareId);`}</CodeBlock>
+              </div>
+              <div id="cplusplus-api-reference" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  C++ API Reference
+                </h4>
+                <CodeBlock>{`authgate::AuthgateAPI(
+    const std::string& base_url,              // RageAuth Integration API URL
+    const std::string& api_key,               // Application API key
+    const std::string& api_secret,            // Application API secret
+    const std::string& files_encryption_key,  // Base64 file encryption key
+    const std::string& request_signing_key,   // Base64 request signing key
+    bool request_signing_enabled,
+    const std::string& response_signing_key,  // Base64 response signing key
+    bool response_signing_enabled,
+    bool verify_ssl = true                    // Set false only for local/self-signed tests
+)`}</CodeBlock>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>
+                    `void login(std::unique_ptr&lt;AuthStrategy&gt;
+                    auth_strategy)`: authenticate with a license-code token or
+                    legacy license strategy.
+                  </li>
+                  <li>`void logout()`: clear the active SDK session.</li>
+                  <li>
+                    `AppContext get_app_context()`: fetch app, file, variable,
+                    user, membership, and server-time data.
+                  </li>
+                  <li>
+                    `User sign_up_with_license_code(const std::string&amp; code,
+                    const std::string&amp; hardware_id = &quot;&quot;)`: create
+                    an account from a license code.
+                  </li>
+                  <li>
+                    `std::vector&lt;uint8_t&gt; download_file(...)`: download
+                    and optionally decrypt a protected file.
+                  </li>
+                  <li>
+                    `std::optional&lt;UserVariable&gt; get_user_variable(const
+                    std::string&amp; name)`: get one user variable.
+                  </li>
+                  <li>
+                    `UserVariable set_user_variable(const std::string&amp; name,
+                    const std::string&amp; value)`: create or update a user
+                    variable.
+                  </li>
+                  <li>
+                    `std::vector&lt;UserVariable&gt; get_all_user_variables()`:
+                    list all user variables.
+                  </li>
+                </ul>
+                <CodeBlock>{`struct Variable {
+    std::string name;
+    std::string value;
+};
+
+struct UserVariable {
+    std::string name;
+    std::string value;
+};
+
+struct File {
+    std::string id;
+    std::string name;
+    std::string mime_type;
+    bool is_encrypted;
+};
+
+struct Application {
+    std::string id;
+    std::string name;
+    std::vector<Variable> variables;
+    std::vector<File> files;
+};
+
+struct Membership {
+    bool is_active;
+    bool is_lifetime;
+    std::optional<std::string> active_until;  // ISO 8601 UTC, empty if lifetime/none
+};
+
+struct User {
+    std::string id;
+    std::string username;
+    Membership membership;
+};
+
+struct AppContext {
+    Application application;
+    std::optional<User> user;
+    std::string server_time;  // ISO 8601 UTC, anchor for active_until
+};`}</CodeBlock>
+              </div>
+              <div id="cplusplus-complete-example" className="space-y-4">
+                <h4 className="text-lg font-semibold text-[rgb(var(--rage-foreground))]">
+                  Complete Example
+                </h4>
+                <CodeBlock>{`#include "authgate_api.hpp"
+#include <iostream>
+#include <memory>
+
+int main() {
+    authgate::AuthgateAPI client(
+        "http://91.208.206.112/api/integration",
+        "api-key",
+        "api-secret",
+        "file-encryption-key",
+        "request-signing-key",
+        true,
+        "response-signing-key",
+        true,
+        false
+    );
+
+    try {
+        auto auth = std::make_unique<authgate::TokenAuthStrategy>(
+            "",
+            "",
+            "LICENSE-CODE",
+            "stable-device-hwid"
+        );
+        client.login(std::move(auth));
+
+        authgate::AppContext context = client.get_app_context();
+
+        if (context.user.has_value() &&
+            context.user->membership.is_active) {
+            std::cout << "Welcome to " << context.application.name << "\\n";
+
+            if (!context.application.files.empty()) {
+                client.download_file(
+                    context.application.files[0].id,
+                    true,
+                    "config.bin"
+                );
+            }
+        } else {
+            std::cout << "No active membership\\n";
+        }
+
+    } catch (const authgate::AuthenticationError& error) {
+        std::cerr << "Login failed: " << error.what() << "\\n";
+        return 1;
+    } catch (const authgate::AuthorizationError& error) {
+        std::cerr << "Access denied: " << error.get_error_code() << "\\n";
+        return 1;
+    } catch (const authgate::AuthgateApiError& error) {
+        std::cerr << "Error: " << error.what() << "\\n";
+        return 1;
+    }
+
+    return 0;
+}`}</CodeBlock>
+              </div>
+              <div className="rounded-lg border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] p-4">
+                <div className="mb-2 font-medium text-[rgb(var(--rage-foreground))]">
+                  C++ integration notes
+                </div>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>
+                    Use token auth for new loaders. Legacy auth only attaches
+                    credentials to each request and should be avoided for new
+                    production clients.
+                  </li>
+                  <li>
+                    Use a stable HWID generated from multiple device traits. Do
+                    not use a random value that changes every launch.
+                  </li>
+                  <li>
+                    The Integration API supports GPU HWID as `gpu_hardware_id`.
+                    The current C++ compatibility SDK accepts `hardware_id`; add
+                    GPU HWID through a SDK update or direct signed REST call if
+                    you require GPU binding in C++ today.
+                  </li>
+                  <li>
+                    Leave SSL verification enabled in production. Only disable
+                    it for local testing against self-signed certificates.
+                  </li>
+                  <li>
+                    Handle `BANNED`, `INACTIVE_MEMBERSHIP`, validation errors,
+                    and response signature failures as hard failures in your
+                    loader.
+                  </li>
+                </ul>
+              </div>
+            </div>
             <CodeBlock>{`# Hardened .NET loader setup
 copy loader\\secure-loader-dotnet\\secure-loader.example.json loader\\secure-loader-dotnet\\secure-loader.json
 
@@ -340,15 +1072,24 @@ copy loader\\secure-loader-dotnet\\secure-loader.example.json loader\\secure-loa
 
           <Section id="api-setup" title="API Setup">
             <p>
-              Use the Integration API from your loader or SDK. Use Admin API, UI Admin API, and privileged reseller actions only from trusted servers or authenticated dashboards.
+              Use the Integration API from your loader or SDK. Use Admin API, UI
+              Admin API, and privileged reseller actions only from trusted
+              servers or authenticated dashboards.
             </p>
             <div className="overflow-x-auto rounded-lg border border-[rgb(var(--rage-border))]">
               <table className="w-full min-w-[50rem] text-left text-sm">
                 <tbody>
                   {apiFamilies.map(([name, path, detail]) => (
-                    <tr key={name} className="border-b border-[rgb(var(--rage-border))] last:border-b-0">
-                      <td className="w-44 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">{name}</td>
-                      <td className="w-44 px-4 py-3 font-mono text-xs text-primary-color">{path}</td>
+                    <tr
+                      key={name}
+                      className="border-b border-[rgb(var(--rage-border))] last:border-b-0"
+                    >
+                      <td className="w-44 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">
+                        {name}
+                      </td>
+                      <td className="w-44 px-4 py-3 font-mono text-xs text-primary-color">
+                        {path}
+                      </td>
                       <td className="px-4 py-3">{detail}</td>
                     </tr>
                   ))}
@@ -360,19 +1101,22 @@ x-api-key: <application_api_key>
 x-api-secret: <application_api_secret>
 Authorization: Bearer <session_token>  # user-protected endpoints only
 
-# Legacy/device headers when enabled
-x-api-username: <username>
-x-api-password: <password>
+# License/device headers when enabled
 x-api-license-code: <license_code>
 x-hardware-id: <hardware_id>
 x-gpu-hardware-id: <gpu_hardware_id>`}</CodeBlock>
             <p>
-              When request signing is enabled, the SDK adds nonce, timestamp, and HMAC signature headers automatically. When response signing is enabled, the SDK rejects tampered or spoofed responses.
+              When request signing is enabled, the SDK adds nonce, timestamp,
+              and HMAC signature headers automatically. When response signing is
+              enabled, the SDK rejects tampered or spoofed responses.
             </p>
           </Section>
 
           <Section id="api-commands" title="API Commands">
-            <p>These examples use the public deployment URL. Replace keys, IDs, and tokens with values from your application.</p>
+            <p>
+              These examples use the public deployment URL. Replace keys, IDs,
+              and tokens with values from your application.
+            </p>
             <CodeBlock>{`# Health
 curl http://91.208.206.112/api/health
 
@@ -388,26 +1132,11 @@ curl -X POST http://91.208.206.112/api/integration/auth/login ^
   -H "x-api-secret: <application_api_secret>" ^
   -d "{\\"credentials\\":{\\"code\\":\\"LICENSE-KEY\\"},\\"hardware_id\\":\\"device-hwid\\",\\"gpu_hardware_id\\":\\"gpu-hwid\\"}"
 
-# Username/password login
-curl -X POST http://91.208.206.112/api/integration/auth/login ^
-  -H "Content-Type: application/json" ^
-  -H "x-api-key: <application_api_key>" ^
-  -H "x-api-secret: <application_api_secret>" ^
-  -d "{\\"credentials\\":{\\"username\\":\\"user\\",\\"password\\":\\"pass\\"},\\"hardware_id\\":\\"device-hwid\\",\\"gpu_hardware_id\\":\\"gpu-hwid\\"}"
-
 # Check authenticated session
 curl -X GET http://91.208.206.112/api/integration/auth/session ^
   -H "x-api-key: <application_api_key>" ^
   -H "x-api-secret: <application_api_secret>" ^
-  -H "Authorization: Bearer <session_token>"
-
-# Redeem or upgrade with a license
-curl -X POST http://91.208.206.112/api/integration/activate_license ^
-  -H "Content-Type: application/json" ^
-  -H "x-api-key: <application_api_key>" ^
-  -H "x-api-secret: <application_api_secret>" ^
-  -H "Authorization: Bearer <session_token>" ^
-  -d "{\\"code\\":\\"LICENSE-KEY\\"}"`}</CodeBlock>
+  -H "Authorization: Bearer <session_token>"`}</CodeBlock>
             <CodeBlock>{`# Dashboard/admin login token
 curl -X POST http://91.208.206.112/api/ui/admin/auth/token ^
   -H "Content-Type: application/x-www-form-urlencoded" ^
@@ -432,7 +1161,10 @@ curl -X POST http://91.208.206.112/api/reseller/licenses/generate ^
           </Section>
 
           <Section id="local-hosting" title="Local Hosting">
-            <p>For LAN testing, bind both services to `0.0.0.0` and access them through your machine IP.</p>
+            <p>
+              For LAN testing, bind both services to `0.0.0.0` and access them
+              through your machine IP.
+            </p>
             <CodeBlock>{`Backend:
 python -m uvicorn authgate.entrypoints.asgi:app --host 0.0.0.0 --port 8500
 
@@ -446,7 +1178,10 @@ http://192.168.4.81:3500`}</CodeBlock>
 
           <Section id="production-deploy" title="Production Deploy">
             <p>
-              Production should run behind TLS, with real secrets, restricted CORS origins, trusted hostnames, Redis-backed rate limits, and a database backup plan. Do not expose development secrets or wildcard CORS in production.
+              Production should run behind TLS, with real secrets, restricted
+              CORS origins, trusted hostnames, Redis-backed rate limits, and a
+              database backup plan. Do not expose development secrets or
+              wildcard CORS in production.
             </p>
             <CodeBlock>{`ENVIRONMENT=production
 SECRET_KEY=<high-entropy-jwt-secret>
@@ -464,14 +1199,34 @@ TRUST_PROXY_HEADERS=true`}</CodeBlock>
                 <tbody>
                   {[
                     ["DATABASE_URI", "PostgreSQL connection string."],
-                    ["REDIS_URL", "Redis database used for sessions and rate limits."],
-                    ["SECRET_KEY", "JWT signing secret for admin and reseller tokens."],
-                    ["SECRET_CRYPTO_MASTER_KEY_B64", "AES-GCM key for encrypted stored secrets."],
-                    ["FILE_CRYPTO_MASTER_KEY_B64", "Master key for application file encryption keys."],
-                    ["RATE_LIMIT_*", "Per-minute request limits for auth, write, and general traffic."],
+                    [
+                      "REDIS_URL",
+                      "Redis database used for sessions and rate limits.",
+                    ],
+                    [
+                      "SECRET_KEY",
+                      "JWT signing secret for admin and reseller tokens.",
+                    ],
+                    [
+                      "SECRET_CRYPTO_MASTER_KEY_B64",
+                      "AES-GCM key for encrypted stored secrets.",
+                    ],
+                    [
+                      "FILE_CRYPTO_MASTER_KEY_B64",
+                      "Master key for application file encryption keys.",
+                    ],
+                    [
+                      "RATE_LIMIT_*",
+                      "Per-minute request limits for auth, write, and general traffic.",
+                    ],
                   ].map(([name, detail]) => (
-                    <tr key={name} className="border-b border-[rgb(var(--rage-border))] last:border-b-0">
-                      <td className="px-4 py-3 font-mono text-xs text-primary-color">{name}</td>
+                    <tr
+                      key={name}
+                      className="border-b border-[rgb(var(--rage-border))] last:border-b-0"
+                    >
+                      <td className="px-4 py-3 font-mono text-xs text-primary-color">
+                        {name}
+                      </td>
                       <td className="px-4 py-3">{detail}</td>
                     </tr>
                   ))}
@@ -482,13 +1237,20 @@ TRUST_PROXY_HEADERS=true`}</CodeBlock>
 
           <Section id="applications" title="Applications">
             <p>
-              An application is the security boundary for one protected product. Each app has an API key, API secret, admin API key, file encryption key, request signing key, response signing key, and settings for token auth, legacy auth, anonymous access, and device authentication.
+              An application is the security boundary for one protected product.
+              Each app has an API key, API secret, admin API key, file
+              encryption key, request signing key, response signing key, and
+              settings for token auth, legacy auth, anonymous access, and device
+              authentication.
             </p>
           </Section>
 
           <Section id="licenses" title="Licenses">
             <p>
-              Licenses can be credentials licenses or upgrade/redeem keys. They can have a finite duration or lifetime access. Admins can generate keys, assign license types, add notes, ban/unban keys, delete keys, and bulk extend or delete unused keys.
+              Licenses can be credentials licenses or upgrade/redeem keys. They
+              can have a finite duration or lifetime access. Admins can generate
+              keys, assign license types, add notes, ban/unban keys, delete
+              keys, and bulk extend or delete unused keys.
             </p>
             <CodeBlock>{`POST /api/ui/admin/applications/{application_id}/licenses
 {
@@ -501,13 +1263,19 @@ TRUST_PROXY_HEADERS=true`}</CodeBlock>
 
           <Section id="users" title="Users">
             <p>
-              Users can authenticate by license, username/password, or email/password depending on your client flow. RageAuth tracks memberships, devices, known IPs, active sessions, last login, and remaining time.
+              Users authenticate through unique license keys from the loader.
+              RageAuth tracks
+              memberships, devices, known IPs, active sessions, last login, and
+              remaining time.
             </p>
           </Section>
 
           <Section id="resellers" title="Resellers">
             <p>
-              Admins can create reseller accounts with key limits and balance. Seller settings control default license type, max keys per generation, cost per key, HWID reset permission, add-time permission, and whether resellers can view HWIDs or IPs.
+              Admins can create reseller accounts with key limits and balance.
+              Seller settings control default license type, max keys per
+              generation, cost per key, HWID reset permission, add-time
+              permission, and whether resellers can view HWIDs or IPs.
             </p>
             <CodeBlock>{`POST /api/reseller/licenses/generate
 Authorization: Bearer <reseller_token>
@@ -520,29 +1288,44 @@ Authorization: Bearer <reseller_token>
 
           <Section id="files-and-variables" title="Files and Variables">
             <p>
-              Files can be uploaded and optionally stored encrypted. Variables are app-wide values your client can fetch without hardcoding them in the loader. Use variables for runtime configuration, not for secrets that must remain server-only.
+              Files can be uploaded and optionally stored encrypted. Variables
+              are app-wide values your client can fetch without hardcoding them
+              in the loader. Use variables for runtime configuration, not for
+              secrets that must remain server-only.
             </p>
           </Section>
 
           <Section id="analytics-and-logs" title="Analytics and Logs">
             <p>
-              Admin analytics include license totals, user totals, active users, daily activity, reseller performance, and user security details. App logs and audit logs give operators a trail of application events and admin/reseller actions.
+              Admin analytics include license totals, user totals, active users,
+              daily activity, reseller performance, and user security details.
+              App logs and audit logs give operators a trail of application
+              events and admin/reseller actions.
             </p>
           </Section>
 
           <Section id="security" title="Security">
             <p>
-              RageAuth includes token sessions, request signing, response signing, device authentication with HWID and GPU HWID storage, IP/HWID/user/license bans, whitelist rules, rate limiting, security headers, request size limits, encrypted file storage, encrypted webhook secrets, and production startup checks for weak secrets.
+              RageAuth includes token sessions, request signing, response
+              signing, device authentication with HWID and GPU HWID storage,
+              IP/HWID/user/license bans, whitelist rules, rate limiting,
+              security headers, request size limits, encrypted file storage,
+              encrypted webhook secrets, and production startup checks for weak
+              secrets.
             </p>
             <p>
-              For production, enable TLS, pin the expected certificate/public key in your loader, rotate keys after exposure, and keep admin credentials out of distributed binaries.
+              For production, enable TLS, pin the expected certificate/public
+              key in your loader, rotate keys after exposure, and keep admin
+              credentials out of distributed binaries.
             </p>
           </Section>
 
           <Section id="client-api" title="Client API">
             <EndpointTable rows={clientEndpoints} />
             <p>
-              The client API uses `x-api-key` and `x-api-secret` headers. Protected user calls also use `Authorization: Bearer &lt;session_token&gt;`.
+              The client API uses `x-api-key` and `x-api-secret` headers.
+              Protected user calls also use `Authorization: Bearer
+              &lt;session_token&gt;`.
             </p>
           </Section>
 
@@ -551,9 +1334,16 @@ Authorization: Bearer <reseller_token>
               <table className="w-full min-w-[42rem] text-left text-sm">
                 <tbody>
                   {adminEndpoints.map(([name, path]) => (
-                    <tr key={name} className="border-b border-[rgb(var(--rage-border))] last:border-b-0">
-                      <td className="w-52 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">{name}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-[rgb(var(--rage-muted))]">{path}</td>
+                    <tr
+                      key={name}
+                      className="border-b border-[rgb(var(--rage-border))] last:border-b-0"
+                    >
+                      <td className="w-52 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">
+                        {name}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-[rgb(var(--rage-muted))]">
+                        {path}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -562,7 +1352,11 @@ Authorization: Bearer <reseller_token>
           </Section>
 
           <Section id="reseller-api" title="Reseller API">
-            <p>Reseller endpoints are scoped to the authenticated reseller. They cannot access other reseller accounts or admin-only application settings.</p>
+            <p>
+              Reseller endpoints are scoped to the authenticated reseller. They
+              cannot access other reseller accounts or admin-only application
+              settings.
+            </p>
             <CodeBlock>{`POST /api/reseller/auth/token
 {
   "application_id": "application-uuid",
@@ -583,13 +1377,37 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
                 Secure loader flow
               </div>
               <ol className="list-decimal space-y-2 pl-5">
-                <li>Generate a stable hardware ID from multiple machine traits and pass a separate GPU hardware ID when available.</li>
-                <li>Initialize RageAuth with the app API key and secret.</li>
-                <li>Log in with a license key or username/password.</li>
-                <li>Send the session token on protected calls.</li>
-                <li>Enable request and response signing for production builds.</li>
-                <li>Never trust loader-side checks alone; enforce access on the backend.</li>
+                <li>
+                  Generate a stable hardware ID from multiple machine traits and
+                  pass a separate GPU hardware ID when available.
+                </li>
+                <li>
+                  Send the license, HWID, GPU HWID, and loader version to
+                  `https://api.ragebyte.xyz/loader-gateway/auth/login`.
+                </li>
+                <li>
+                  Store the returned gateway session token in memory only.
+                </li>
+                <li>
+                  Send `Authorization: Bearer &lt;session&gt;` on gateway
+                  protected calls with the same HWID/GPU HWID and loader
+                  version.
+                </li>
+                <li>
+                  Never trust loader-side checks alone; enforce access on the
+                  gateway/backend.
+                </li>
               </ol>
+              <CodeBlock>{`POST /loader-gateway/auth/login
+{
+  "license": "rage-j-d-9-6-i-1-50-c",
+  "hardware_id": "stable-machine-hwid",
+  "gpu_hardware_id": "optional-stable-gpu-hwid",
+  "loader_version": "1.0.0"
+}
+
+POST /loader-gateway/auth/session
+Authorization: Bearer <gateway-session>`}</CodeBlock>
             </div>
           </Section>
 
@@ -607,7 +1425,10 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
                 "Use encrypted file storage for protected downloads.",
                 "Monitor audit logs and failed auth spikes.",
               ].map((item) => (
-                <li key={item} className="flex gap-2 rounded-md border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] px-3 py-2">
+                <li
+                  key={item}
+                  className="flex gap-2 rounded-md border border-[rgb(var(--rage-border))] bg-[rgb(var(--rage-surface))] px-3 py-2"
+                >
                   <HiArrowRight className="mt-1 h-4 w-4 shrink-0 text-primary-color" />
                   <span>{item}</span>
                 </li>
@@ -615,13 +1436,33 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
             </ul>
           </Section>
 
+          <Section id="support" title="Support">
+            <p>
+              For a loader or external frontend, start with the SDK section, API
+              setup, client API table, and admin API table on this page. Keep
+              client credentials separate from admin credentials and use the
+              reseller API only from the reseller panel or trusted seller tools.
+            </p>
+            <p>
+              When debugging, check `/api/health`, verify the application API
+              key and secret, confirm the license has time remaining, and review
+              the dashboard audit logs for failed authentication, blacklist, or
+              signature events.
+            </p>
+          </Section>
+
           <Section id="reference" title="Full Feature Reference">
             <div className="overflow-x-auto rounded-lg border border-[rgb(var(--rage-border))]">
               <table className="w-full min-w-[42rem] text-left text-sm">
                 <tbody>
                   {featureRows.map(([name, detail]) => (
-                    <tr key={name} className="border-b border-[rgb(var(--rage-border))] last:border-b-0">
-                      <td className="w-52 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">{name}</td>
+                    <tr
+                      key={name}
+                      className="border-b border-[rgb(var(--rage-border))] last:border-b-0"
+                    >
+                      <td className="w-52 bg-primary-color/5 px-4 py-3 font-medium text-[rgb(var(--rage-foreground))]">
+                        {name}
+                      </td>
                       <td className="px-4 py-3">{detail}</td>
                     </tr>
                   ))}
@@ -629,17 +1470,27 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
               </table>
             </div>
             <p>
-              For a raw API reference maintained in the repo, see <span className="font-mono text-[rgb(var(--rage-foreground))]">docs/rageauth-api-reference.md</span>.
+              For a raw API reference maintained in the repo, see{" "}
+              <span className="font-mono text-[rgb(var(--rage-foreground))]">
+                docs/rageauth-api-reference.md
+              </span>
+              .
             </p>
           </Section>
         </article>
 
         <aside className="hidden py-8 xl:block">
           <div className="sticky top-20 border-l border-[rgb(var(--rage-border))] pl-6">
-            <div className="mb-3 text-xs font-semibold uppercase text-[rgb(var(--rage-muted))]">On This Page</div>
+            <div className="mb-3 text-xs font-semibold uppercase text-[rgb(var(--rage-muted))]">
+              On This Page
+            </div>
             <nav className="space-y-2 text-sm">
               {onThisPage.map(([label, href]) => (
-                <a key={href} href={href} className="block text-[rgb(var(--rage-muted))] hover:text-primary-color">
+                <a
+                  key={href}
+                  href={href}
+                  className="block text-[rgb(var(--rage-muted))] hover:text-primary-color"
+                >
                   {label}
                 </a>
               ))}

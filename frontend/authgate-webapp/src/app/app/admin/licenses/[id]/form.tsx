@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { useApplication } from "@/app/app/providers/application-provider/context";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,8 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
   const [note, setNote] = useState(object.note || "");
   const [savingNote, setSavingNote] = useState(false);
   const [savingBan, setSavingBan] = useState(false);
+  const [resettingHwid, setResettingHwid] = useState(false);
+  const [resettingGpuHwid, setResettingGpuHwid] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -93,6 +96,36 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
       onSuccess();
     } finally {
       setSavingBan(false);
+    }
+  }
+  async function resetHwid() {
+    if (!window.confirm("Reset the machine HWID binding for this license? The user will need to authenticate from a device again.")) {
+      return;
+    }
+    setResettingHwid(true);
+    try {
+      await adminApiFetch<License>(`/applications/${application.id}/licenses/${object.id}/reset_hwid`, {
+        method: "POST"
+      });
+      toast("HWID reset");
+      onSuccess();
+    } finally {
+      setResettingHwid(false);
+    }
+  }
+  async function resetGpuHwid() {
+    if (!window.confirm("Reset only the GPU HWID binding for this license? The machine HWID will stay registered.")) {
+      return;
+    }
+    setResettingGpuHwid(true);
+    try {
+      await adminApiFetch<License>(`/applications/${application.id}/licenses/${object.id}/reset_gpu_hwid`, {
+        method: "POST"
+      });
+      toast("GPU HWID reset");
+      onSuccess();
+    } finally {
+      setResettingGpuHwid(false);
     }
   }
   function applyLicenseType(id: string | null) {
@@ -173,7 +206,7 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
                       </FormItem>} />
                 </FormCardSection>
               </FormCard>
-            </fieldset>} secondaryCards={<fieldset disabled={disabled}>
+            </fieldset>} secondaryCards={<>
               <FormCard title="Source">
                 <FormCardSection>
                   <div className="space-y-3 text-sm">
@@ -190,7 +223,7 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
               </FormCard>
               <FormCard title="Duration">
                 <FormCardSection>
-                  <fieldset disabled={!!selectedLicenseTypeId}>
+                  <fieldset disabled={disabled || !!selectedLicenseTypeId}>
                     <FormField name="limited_to_minutes" render={({
               field
             }) => <FormItem>
@@ -222,12 +255,43 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
                         {object.is_banned ? "Unban license" : "Ban license"}
                       </Button>
                     </div>
+                    <div className="space-y-3">
+                      <div>
+                        <div className="text-xs font-medium uppercase text-neutral-500 dark:text-neutral-400">Device bindings</div>
+                        <div className="mt-2 space-y-2 text-xs">
+                          <div>
+                            <div className="font-medium text-neutral-600 dark:text-neutral-300">HWID</div>
+                            {(object.hardware_ids?.length || 0) > 0 ? <div className="mt-1 space-y-1">
+                                {object.hardware_ids?.map(hwid => <div key={hwid} className="break-all rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 font-mono dark:border-zinc-800 dark:bg-zinc-950">
+                                    {hwid}
+                                  </div>)}
+                              </div> : <div className="text-neutral-500 dark:text-neutral-400">No HWID registered</div>}
+                          </div>
+                          <div>
+                            <div className="font-medium text-neutral-600 dark:text-neutral-300">GPU ID</div>
+                            {(object.gpu_hardware_ids?.length || 0) > 0 ? <div className="mt-1 space-y-1">
+                                {object.gpu_hardware_ids?.map(gpuHwid => <div key={gpuHwid} className="break-all rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 font-mono dark:border-zinc-800 dark:bg-zinc-950">
+                                    {gpuHwid}
+                                  </div>)}
+                              </div> : <div className="text-neutral-500 dark:text-neutral-400">No GPU ID registered</div>}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant="destructive-outline" onClick={resetHwid} disabled={!object.activated_by_user_id || resettingHwid || (object.hardware_ids?.length || 0) === 0}>
+                          Reset HWID
+                        </Button>
+                        <Button type="button" variant="secondary" onClick={resetGpuHwid} disabled={!object.activated_by_user_id || resettingGpuHwid || (object.gpu_hardware_ids?.length || 0) === 0}>
+                          Reset GPU ID
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </FormCardSection>
               </FormCard>
               <FormCard title="Misc">
                 <FormCardSection>
-                  <fieldset disabled={!!selectedLicenseTypeId}>
+                  <fieldset disabled={disabled || !!selectedLicenseTypeId}>
                     <FormField name="is_credentials_license" render={({
               field
             }) => <FormItem>
@@ -247,7 +311,7 @@ export const UpdateLicenseForm: React.FC<UpdateFormProps<License>> = ({
                   </fieldset>
                 </FormCardSection>
               </FormCard>
-            </fieldset>} actions={<>
+            </>} actions={<>
               <DeleteLicenseButton license={object} />
               <fieldset disabled={disabled}>
                 <FormSaveButton form={form} />

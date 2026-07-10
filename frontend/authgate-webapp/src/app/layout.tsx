@@ -6,7 +6,12 @@ import { inter } from "./fonts";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "RageAuth",
-  description: "RageAuth Frontend"
+  description: "RageAuth Frontend",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/apple-icon.png"
+  }
 };
 export default function RootLayout({
   children

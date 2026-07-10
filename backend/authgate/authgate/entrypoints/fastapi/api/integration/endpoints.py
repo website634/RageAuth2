@@ -43,6 +43,9 @@ INVALID_CREDENTIALS_MESSAGE = "Invalid username or password"
 LICENSE_CANNOT_CREATE_USER_MESSAGE = (
     "This license is not a credentials license and cannot be used for sign up"
 )
+LICENSE_ONLY_AUTH_MESSAGE = (
+    "Password-based client authentication is disabled. Use a license key."
+)
 USERNAME_FIELD = Field(min_length=1, max_length=255)
 PASSWORD_FIELD = Field(min_length=1, max_length=255)
 EMAIL_FIELD = Field(default=None, max_length=255)
@@ -127,7 +130,7 @@ class LicenseCodeCredentials(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    credentials: UsernamePasswordCredentials | EmailPasswordCredentials | LicenseCodeCredentials
+    credentials: LicenseCodeCredentials
     hardware_id: str | None = HARDWARE_ID_FIELD
     gpu_hardware_id: str | None = GPU_HARDWARE_ID_FIELD
 
@@ -239,36 +242,24 @@ def _get_username_by_email(application_id: UUID, email: str, uow: SqlAlchemyUnit
     return row["username"] if row else None
 
 
+def _raise_license_only_auth_disabled() -> None:
+    raise HTTPException(status_code=410, detail=LICENSE_ONLY_AUTH_MESSAGE)
+
+
 @router.post("/auth/login", status_code=200)
 async def auth_login(
-    uow: SqlAlchemyUnitOfWork,
     authenticated_application: AuthenticatedApplication,
     data: LoginRequest,
     executor: Executor,
     request: Request,
 ) -> SessionToken:
-    if isinstance(data.credentials, UsernamePasswordCredentials):
-        credentials = model.UsernamePasswordCredentials(
-            username=data.credentials.username,
-            password=data.credentials.password,
-        )
-    elif isinstance(data.credentials, EmailPasswordCredentials):
-        email = _normalize_email(data.credentials.email)
-        username = _get_username_by_email(authenticated_application.id, email, uow) if email else None
-        if not username:
-            raise HTTPException(status_code=401, detail="Authentication failed")
-        credentials = model.UsernamePasswordCredentials(
-            username=username,
-            password=data.credentials.password,
-        )
-    else:
-        credentials = model.LicenseCodeCredentials(license_code=data.credentials.code)
+    credentials = model.LicenseCodeCredentials(license_code=data.credentials.code)
 
     user_agent = request.headers.get("user-agent")
     ip_address = extract_ip_address(request)
 
-    try:
-        result = executor.handle(
+    def perform_login():
+        return executor.handle(
             commands.Login(
                 application_id=authenticated_application.id,
                 credentials=credentials,
@@ -280,8 +271,43 @@ async def auth_login(
                 gpu_hardware_id=data.gpu_hardware_id,
             )
         )
+
+    try:
+        result = perform_login()
+    except service_exceptions.InvalidCredentials:
+        try:
+            sign_up_status, _ = executor.handle(
+                commands.SignUpWithLicenseCode(
+                    application_id=authenticated_application.id,
+                    code=data.credentials.code,
+                    ip_address=ip_address,
+                    hardware_id=data.hardware_id,
+                    gpu_hardware_id=data.gpu_hardware_id,
+                )
+            )
+        except (
+            service_exceptions.InvalidCredentials,
+            service_exceptions.LicenseCodeInvalid,
+            domain_exceptions.LicenseAlreadyActivated,
+            domain_exceptions.LicenseCannotCreateUser,
+        ):
+            raise HTTPException(status_code=401, detail="Authentication failed")
+
+        if sign_up_status == "banned":
+            raise errors.error_403_banned()
+
+        try:
+            result = perform_login()
+        except (
+            service_exceptions.InvalidCredentials,
+            domain_exceptions.DeviceAuthenticationRequired,
+            domain_exceptions.MaximumNumberOfDevicesReached,
+            domain_exceptions.MaximumNumberOfSimultaneousSessionsReached,
+        ):
+            raise HTTPException(status_code=401, detail="Authentication failed")
+        except domain_exceptions.InactiveMembership:
+            raise HTTPException(status_code=403, detail="Inactive membership")
     except (
-        service_exceptions.InvalidCredentials,
         domain_exceptions.DeviceAuthenticationRequired,
         domain_exceptions.MaximumNumberOfDevicesReached,
         domain_exceptions.MaximumNumberOfSimultaneousSessionsReached,
@@ -358,6 +384,7 @@ async def sign_up(
     sign_up_data: SignUpWithUsernamePasswordRequest,
     request: Request,
 ) -> User:
+    _raise_license_only_auth_disabled()
     email = _normalize_email(sign_up_data.email)
     if views.common.is_username_taken(
         authenticated_application.id, sign_up_data.username, uow
@@ -482,6 +509,7 @@ async def change_username(
     password_hasher: PasswordHasher,
     _record_ip: RecordIpAddress,
 ) -> User:
+    _raise_license_only_auth_disabled()
     if views.common.is_username_taken(
         authenticated_application.id, data.new_username, uow
     ):
@@ -540,6 +568,7 @@ async def forgot_password(
     authenticated_application: AuthenticatedApplication,
     data: ForgotPasswordRequest,
 ) -> ForgotPasswordResponse:
+    _raise_license_only_auth_disabled()
     lookup = data.username_or_email.strip()
     email = _normalize_email(lookup)
     reset_token = secrets.token_urlsafe(32)
@@ -602,6 +631,7 @@ async def reset_password(
     data: ResetPasswordRequest,
     password_hasher: PasswordHasher,
 ) -> None:
+    _raise_license_only_auth_disabled()
     lookup = data.username_or_email.strip()
     email = _normalize_email(lookup)
     token_hash = hashlib.sha256(data.reset_token.encode("utf-8")).hexdigest()
@@ -789,6 +819,7 @@ async def activate_license(
     data: ActivateLicenseRequest,
     request: Request,
 ) -> MembershipLicenseAdjustment:
+    _raise_license_only_auth_disabled()
     try:
         status, result = executor.handle(
             commands.ActivateLicenseAsUser(

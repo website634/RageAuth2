@@ -8,7 +8,6 @@ import { client } from "@/lib/api";
 import { DataUpdatePage, DataUpdatePageHandle } from "../../components/data-update-page";
 import { User } from "../types";
 import { BanAction } from "./actions/ban-action";
-import { ChangePasswordAction } from "./actions/change-password-action";
 import { UpdateUserForm } from "./form";
 export default function Page() {
   const dataUpdatePageRef = useRef<DataUpdatePageHandle<User>>(null);
@@ -29,12 +28,6 @@ export default function Page() {
   };
   const actionsCallback = (user: User) => {
     const actions = [];
-    if (user.credential_type === "username_password") {
-      actions.push(<ChangePasswordAction key="change-password" user={user} onSuccess={async () => {
-        toast("Password changed");
-        return true;
-      }} />);
-    }
     actions.push(<BanAction key="ban" user={user} onSuccess={async () => {
       const updatedUser = await fetchUser();
       if (updatedUser) {
@@ -45,11 +38,5 @@ export default function Page() {
     }} />);
     return actions;
   };
-  return <DataUpdatePage<User> ref={dataUpdatePageRef} title="User" backUrl="/app/admin/users" fetchObject={fetchUser} justCreatedAlert={{
-    title: "Added user",
-    newItemLink: "/app/admin/users/new",
-    newItemText: "add another user",
-    viewAllLink: "/app/admin/users",
-    viewAllText: "view users"
-  }} formComponent={UpdateUserForm} successToastMessage="User updated" actionsCallback={actionsCallback} />;
+  return <DataUpdatePage<User> ref={dataUpdatePageRef} title="User" backUrl="/app/admin/users" fetchObject={fetchUser} formComponent={UpdateUserForm} successToastMessage="User updated" actionsCallback={actionsCallback} />;
 }

@@ -22,8 +22,8 @@ x-authgate-backend-common: &authgate-backend-common
     FILE_CRYPTO_MASTER_KEY_B64: ${FILE_CRYPTO_MASTER_KEY_B64}
     REQUEST_SIGNING_KEY_CRYPTO_MASTER_KEY_B64: ${REQUEST_SIGNING_KEY_CRYPTO_MASTER_KEY_B64}
     RESPONSE_SIGNING_KEY_CRYPTO_MASTER_KEY_B64: ${RESPONSE_SIGNING_KEY_CRYPTO_MASTER_KEY_B64}
-    CORS_ALLOWED_ORIGINS: ${PUBLIC_URL}
-    TRUSTED_HOSTS: ${DOMAIN_NAME}
+    CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-${PUBLIC_URL}}
+    TRUSTED_HOSTS: ${TRUSTED_HOSTS:-${DOMAIN_NAME}}
     TRUST_PROXY_HEADERS: "true"
     SECURITY_HEADERS_ENABLED: "true"
     RATE_LIMITING_ENABLED: "true"
@@ -142,10 +142,50 @@ services:
       - NEXTAUTH_URL=${PUBLIC_URL}
       - AUTH_SECRET=${AUTH_SECRET}
       - ENABLE_HTTPS=${ENABLE_HTTPS}
+      - LOADER_GATEWAY_INTERNAL_URL=http://secure-loader-gateway:3000
+      - LOADER_GATEWAY_ADMIN_KEY=${LOADER_GATEWAY_ADMIN_KEY}
     networks:
       - authgate-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  secure-loader-gateway:
+    build:
+      context: ../backend/secure-loader-gateway
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      authgate-backend:
+        condition: service_healthy
+      redis-ephemeral:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      RAGEAUTH_BASE_URL: http://authgate-backend:8000/api/integration
+      RAGEAUTH_HOST_HEADER: ${LOADER_GATEWAY_RAGEAUTH_HOST_HEADER:-${DOMAIN_NAME}}
+      RAGEAUTH_API_KEY: ${LOADER_GATEWAY_RAGEAUTH_API_KEY}
+      RAGEAUTH_API_SECRET: ${LOADER_GATEWAY_RAGEAUTH_API_SECRET}
+      RAGEAUTH_REQUEST_SIGNING_KEY: ${LOADER_GATEWAY_RAGEAUTH_REQUEST_SIGNING_KEY:-}
+      RAGEAUTH_REQUEST_TIMEOUT_MS: ${LOADER_GATEWAY_RAGEAUTH_REQUEST_TIMEOUT_MS:-8000}
+      BACKEND_SESSION_SECRET: ${LOADER_GATEWAY_SESSION_SECRET}
+      SESSION_ENCRYPTION_KEY: ${LOADER_GATEWAY_SESSION_ENCRYPTION_KEY}
+      LOADER_GATEWAY_ADMIN_KEY: ${LOADER_GATEWAY_ADMIN_KEY}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis-ephemeral:6379/1
+      LOADER_STATUS_REDIS_URL: redis://:${REDIS_PASSWORD}@redis-persistent:6379/2
+      ALLOWED_LOADER_VERSIONS: ${LOADER_GATEWAY_ALLOWED_VERSIONS:-1.0.0}
+      SESSION_TTL_SECONDS: ${LOADER_GATEWAY_SESSION_TTL_SECONDS:-300}
+      SESSION_PROOF_WINDOW_SECONDS: ${LOADER_GATEWAY_SESSION_PROOF_WINDOW_SECONDS:-120}
+      REQUIRE_ENCRYPTED_SESSION_PAYLOADS: ${LOADER_GATEWAY_REQUIRE_ENCRYPTED_PAYLOADS:-true}
+      RECHECK_RAGEAUTH_ON_PROTECTED_ACTION: ${LOADER_GATEWAY_RECHECK_RAGEAUTH:-true}
+    networks:
+      - authgate-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -171,12 +211,15 @@ services:
       - ./docs:/usr/share/nginx/docs:ro
     environment:
       - DOMAIN_NAME=${DOMAIN_NAME}
+      - SERVER_NAMES=${SERVER_NAMES:-${DOMAIN_NAME}}
       - HTTPS_ENABLED=${ENABLE_HTTPS}
       - MAX_FILE_UPLOAD_SIZE=${MAX_FILE_UPLOAD_SIZE}
     depends_on:
       authgate-backend:
         condition: service_healthy
       authgate-frontend:
+        condition: service_healthy
+      secure-loader-gateway:
         condition: service_healthy
     networks:
       - authgate-network

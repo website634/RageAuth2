@@ -54,7 +54,7 @@ type DataViewPageProps<T> = {
     href: string;
     text: string;
   };
-  newItemButton: NewItemAction;
+  newItemButton?: NewItemAction;
   noDataSection: {
     imageSrc: string;
     imageAlt: string;
@@ -155,7 +155,7 @@ export function DataViewPage<T>({
   let content;
   if (data === null) {
     content = <DataTableSkeleton />;
-  } else if (data.length === 0) {
+  } else if (data.length === 0 && newItemButton) {
     const firstAction = newItemButton.type === "single" ? {
       href: newItemButton.href,
       text: newItemButton.text
@@ -178,6 +178,9 @@ export function DataViewPage<T>({
     })() : undefined} />;
   }
   const renderNewItemButton = () => {
+    if (!newItemButton) {
+      return null;
+    }
     if (newItemButton.type === "single") {
       return <Link href={newItemButton.href}>
           <Button variant="primary">{newItemButton.text}</Button>

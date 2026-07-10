@@ -110,7 +110,7 @@ export const UpdateApplicationForm: React.FC<React.HTMLAttributes<HTMLFormElemen
                 </div>
               </FormControl>
               <FormDescription>
-                Not recommended. Accepts legacy headers (x-api-key/secret/username/password).
+                Not recommended. Accepts legacy license-code headers (x-api-key/secret/license-code).
               </FormDescription>
               <FormMessage />
             </FormItem>} />

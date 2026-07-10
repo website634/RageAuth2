@@ -21,19 +21,15 @@ These credentials identify your application to RageAuth and are obtained when
 you register your application in the RageAuth dashboard.
 
 ### USER AUTHENTICATION:
-RageAuth supports three methods for user authentication:
+RageAuth supports two client-side user authentication methods:
 
 **Method 1: Bearer Token Authentication (Recommended)**
 - `Authorization: Bearer <session_token>`: A valid session token
 
-**Method 2: License Code Authentication**  
+**Method 2: License Code Authentication**
 - `x-api-license-code`: A credentials license code that has been activated
 
-**Method 3: Username/Password Authentication**
-- `x-api-username`: The user's username
-- `x-api-password`: The user's password
-
-*Note: Authentication methods are prioritized in the order listed above. Bearer token authentication takes highest precedence, followed by license code, then username/password.*
+Username/password client authentication is disabled. Loader users authenticate with a license key only.
 
 ### DEVICE AUTHENTICATION:
 Applications can optionally enable device authentication to restrict users to a specific number of devices:
@@ -43,7 +39,7 @@ Applications can optionally enable device authentication to restrict users to a 
 - `x-gpu-hardware-id`: Optional GPU-specific hardware identifier stored beside the primary hardware ID
 
 When device authentication is enabled for your application:
-- The `x-hardware-id` header becomes **required** during login (both legacy auth and `/auth/login`)
+- The `x-hardware-id` header becomes **required** during license login when device authentication is enabled
 - Send `x-gpu-hardware-id` when your loader can read a stable GPU identifier; RageAuth stores it with the registered device.
 - Users can register up to their allowed number of devices
 - Each device is automatically registered on first login with that hardware_id and optional gpu_hardware_id
@@ -92,24 +88,13 @@ Headers:
   x-api-license-code: ABC123XYZ789
 ```
 
-**User Authentication with Username/Password:**
-```
-GET /api/integration/...
-Headers:
-  x-api-key: your_api_key
-  x-api-secret: your_api_secret
-  x-api-username: john_doe
-  x-api-password: user_password
-```
-
 **User Authentication with Device ID (when device authentication is enabled):**
 ```
 GET /api/integration/...
 Headers:
   x-api-key: your_api_key
   x-api-secret: your_api_secret
-  x-api-username: john_doe
-  x-api-password: user_password
+  x-api-license-code: ABC123XYZ789
   x-hardware-id: 00:1B:44:11:3A:B7
   x-gpu-hardware-id: GPU-10DE-2684-ABCDEF
 ```
@@ -119,9 +104,7 @@ Headers:
 - `401 "Missing 'x-api-secret' header"` - API secret not provided  
 - `401 "Invalid API key or secret"` - Application credentials invalid
 - `401 "Invalid or expired session token"` - Bearer token invalid, expired, or for wrong application
-- `401 "Missing 'x-api-username' header"` - Username required but not provided
-- `401 "Missing 'x-api-password' header"` - Password required but not provided
-- `401 "Invalid username or password"` - User credentials invalid
+- `401 "Username/password authentication is disabled"` - Password auth headers were sent
 - `401 "Invalid license code"` - License code invalid
 - `401 "Your membership has expired"` - User membership is not active
 - `401 "Only logged in users are allowed to access"` - Anonymous access disabled
@@ -133,7 +116,7 @@ Headers:
 1. Store API credentials securely in your application
 2. Use Bearer token authentication when possible for better security and performance
 3. Handle 401 errors gracefully and prompt users for valid credentials
-4. Consider implementing license code authentication for simplified user experience
+4. Use license code authentication for the loader user experience
 5. Cache session tokens securely and handle token expiration gracefully
 6. Check membership status regularly to handle expired memberships
 7. Use HTTPS in production to protect credentials in transit
@@ -225,32 +208,18 @@ def custom_openapi(app):
                 "description": "Bearer token for session-based authentication (format: 'Bearer <token>') - takes priority if provided",
             },
             {
-                "name": "x-api-username",
-                "in": "header",
-                "required": False,
-                "schema": {"type": "string"},
-                "description": "Username for authentication (required with x-api-password if Authorization and x-api-license-code not provided)",
-            },
-            {
-                "name": "x-api-password",
-                "in": "header",
-                "required": False,
-                "schema": {"type": "string"},
-                "description": "Password for authentication (required with x-api-username if Authorization and x-api-license-code not provided)",
-            },
-            {
                 "name": "x-api-license-code",
                 "in": "header",
                 "required": False,
                 "schema": {"type": "string"},
-                "description": "License code for authentication (alternative to Authorization or username/password)",
+                "description": "License code for client authentication when Authorization is not provided",
             },
             {
                 "name": "x-hardware-id",
                 "in": "header",
                 "required": False,
                 "schema": {"type": "string"},
-                "description": "Hardware/Device ID (required with x-api-username/x-api-password authentication when device authentication is enabled for the application)",
+                "description": "Hardware/Device ID (required with license authentication when device authentication is enabled for the application)",
             },
             {
                 "name": "x-gpu-hardware-id",
@@ -270,32 +239,18 @@ def custom_openapi(app):
                 "description": "Bearer token for session-based authentication (format: 'Bearer <token>') - takes priority if provided",
             },
             {
-                "name": "x-api-username",
-                "in": "header",
-                "required": True,
-                "schema": {"type": "string"},
-                "description": "Username for authentication (required with x-api-password if Authorization and x-api-license-code not provided)",
-            },
-            {
-                "name": "x-api-password",
-                "in": "header",
-                "required": True,
-                "schema": {"type": "string"},
-                "description": "Password for authentication (required with x-api-username if Authorization and x-api-license-code not provided)",
-            },
-            {
                 "name": "x-api-license-code",
                 "in": "header",
                 "required": True,
                 "schema": {"type": "string"},
-                "description": "License code for authentication (alternative to Authorization or username/password)",
+                "description": "License code for client authentication when Authorization is not provided",
             },
             {
                 "name": "x-hardware-id",
                 "in": "header",
                 "required": False,
                 "schema": {"type": "string"},
-                "description": "Hardware/Device ID (required with x-api-username/x-api-password authentication when device authentication is enabled for the application)",
+                "description": "Hardware/Device ID (required with license authentication when device authentication is enabled for the application)",
             },
             {
                 "name": "x-gpu-hardware-id",

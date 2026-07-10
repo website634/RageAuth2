@@ -18,7 +18,7 @@ type DataUpdatePageProps<T> = {
   title: string;
   backUrl: string;
   fetchObject: () => Promise<T | null>;
-  justCreatedAlert: {
+  justCreatedAlert?: {
     title: string;
     newItemLink: string;
     newItemText: string;
@@ -154,7 +154,7 @@ function DataUpdatePageInner<T>({
     actions = actionsCallback(object);
   }
   return <FormPageLayout title={title} backUrl={backUrl} actions={actions}>
-      {showJustCreatedAlert && <JustCreatedAlert onClose={() => setShowJustCreatedAlert(false)} title={justCreatedAlert.title} description={<>
+      {showJustCreatedAlert && justCreatedAlert && <JustCreatedAlert onClose={() => setShowJustCreatedAlert(false)} title={justCreatedAlert.title} description={<>
               Revise your {title.toLowerCase()},&nbsp;
               <Link href={justCreatedAlert.newItemLink} className="underline">
                 {justCreatedAlert.newItemText}

@@ -26,7 +26,7 @@ const authMiddlewareOptions = {
 export async function middleware(req: NextRequest) {
   const middlewares = [{
     fn: (request: NextRequest) => withAuth(request as any, authMiddlewareOptions) as Promise<NextResponse>,
-    matcher: "/app(.*)|/application-login(.*)"
+    matcher: "^/app(?:/.*)?$|^/application-login(?:/.*)?$"
   }, ensureApplicationSelectedMiddleware];
   for (const {
     matcher,

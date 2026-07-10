@@ -118,7 +118,22 @@ def get_license(application_id, id, uow):
                         lt.name AS license_type_name,
                         l.reseller_id,
                         r.name AS reseller_name,
-                        m.user_id AS activated_by_user_id
+                        m.user_id AS activated_by_user_id,
+                        ARRAY(
+                            SELECT d.hardware_id
+                            FROM device d
+                            WHERE d.application_id = l.application_id
+                              AND d.user_id = m.user_id
+                            ORDER BY d.registered_at DESC
+                        ) AS hardware_ids,
+                        ARRAY(
+                            SELECT d.gpu_hardware_id
+                            FROM device d
+                            WHERE d.application_id = l.application_id
+                              AND d.user_id = m.user_id
+                              AND d.gpu_hardware_id IS NOT NULL
+                            ORDER BY d.registered_at DESC
+                        ) AS gpu_hardware_ids
                     FROM license l
                     LEFT JOIN license_type lt ON lt.application_id = l.application_id AND lt.id = l.license_type_id
                     LEFT JOIN reseller r ON r.application_id = l.application_id AND r.id = l.reseller_id
@@ -188,7 +203,9 @@ def list_licenses(application_id, uow):
                         lt.name AS license_type_name,
                         l.reseller_id,
                         r.name AS reseller_name,
-                        m.user_id AS activated_by_user_id
+                        m.user_id AS activated_by_user_id,
+                        ARRAY[]::text[] AS hardware_ids,
+                        ARRAY[]::text[] AS gpu_hardware_ids
                     FROM license l
                     LEFT JOIN license_type lt ON lt.application_id = l.application_id AND lt.id = l.license_type_id
                     LEFT JOIN reseller r ON r.application_id = l.application_id AND r.id = l.reseller_id

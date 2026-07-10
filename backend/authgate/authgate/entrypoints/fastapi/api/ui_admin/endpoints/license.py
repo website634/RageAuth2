@@ -103,6 +103,8 @@ class License(BaseModel):
     license_type_name: str | None = None
     reseller_id: UUID | None = None
     reseller_name: str | None = None
+    hardware_ids: list[str] = Field(default_factory=list)
+    gpu_hardware_ids: list[str] = Field(default_factory=list)
 
 
 router = APIRouter()
@@ -161,6 +163,36 @@ def validate_license_generation_format(data: GenerateLicensesInBulkRequest) -> N
         elif "Number of licenses" in message:
             field = "number_of_licenses"
         raise RequestValidationError([{"loc": ["body", field], "msg": message}])
+
+
+def get_activated_license_user(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    license_id: UUID,
+):
+    return (
+        uow.session.execute(
+            text(
+                """
+                SELECT m.user_id
+                FROM license l
+                JOIN membership_license_adjustment mla
+                  ON l.id = mla.license_id
+                 AND l.application_id = mla.application_id
+                JOIN membership m
+                  ON mla.membership_id = m.id
+                 AND mla.application_id = m.application_id
+                WHERE l.application_id = :application_id
+                  AND l.id = :license_id
+                  AND l.is_deleted = false
+                LIMIT 1
+                """
+            ),
+            {"application_id": application_id, "license_id": license_id},
+        )
+        .mappings()
+        .one_or_none()
+    )
 
 
 @router.post(
@@ -368,6 +400,87 @@ async def unban_license(
         )
         if result.rowcount == 0:
             raise HTTPException(404, "License not found")
+        uow.commit()
+    return await get_license(uow, id, application_id)
+
+
+@router.post(
+    "/{application_id}/licenses/{id}/reset_hwid",
+    status_code=200,
+)
+async def reset_license_hwid(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    id: UUID,
+) -> License:
+    with uow:
+        user_row = get_activated_license_user(uow, application_id, id)
+        if not user_row:
+            raise HTTPException(404, "Activated license user not found")
+
+        device_rows = (
+            uow.session.execute(
+                text(
+                    """
+                    SELECT id
+                    FROM device
+                    WHERE application_id = :application_id
+                      AND user_id = :user_id
+                    """
+                ),
+                {"application_id": application_id, "user_id": user_row["user_id"]},
+            )
+            .mappings()
+            .all()
+        )
+        device_ids = {row["id"] for row in device_rows}
+
+        if device_ids:
+            for session in uow.sessions.get_active_sessions_for_user(user_row["user_id"]):
+                if session.device_id in device_ids:
+                    uow.sessions.delete(session)
+
+            uow.session.execute(
+                text(
+                    """
+                    DELETE FROM device
+                    WHERE application_id = :application_id
+                      AND user_id = :user_id
+                    """
+                ),
+                {"application_id": application_id, "user_id": user_row["user_id"]},
+            )
+
+        uow.commit()
+    return await get_license(uow, id, application_id)
+
+
+@router.post(
+    "/{application_id}/licenses/{id}/reset_gpu_hwid",
+    status_code=200,
+)
+async def reset_license_gpu_hwid(
+    uow: SqlAlchemyUnitOfWork,
+    application_id: str,
+    id: UUID,
+) -> License:
+    with uow:
+        user_row = get_activated_license_user(uow, application_id, id)
+        if not user_row:
+            raise HTTPException(404, "Activated license user not found")
+
+        uow.session.execute(
+            text(
+                """
+                UPDATE device
+                SET gpu_hardware_id = NULL
+                WHERE application_id = :application_id
+                  AND user_id = :user_id
+                  AND gpu_hardware_id IS NOT NULL
+                """
+            ),
+            {"application_id": application_id, "user_id": user_row["user_id"]},
+        )
         uow.commit()
     return await get_license(uow, id, application_id)
 

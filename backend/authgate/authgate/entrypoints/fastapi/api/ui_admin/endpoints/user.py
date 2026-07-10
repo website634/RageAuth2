@@ -2,7 +2,6 @@ from datetime import datetime
 from typing import Annotated, Literal, Union
 from uuid import UUID
 from fastapi import APIRouter, HTTPException
-from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, model_validator
 from authgate import views
 from authgate.adapters.background_tasks import create_and_run_task
@@ -16,12 +15,13 @@ from authgate.entrypoints.fastapi.dependencies import (
 )
 from .tasks import Task, get_task
 
-USERNAME_ALREADY_TAKEN_MESSAGE = "This username is already taken"
-
-
-class CreateUserRequest(BaseModel):
-    username: str
-    password: str
+MANUAL_USER_CREATION_DISABLED_MESSAGE = (
+    "Manual user creation is disabled. Users are created by license-code "
+    "authentication from the loader."
+)
+PASSWORD_USER_AUTH_DISABLED_MESSAGE = (
+    "Password-based app users are disabled. Use license-code authentication."
+)
 
 
 class UserVariableUpsert(BaseModel):
@@ -188,29 +188,16 @@ router = APIRouter()
 
 @router.post(
     "/{application_id}/users",
-    status_code=200,
+    status_code=410,
     responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
 )
 async def create_user(
-    executor: Executor,
-    uow: SqlAlchemyUnitOfWork,
-    user_data: CreateUserRequest,
     application_id: str,
-) -> User:
-    if views.common.is_username_taken(application_id, user_data.username, uow):
-        raise RequestValidationError(
-            [{"loc": ["body", "username"], "msg": USERNAME_ALREADY_TAKEN_MESSAGE}]
-        )
-
-    obj_id, obj_application_id = executor.handle(
-        commands.CreateUser(
-            application_id=application_id,
-            username=user_data.username,
-            password=user_data.password,
-        ),
+) -> None:
+    raise HTTPException(
+        status_code=410,
+        detail=MANUAL_USER_CREATION_DISABLED_MESSAGE,
     )
-
-    return await get_user(uow, obj_id, obj_application_id)
 
 
 @router.put(
@@ -290,25 +277,18 @@ async def delete_user(
 
 @router.post(
     "/{application_id}/users/{id}/change_password",
-    status_code=200,
+    status_code=410,
     responses={404: {"model": pydantic_models.HTTPExceptionResponse}},
 )
 async def change_user_password(
-    executor: Executor,
-    uow: SqlAlchemyUnitOfWork,
     application_id: str,
     id: UUID,
     data: ChangeUserPasswordRequest,
-) -> User:
-    executor.handle(
-        commands.ChangeUserPassword(
-            application_id=application_id,
-            user_id=id,
-            new_password=data.new_password,
-        ),
+) -> None:
+    raise HTTPException(
+        status_code=410,
+        detail=PASSWORD_USER_AUTH_DISABLED_MESSAGE,
     )
-
-    return await get_user(uow, id, application_id)
 
 
 @router.get(

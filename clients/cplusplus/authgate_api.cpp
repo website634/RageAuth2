@@ -9,9 +9,9 @@ void authgate::TokenAuthStrategy::refresh(AuthgateAPI* api_client) {
     
     std::string new_token;
     if (!username.empty() && !password.empty()) {
-        new_token = api_client->_get_token_from_credentials(username, password, "", hardware_id);
+        new_token = api_client->_get_token_from_credentials(username, password, "", hardware_id, gpu_hardware_id);
     } else {
-        new_token = api_client->_get_token_from_credentials("", "", license_code, hardware_id);
+        new_token = api_client->_get_token_from_credentials("", "", license_code, hardware_id, gpu_hardware_id);
     }
     
     token = new_token;
@@ -21,7 +21,8 @@ void authgate::TokenAuthStrategy::refresh(AuthgateAPI* api_client) {
 std::string authgate::AuthgateAPI::_get_token_from_credentials(const std::string& username,
                                                              const std::string& password, 
                                                              const std::string& license_code,
-                                                             const std::string& hardware_id) {
+                                                             const std::string& hardware_id,
+                                                             const std::string& gpu_hardware_id) {
     json credentials;
     if (!username.empty() && !password.empty()) {
         credentials = {
@@ -38,7 +39,8 @@ std::string authgate::AuthgateAPI::_get_token_from_credentials(const std::string
     
     json data = {
         {"credentials", credentials},
-        {"hardware_id", hardware_id.empty() ? nullptr : json(hardware_id)}
+        {"hardware_id", hardware_id.empty() ? nullptr : json(hardware_id)},
+        {"gpu_hardware_id", gpu_hardware_id.empty() ? nullptr : json(gpu_hardware_id)}
     };
     
     auto response = request("POST", "/auth/login", data);
@@ -54,6 +56,7 @@ int main(int argc, char* argv[]) {
         std::string username = "testman";
         std::string password = "testman";
         std::string hardware_id = "some-hardware-id";
+        std::string gpu_hardware_id = "some-gpu-hardware-id";
         std::string license_code = "LICENSE-CODE-12345";
         std::string file_id = "00000000-0000-0000-0000-000000000001";
         
@@ -113,7 +116,7 @@ int main(int argc, char* argv[]) {
         // Example 2: Login with token authentication strategy
         try {
             auto token_auth = std::make_unique<authgate::TokenAuthStrategy>(
-                username, password, "", hardware_id
+                username, password, "", hardware_id, gpu_hardware_id
             );
             client.login(std::move(token_auth));
             std::cout << "Logged in with token auth" << std::endl;
@@ -140,14 +143,14 @@ int main(int argc, char* argv[]) {
         // Note: This only saves the credentials and doesn't really login
         // Subsequent requests will fail if the credentials are invalid
         auto legacy_auth = std::make_unique<authgate::LegacyAuthStrategy>(
-            username, password, "", hardware_id
+            username, password, "", hardware_id, gpu_hardware_id
         );
         client.login(std::move(legacy_auth));
         std::cout << "Logged in with legacy auth" << std::endl;
 
         // Example 4: Sign up a new user
         try {
-            authgate::User user = client.sign_up(username, password, hardware_id);
+            authgate::User user = client.sign_up(username, password, hardware_id, gpu_hardware_id);
             std::cout << "Created user with ID: " << user.id << std::endl;
         } catch (const authgate::ValidationError& e) {
             std::cerr << "Validation error:" << std::endl;
@@ -166,7 +169,7 @@ int main(int argc, char* argv[]) {
         
         // Example 5: Sign up a new user with credentials license
         try {
-            authgate::User user = client.sign_up_with_license_code(license_code, hardware_id);
+            authgate::User user = client.sign_up_with_license_code(license_code, hardware_id, gpu_hardware_id);
             std::cout << "Created user with license code, ID: " << user.id << std::endl;
             std::cout << "Username: " << user.username << std::endl;
             std::cout << "Membership active: " << (user.membership.is_active ? "Yes" : "No") << std::endl;

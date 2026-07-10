@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { HiAdjustmentsHorizontal, HiChartBar, HiFolder, HiHome, HiKey, HiShieldExclamation, HiUser, HiVariable } from "react-icons/hi2";
+import { HiAdjustmentsHorizontal, HiArrowPath, HiChartBar, HiFolder, HiHome, HiKey, HiShieldExclamation, HiUser, HiVariable } from "react-icons/hi2";
 import { SCREENSHOT_MODE } from "@/constants";
 export function SideBarContent({
   onNavigateMobile
@@ -86,6 +86,13 @@ export function SideBarContent({
     }, {
       name: "Audit Logs",
       link: "/app/admin/audit-logs"
+    }]
+  }, {
+    icon: HiArrowPath,
+    expanded: false,
+    items: [{
+      name: "Update & Loader",
+      link: "/app/admin/update-loader"
     }]
   }, {
     icon: HiAdjustmentsHorizontal,
