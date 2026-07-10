@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { HiArrowPath, HiClipboard, HiCog8Tooth, HiKey, HiPlus, HiPower, HiUser } from "react-icons/hi2";
@@ -82,6 +82,12 @@ type ResellerUser = {
   ip_addresses: unknown;
   last_seen_at: string | null;
   reseller_license_count: number;
+  online: boolean;
+  presence_status: "online" | "offline";
+  session_last_seen_at: string | null;
+  offline_since: string | null;
+  session_count: number;
+  presence_timeout_seconds: number;
 };
 
 function parseList(value: unknown): string[] {
@@ -106,6 +112,18 @@ function formatDate(value: string | null) {
     return "Never";
   }
   return new Date(value).toLocaleString();
+}
+
+function Presence({ user }: { user: ResellerUser }) {
+  return <div className="min-w-32">
+      <div className="flex items-center gap-2 font-medium">
+        <span className={`h-2 w-2 rounded-full ${user.online ? "bg-emerald-500" : "bg-neutral-400 dark:bg-neutral-600"}`} />
+        {user.online ? "Online" : "Offline"}
+      </div>
+      <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+        {user.online ? `Seen ${formatDate(user.session_last_seen_at)}` : user.offline_since ? `Since ${formatDate(user.offline_since)}` : "No active session"}
+      </div>
+    </div>;
 }
 
 function formatMinutes(minutes: number | null, isLifetime = false) {
@@ -179,7 +197,7 @@ export default function Page() {
   const exceedsBatchLimit = sellerSettings?.max_keys_per_generation ? requestedCount > sellerSettings.max_keys_per_generation : false;
   const exceedsBalance = me ? estimatedCost > me.balance_cents : false;
 
-  async function loadPanel() {
+  const loadPanel = useCallback(async () => {
     if (!getResellerToken()) {
       router.push("/reseller/login");
       return;
@@ -208,11 +226,27 @@ export default function Page() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [router]);
+
+  const refreshUserPresence = useCallback(async () => {
+    if (!getResellerToken()) {
+      return;
+    }
+    try {
+      const users = await resellerApiFetch<ResellerUser[]>("/users");
+      setAnalytics(current => current ? { ...current, users } : current);
+    } catch {
+      // Keep the last known state; the next interval retries without interrupting work.
+    }
+  }, []);
 
   useEffect(() => {
-    loadPanel();
-  }, []);
+    void loadPanel();
+    const refreshTimer = window.setInterval(() => {
+      void refreshUserPresence();
+    }, 15000);
+    return () => window.clearInterval(refreshTimer);
+  }, [loadPanel, refreshUserPresence]);
 
   function logout() {
     clearResellerToken();
@@ -423,6 +457,7 @@ export default function Page() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead>Time left</TableHead>
                     <TableHead>HWID</TableHead>
                     <TableHead>GPU HWID</TableHead>
@@ -434,6 +469,7 @@ export default function Page() {
                 <TableBody>
                   {analytics.users.map(user => <TableRow key={user.id}>
                       <TableCell className="font-medium">{user.username}</TableCell>
+                      <TableCell><Presence user={user} /></TableCell>
                       <TableCell>{formatMinutes(user.minutes_left, user.is_lifetime)}</TableCell>
                       <TableCell className="max-w-[18rem] break-all font-mono text-xs">{sellerSettings?.allow_view_user_hwid === false ? "Hidden" : parseList(user.hardware_ids).join(", ") || "None"}</TableCell>
                       <TableCell className="max-w-[18rem] break-all font-mono text-xs">{sellerSettings?.allow_view_user_hwid === false ? "Hidden" : parseList(user.gpu_hardware_ids).join(", ") || "None"}</TableCell>
@@ -451,7 +487,7 @@ export default function Page() {
                       </TableCell>
                     </TableRow>)}
                   {analytics.users.length === 0 && <TableRow>
-                      <TableCell colSpan={7} className="text-center text-neutral-500">No users yet</TableCell>
+                      <TableCell colSpan={8} className="text-center text-neutral-500">No users yet</TableCell>
                     </TableRow>}
                 </TableBody>
               </Table>

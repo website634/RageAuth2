@@ -9,7 +9,6 @@ from jwt.exceptions import InvalidTokenError
 from pydantic import BaseModel, Field, PositiveInt
 from sqlalchemy import text
 
-from authgate.config import SECRET_KEY
 from authgate.domain.protection import commands
 from authgate.domain.protection import exceptions as protection_exceptions
 from authgate.domain.protection import license_codes
@@ -18,6 +17,13 @@ from authgate.entrypoints.fastapi.dependencies import (
     PasswordHasher,
     SqlAlchemyUnitOfWork,
 )
+from authgate.entrypoints.fastapi.jwt_security import (
+    JWT_ISSUER,
+    JWT_REQUIRED_CLAIMS,
+    RESELLER_JWT_AUDIENCE,
+    RESELLER_JWT_SIGNING_KEY,
+)
+from authgate.entrypoints.fastapi.session_presence import get_users_presence
 from authgate.service_layer import exceptions as service_exceptions
 
 ALGORITHM = "HS256"
@@ -82,11 +88,13 @@ def _create_access_token(reseller_id: UUID, application_id: UUID) -> tuple[str, 
         "sub": str(reseller_id),
         "application_id": str(application_id),
         "token_type": "reseller_access",
+        "iss": JWT_ISSUER,
+        "aud": RESELLER_JWT_AUDIENCE,
         "exp": expires_at,
         "iat": datetime.now(timezone.utc).timestamp(),
         "jti": str(uuid4()),
     }
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM), int(
+    return jwt.encode(payload, RESELLER_JWT_SIGNING_KEY, algorithm=ALGORITHM), int(
         expires_delta.total_seconds()
     )
 
@@ -100,7 +108,14 @@ async def get_reseller_claims(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            RESELLER_JWT_SIGNING_KEY,
+            algorithms=[ALGORITHM],
+            audience=RESELLER_JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
+            options={"require": JWT_REQUIRED_CLAIMS},
+        )
         if payload.get("token_type") != "reseller_access":
             raise credentials_exception
         reseller_id = payload.get("sub")
@@ -292,6 +307,13 @@ def _list_reseller_users(
         .all()
     )
     users = [dict(row) for row in rows]
+    presence_by_user = get_users_presence(
+        uow.redis_client,
+        [user["id"] for user in users],
+        application_id=claims.application_id,
+    )
+    for user in users:
+        user.update(presence_by_user[str(user["id"])])
     if settings:
         if not settings["allow_view_user_hwid"]:
             for user in users:

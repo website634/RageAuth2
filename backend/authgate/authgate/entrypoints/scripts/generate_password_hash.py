@@ -1,13 +1,11 @@
 "\nPassword Hash Generator\n\nThis script generates a password hash suitable for use with the ADMIN_PASSWORD\nenvironment variable in the Authgate selfhosted application.\n\nUsage:\n    python generate_password_hash.py YOUR_PASSWORD\n    or\n    python -m authgate.entrypoints.scripts.generate_password_hash YOUR_PASSWORD\n\nIf no password is provided, it will prompt for one interactively.\n"
 
 import argparse
-import logging
 from getpass import getpass
 from authgate.adapters.password_hasher import PasslibHasher
 
 
 def main():
-    logging.getLogger("passlib").setLevel(logging.ERROR)
     parser = argparse.ArgumentParser(
         description="Generate a password hash for the ADMIN_PASSWORD environment variable."
     )

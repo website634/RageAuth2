@@ -18,6 +18,7 @@ const envSchema = z.object({
   SESSION_TTL_SECONDS: z.coerce.number().int().positive().max(3600).default(300),
   SESSION_ROTATION_WINDOW_SECONDS: z.coerce.number().int().positive().max(1800).default(60),
   SESSION_PROOF_WINDOW_SECONDS: z.coerce.number().int().positive().max(300).default(120),
+  PRESENCE_HEARTBEAT_SECONDS: z.coerce.number().int().min(10).max(60).default(20),
   LOADER_MANIFEST_SIGNING_KEY: z.string().optional().default(""),
   SECURITY_EVENTS_RETENTION: z.coerce.number().int().positive().max(5000).default(500),
   LOGIN_IP_RATE_LIMIT: z.coerce.number().int().positive().max(1000).default(12),
@@ -25,6 +26,12 @@ const envSchema = z.object({
   LOADER_STATUS_RATE_LIMIT: z.coerce.number().int().positive().max(5000).default(120),
   SESSION_RATE_LIMIT: z.coerce.number().int().positive().max(5000).default(90),
   ADMIN_RATE_LIMIT: z.coerce.number().int().positive().max(1000).default(60),
+  ADMIN_SIGNATURE_WINDOW_SECONDS: z.coerce.number().int().positive().max(300).default(30),
+  REQUIRE_SIGNED_ADMIN_REQUESTS: z
+    .string()
+    .optional()
+    .default("true")
+    .transform((value) => value.toLowerCase() === "true"),
   TRUSTED_CLIENT_MODE: z.enum(["off", "optional", "required"]).default("off"),
   TRUSTED_CLIENT_FINGERPRINTS: z.string().optional().default(""),
   TRUSTED_CLIENT_FINGERPRINT_HEADER: z.string().optional().default("x-rageauth-client-fingerprint"),

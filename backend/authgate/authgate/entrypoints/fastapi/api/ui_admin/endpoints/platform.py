@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import ipaddress
 import json
 import secrets
@@ -16,6 +17,11 @@ from sqlalchemy.exc import IntegrityError
 from authgate import config
 from authgate.adapters.secret_crypto import SecretCrypto
 from authgate.entrypoints.fastapi.dependencies import SqlAlchemyUnitOfWork
+from authgate.entrypoints.fastapi.session_presence import (
+    decode_session,
+    derive_presence,
+    public_session_id,
+)
 
 
 router = APIRouter()
@@ -201,8 +207,7 @@ class WhitelistEntry(WhitelistEntryIn):
 
 
 class ActiveSession(BaseModel):
-    session_token: str
-    token_preview: str
+    session_id: str
     application_id: UUID
     user_id: UUID
     username: str | None
@@ -215,6 +220,11 @@ class ActiveSession(BaseModel):
     device_id: UUID | None
     hardware_id: str | None
     gpu_hardware_id: str | None
+    online: bool
+    presence_status: str
+    last_seen_at: datetime
+    offline_since: datetime | None
+    presence_timeout_seconds: int
 
 
 def _json(value) -> str:
@@ -687,8 +697,8 @@ async def list_sessions(uow: SqlAlchemyUnitOfWork, application_id: UUID) -> list
                 if not raw:
                     continue
                 try:
-                    session = json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else raw)
-                except json.JSONDecodeError:
+                    session = decode_session(raw)
+                except (UnicodeDecodeError, json.JSONDecodeError, KeyError, ValueError):
                     continue
                 if session.get("application_id") != str(application_id):
                     continue
@@ -741,10 +751,10 @@ async def list_sessions(uow: SqlAlchemyUnitOfWork, application_id: UUID) -> list
     for session in sessions:
         user = users.get(session["user_id"], {})
         token = session["session_token"]
+        presence = derive_presence(session)
         response.append(
             {
-                "session_token": token,
-                "token_preview": f"{token[:8]}...",
+                "session_id": public_session_id(token),
                 "application_id": UUID(session["application_id"]),
                 "user_id": UUID(session["user_id"]),
                 "username": user.get("username"),
@@ -757,24 +767,54 @@ async def list_sessions(uow: SqlAlchemyUnitOfWork, application_id: UUID) -> list
                 "device_id": UUID(session["device_id"]) if session.get("device_id") else None,
                 "hardware_id": devices.get(session.get("device_id"), {}).get("hardware_id"),
                 "gpu_hardware_id": devices.get(session.get("device_id"), {}).get("gpu_hardware_id"),
+                **presence,
             }
         )
     response.sort(key=lambda item: item["issued_at"], reverse=True)
     return response
 
 
-@router.delete("/{application_id}/sessions/{session_token}", status_code=204)
-async def revoke_session(uow: SqlAlchemyUnitOfWork, application_id: UUID, session_token: str) -> None:
+@router.delete("/{application_id}/sessions/{session_id}", status_code=204)
+async def revoke_session(uow: SqlAlchemyUnitOfWork, application_id: UUID, session_id: str) -> None:
+    if len(session_id) != 64 or any(character not in "0123456789abcdef" for character in session_id):
+        raise HTTPException(404, "Session not found")
     with uow:
-        raw = uow.redis_client.get(f"session:{session_token}")
-        if not raw:
+        cursor = 0
+        matched_token = None
+        matched_session = None
+        while True:
+            cursor, keys = uow.redis_client.scan(cursor=cursor, match="session:*", count=200)
+            for key in keys:
+                key_text = key.decode("utf-8") if isinstance(key, bytes) else key
+                token = key_text.removeprefix("session:")
+                if not hmac.compare_digest(public_session_id(token), session_id):
+                    continue
+                raw = uow.redis_client.get(key)
+                if not raw:
+                    continue
+                try:
+                    session = decode_session(raw)
+                except (UnicodeDecodeError, json.JSONDecodeError, KeyError, ValueError):
+                    continue
+                if session.get("application_id") == str(application_id):
+                    matched_token = token
+                    matched_session = session
+            if cursor == 0:
+                break
+        if not matched_token or not matched_session:
             raise HTTPException(404, "Session not found")
-        session = json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else raw)
-        if session.get("application_id") != str(application_id):
-            raise HTTPException(404, "Session not found")
-        uow.redis_client.delete(f"session:{session_token}")
-        uow.redis_client.srem(f"user_sessions:{session['user_id']}", session_token)
-        _write_audit(uow, application_id, "revoke", "session", session_token[:12], {"user_id": session["user_id"]})
+        uow.redis_client.delete(f"session:{matched_token}")
+        uow.redis_client.srem(
+            f"user_sessions:{matched_session['user_id']}", matched_token
+        )
+        _write_audit(
+            uow,
+            application_id,
+            "revoke",
+            "session",
+            session_id[:12],
+            {"user_id": matched_session["user_id"]},
+        )
         uow.commit()
     return None
 

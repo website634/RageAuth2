@@ -1,0 +1,12 @@
+[Unit]
+Description=Restrict RageAuth web containers to Cloudflare source networks
+After=docker.service network-online.target
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rageauth-origin-firewall
+RemainAfterExit=yes
+
+[Install]
+WantedBy=docker.service

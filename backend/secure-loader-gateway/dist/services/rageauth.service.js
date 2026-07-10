@@ -21,10 +21,40 @@ export class RageAuthService {
         }
         return { sessionToken: login.session_token, userId: user.id };
     }
-    async assertSessionAllowed(sessionToken) {
+    async getMembershipInfo(sessionToken) {
         const context = await this.getAppContext(sessionToken);
-        if (!context.user?.id || !context.user.membership?.is_active) {
+        const membership = context.user?.membership;
+        if (!context.user?.id || !membership?.is_active) {
             throw authFailed();
+        }
+        return {
+            isActive: membership.is_active === true,
+            isLifetime: membership.is_lifetime === true,
+            activeUntil: membership.active_until ?? null,
+            remainingSeconds: calculateRemainingSeconds(membership.active_until ?? null)
+        };
+    }
+    async assertSessionAllowed(sessionToken) {
+        await this.getMembershipInfo(sessionToken);
+    }
+    async heartbeat(sessionToken) {
+        const response = await this.request("/auth/session", {
+            method: "GET",
+            bearerToken: sessionToken
+        });
+        if (response.valid !== true) {
+            throw authFailed("session_invalid");
+        }
+        return { serverTime: response.server_time ?? null };
+    }
+    async markOffline(sessionToken) {
+        const response = await this.request("/auth/presence/offline", {
+            method: "POST",
+            body: {},
+            bearerToken: sessionToken
+        });
+        if (response.success !== true) {
+            throw authFailed("session_invalid");
         }
     }
     async getAppContext(sessionToken) {
@@ -34,7 +64,7 @@ export class RageAuthService {
         });
     }
     async request(path, options) {
-        const url = new URL(path, ensureTrailingSlash(env.RAGEAUTH_BASE_URL));
+        const url = new URL(path.replace(/^\/+/, ""), ensureTrailingSlash(env.RAGEAUTH_BASE_URL));
         const body = options.body === undefined ? "" : JSON.stringify(options.body);
         const headers = {
             accept: "application/json",
@@ -61,9 +91,10 @@ export class RageAuthService {
             throw new AppError(502, "RageAuth validation failed.");
         }
         if (!response.ok) {
+            const failureCode = await this.classifyFailure(response, path);
             throw response.status === 401 || response.status === 403
-                ? authFailed()
-                : new AppError(502, "RageAuth validation failed.");
+                ? authFailed(failureCode)
+                : new AppError(502, "RageAuth validation failed.", "rageauth_validation_failed");
         }
         try {
             return (await response.json());
@@ -72,13 +103,49 @@ export class RageAuthService {
             throw new AppError(502, "RageAuth validation failed.");
         }
     }
+    async classifyFailure(response, path) {
+        let detail = "";
+        try {
+            const body = await response.clone().json();
+            if (typeof body.code === "string") {
+                return body.code;
+            }
+            if (typeof body.detail === "string") {
+                detail = body.detail;
+            }
+            else if (body.detail && typeof body.detail === "object") {
+                const code = body.detail.code;
+                if (typeof code === "string") {
+                    return code;
+                }
+                const message = body.detail.message;
+                if (typeof message === "string") {
+                    detail = message;
+                }
+            }
+        }
+        catch {
+            // Keep a stable public code even if RageAuth returns an empty/non-JSON body.
+        }
+        if (path === "/auth/login" && response.status === 401) {
+            const lowerDetail = detail.toLowerCase();
+            if (lowerDetail.includes("device") || lowerDetail.includes("hardware")) {
+                return "hwid_mismatch";
+            }
+            return "license_not_found";
+        }
+        if (response.status === 403) {
+            return "license_inactive_or_banned";
+        }
+        return "auth_failed";
+    }
     addOptionalRequestSignature(method, url, headers, body) {
         if (!env.RAGEAUTH_REQUEST_SIGNING_KEY) {
             return;
         }
         const timestamp = Math.floor(Date.now() / 1000).toString();
         const nonce = randomToken(16);
-        headers.host = url.host;
+        headers.host = env.RAGEAUTH_HOST_HEADER || url.host;
         const signedHeaderNames = new Set([
             "content-type",
             "accept",
@@ -114,10 +181,23 @@ export class RageAuthService {
         headers["x-signature"] = `v1,hmac-sha256,${signature}`;
         headers["x-timestamp"] = timestamp;
         headers["x-nonce"] = nonce;
-        // Do not send a manually set Host header through fetch.
-        delete headers.host;
+        if (!env.RAGEAUTH_HOST_HEADER) {
+            // Do not send a manually set Host header through fetch unless an internal
+            // Docker route needs to preserve the public Authgate host.
+            delete headers.host;
+        }
     }
 }
 function ensureTrailingSlash(value) {
     return value.endsWith("/") ? value : `${value}/`;
+}
+function calculateRemainingSeconds(activeUntil) {
+    if (!activeUntil) {
+        return null;
+    }
+    const expiresAt = Date.parse(activeUntil);
+    if (Number.isNaN(expiresAt)) {
+        return null;
+    }
+    return Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
 }

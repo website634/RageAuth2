@@ -41,31 +41,32 @@ export function adminRateLimit(securityEvents: SecurityEventService) {
   });
 }
 
-const hwidAttempts = new Map<string, { count: number; resetAt: number }>();
+const deviceAttempts = new Map<string, { count: number; resetAt: number }>();
+const MAX_DEVICE_ATTEMPT_KEYS = 10_000;
+const DEVICE_ATTEMPT_EVICTION_BATCH = 1_000;
+let deviceAttemptInsertions = 0;
 
 export function loginHwidRateLimit(securityEvents: SecurityEventService, limit = env.LOGIN_HWID_RATE_LIMIT, windowMs = 60_000) {
   return (req: Request, res: Response, next: NextFunction) => {
     const hardwareId = typeof req.body?.hardware_id === "string" ? req.body.hardware_id : "";
+    const gpuHardwareId = typeof req.body?.gpu_hardware_id === "string" ? req.body.gpu_hardware_id : "";
     if (!hardwareId) {
       next();
       return;
     }
-    const key = hashHwid(hardwareId);
     const now = Date.now();
-    const record = hwidAttempts.get(key);
-    if (!record || record.resetAt <= now) {
-      hwidAttempts.set(key, { count: 1, resetAt: now + windowMs });
-      next();
-      return;
+    const keys = [hashHwid(`machine:${hardwareId}`)];
+    if (gpuHardwareId) {
+      keys.push(hashHwid(`gpu:${gpuHardwareId}`));
     }
-    record.count += 1;
-    if (record.count > limit) {
+    const exceeded = keys.some((key) => incrementDeviceAttempt(key, now, windowMs) > limit);
+    if (exceeded) {
       securityEvents.recordFromRequest(req, {
         type: "rate_limited",
         code: "rate_limited",
         message: "Login HWID rate limit exceeded.",
         hardwareId,
-        gpuHardwareId: typeof req.body?.gpu_hardware_id === "string" ? req.body.gpu_hardware_id : undefined,
+        gpuHardwareId: gpuHardwareId || undefined,
         loaderVersion: typeof req.body?.loader_version === "string" ? req.body.loader_version : undefined
       });
       res.status(429).json({ success: false, error: "Too many login attempts." });
@@ -73,6 +74,40 @@ export function loginHwidRateLimit(securityEvents: SecurityEventService, limit =
     }
     next();
   };
+}
+
+function incrementDeviceAttempt(key: string, now: number, windowMs: number): number {
+  const record = deviceAttempts.get(key);
+  if (record && record.resetAt > now) {
+    record.count += 1;
+    return record.count;
+  }
+
+  deviceAttempts.set(key, { count: 1, resetAt: now + windowMs });
+  deviceAttemptInsertions += 1;
+  if (deviceAttemptInsertions % 256 === 0 || deviceAttempts.size > MAX_DEVICE_ATTEMPT_KEYS) {
+    pruneDeviceAttempts(now);
+  }
+  return 1;
+}
+
+function pruneDeviceAttempts(now: number): void {
+  for (const [key, record] of deviceAttempts) {
+    if (record.resetAt <= now) {
+      deviceAttempts.delete(key);
+    }
+  }
+  if (deviceAttempts.size <= MAX_DEVICE_ATTEMPT_KEYS) {
+    return;
+  }
+  let remaining = DEVICE_ATTEMPT_EVICTION_BATCH;
+  for (const key of deviceAttempts.keys()) {
+    deviceAttempts.delete(key);
+    remaining -= 1;
+    if (remaining === 0 || deviceAttempts.size <= MAX_DEVICE_ATTEMPT_KEYS) {
+      break;
+    }
+  }
 }
 
 function createRateLimit(input: {

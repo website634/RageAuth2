@@ -215,6 +215,12 @@ class AbstractSessionRepository(AbstractRepository[protection.model.Session]):
     def _get_active_sessions_for_user(self, user_id):
         raise NotImplementedError
 
+    def touch_presence(self, session_token, seen_at):
+        raise NotImplementedError
+
+    def disconnect_presence(self, session_token, disconnected_at):
+        raise NotImplementedError
+
 
 class AbstractAdminRepository(AbstractRepository[admin.model.Admin]):
     def get(self):

@@ -5,6 +5,7 @@ export type SecurityEventType =
   | "login_rejected"
   | "session_rejected"
   | "payload_rejected"
+  | "admin_rejected"
   | "trusted_client_rejected"
   | "loader_update_block";
 

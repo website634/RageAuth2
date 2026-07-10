@@ -15,7 +15,7 @@ static std::string get_hardware_id() {
 }
 
 static std::string get_gpu_hardware_id() {
-    return "";
+    return "replace-with-stable-gpu-hwid";
 }
 
 int main() {
@@ -44,7 +44,9 @@ int main() {
         }
 
         const auto session = client.check_session(hardware);
+        const auto presence = client.heartbeat(hardware);
         std::cout << "Authenticated user: " << session.user_id << "\n";
+        std::cout << "Presence: " << presence.presence_status << "\n";
         std::cout << "Gateway session expires at: " << session.expires_at << "\n";
         if (session.membership.is_lifetime) {
             std::cout << "License duration: lifetime\n";

@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from uuid import uuid4
 from sqlalchemy import text
 from authgate.domain import admin, protection
@@ -1092,6 +1093,8 @@ def authenticate_user(cmd, uow):
             raise
     with uow:
         session = uow.sessions.get(cmd.session_token)
+        if not session:
+            raise protection.exceptions.InvalidSessionToken()
         user = uow.users.get(session.user_id, session.application_id)
         if _is_whitelisted(
             uow,
@@ -1121,6 +1124,10 @@ def authenticate_user(cmd, uow):
                 uow.bans.add(ban)
             uow.commit()
             return "banned", None
+        seen_at = datetime.now(UTC)
+        if not uow.sessions.touch_presence(session.session_token, seen_at):
+            raise protection.exceptions.InvalidSessionToken()
+        session.record_seen(seen_at)
         return "success", session
 
 

@@ -378,6 +378,10 @@ class RedisSessionRepository(
             "user_agent": obj.user_agent,
             "auth_method": obj.auth_method.value,
             "device_id": str(obj.device_id) if obj.device_id else None,
+            "last_seen_at": obj.last_seen_at.isoformat(),
+            "disconnected_at": (
+                obj.disconnected_at.isoformat() if obj.disconnected_at else None
+            ),
         }
         ttl_seconds = int(
             (obj.expires_at - datetime.now(obj.expires_at.tzinfo)).total_seconds()
@@ -396,7 +400,57 @@ class RedisSessionRepository(
             user_agent=data["user_agent"],
             auth_method=protection.model.AuthMethod(data["auth_method"]),
             device_id=UUID(data["device_id"]) if data.get("device_id") else None,
+            last_seen_at=datetime.fromisoformat(
+                data.get("last_seen_at") or data["issued_at"]
+            ),
+            disconnected_at=(
+                datetime.fromisoformat(data["disconnected_at"])
+                if data.get("disconnected_at")
+                else None
+            ),
         )
+
+    def touch_presence(self, session_token, seen_at):
+        script = """
+        local raw = redis.call('GET', KEYS[1])
+        if not raw then return 0 end
+        local ttl = redis.call('PTTL', KEYS[1])
+        if ttl <= 0 then return 0 end
+        local data = cjson.decode(raw)
+        if data.disconnected_at ~= nil and data.disconnected_at ~= cjson.null then
+            return -1
+        end
+        data.last_seen_at = ARGV[1]
+        redis.call('SET', KEYS[1], cjson.encode(data), 'PX', ttl)
+        return 1
+        """
+        result = self.redis_client.eval(
+            script,
+            1,
+            f"{self.key_prefix}{session_token}",
+            seen_at.isoformat(),
+        )
+        return int(result) == 1
+
+    def disconnect_presence(self, session_token, disconnected_at):
+        script = """
+        local raw = redis.call('GET', KEYS[1])
+        if not raw then return 0 end
+        local ttl = redis.call('PTTL', KEYS[1])
+        if ttl <= 0 then return 0 end
+        local data = cjson.decode(raw)
+        data.last_seen_at = ARGV[1]
+        data.disconnected_at = ARGV[1]
+        redis.call('SET', KEYS[1], cjson.encode(data), 'PX', ttl)
+        return 1
+        """
+        result = self.redis_client.eval(
+            script,
+            1,
+            f"{self.key_prefix}{session_token}",
+            disconnected_at.isoformat(),
+        )
+        return int(result) == 1
 
     def _get(self, session_token):
         key = f"{self.key_prefix}{session_token}"

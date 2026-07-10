@@ -56,7 +56,7 @@ export class SessionService {
   async createSession(input: {
     rageAuthUserId: string;
     hardwareId: string;
-    gpuHardwareId?: string;
+    gpuHardwareId: string;
     rageAuthSessionToken: string;
     loaderVersion: string;
     ipAddress: string;
@@ -70,7 +70,7 @@ export class SessionService {
       tokenHash,
       rageAuthUserId: input.rageAuthUserId,
       hwidHash: hashHwid(input.hardwareId),
-      gpuHwidHash: input.gpuHardwareId ? hashHwid(`gpu:${input.gpuHardwareId}`) : undefined,
+      gpuHwidHash: hashHwid(`gpu:${input.gpuHardwareId}`),
       encryptedRageAuthSessionToken: encryptString(input.rageAuthSessionToken),
       encryptedSessionProofKey: encryptString(proofKey),
       loaderVersion: input.loaderVersion,
@@ -94,7 +94,7 @@ export class SessionService {
   async validateSession(input: {
     rawToken: string;
     hardwareId: string;
-    gpuHardwareId?: string;
+    gpuHardwareId: string;
     loaderVersion: string;
   }): Promise<StoredSession | null> {
     const result = await this.validateSessionDetailed(input);
@@ -104,7 +104,7 @@ export class SessionService {
   async validateSessionDetailed(input: {
     rawToken: string;
     hardwareId: string;
-    gpuHardwareId?: string;
+    gpuHardwareId: string;
     loaderVersion: string;
   }): Promise<SessionValidationResult> {
     const tokenValidation = await this.validateSessionTokenDetailed(input.rawToken);
@@ -133,14 +133,14 @@ export class SessionService {
     session: StoredSession,
     input: {
       hardwareId: string;
-      gpuHardwareId?: string;
+      gpuHardwareId: string;
       loaderVersion: string;
     }
   ): SessionValidationResult {
     if (session.hwidHash !== hashHwid(input.hardwareId)) {
       return { session: null, failure: "hwid_mismatch" };
     }
-    if (session.gpuHwidHash && session.gpuHwidHash !== hashHwid(`gpu:${input.gpuHardwareId ?? ""}`)) {
+    if (!session.gpuHwidHash || session.gpuHwidHash !== hashHwid(`gpu:${input.gpuHardwareId}`)) {
       return { session: null, failure: "gpu_hwid_mismatch" };
     }
     if (session.loaderVersion !== input.loaderVersion) {
@@ -189,6 +189,41 @@ export class SessionService {
     return true;
   }
 
+  async consumeAdminNonce(nonce: string, ttlSeconds: number): Promise<boolean> {
+    const nonceHash = hashSecret(`admin:${nonce}`);
+    return this.consumeUniqueKey(adminNonceRedisKey(nonceHash), ttlSeconds);
+  }
+
+  async beginRotation(session: StoredSession, ttlSeconds: number): Promise<boolean> {
+    return this.consumeUniqueKey(rotationRedisKey(session.tokenHash), ttlSeconds);
+  }
+
+  async releaseRotation(session: StoredSession): Promise<void> {
+    const key = rotationRedisKey(session.tokenHash);
+    if (this.redis) {
+      await this.redis.del(key);
+      return;
+    }
+    this.consumedNonces.delete(key);
+  }
+
+  private async consumeUniqueKey(key: string, ttlSeconds: number): Promise<boolean> {
+    if (this.redis) {
+      const stored = await this.redis.set(key, "1", {
+        EX: ttlSeconds,
+        NX: true
+      });
+      return stored === "OK";
+    }
+
+    this.cleanupExpiredNonces();
+    if (this.consumedNonces.has(key)) {
+      return false;
+    }
+    this.consumedNonces.set(key, new Date(Date.now() + ttlSeconds * 1000));
+    return true;
+  }
+
   private cleanupExpired(): void {
     const now = new Date();
     for (const [tokenHash, session] of this.sessions) {
@@ -222,6 +257,14 @@ function redisKey(tokenHash: string): string {
 
 function nonceRedisKey(tokenHash: string, nonceHash: string): string {
   return `rageauth:loader-gateway:nonce:${tokenHash}:${nonceHash}`;
+}
+
+function adminNonceRedisKey(nonceHash: string): string {
+  return `rageauth:loader-gateway:admin-nonce:${nonceHash}`;
+}
+
+function rotationRedisKey(tokenHash: string): string {
+  return `rageauth:loader-gateway:rotation:${tokenHash}`;
 }
 
 function serializeSession(session: StoredSession): string {

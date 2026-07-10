@@ -9,16 +9,17 @@ description = "Backend for Authgate"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi",
+    "fastapi>=0.139.0",
     "sqlalchemy",
     "psycopg[binary]",
     "alembic",
-    "passlib[bcrypt]",
+    "bcrypt>=5.0.0",
+    "pwdlib[argon2,bcrypt]>=0.3.0",
     "pydantic-extra-types",
-    "pyjwt",
-    "python-multipart",
+    "pyjwt>=2.13.0",
+    "python-multipart>=0.0.32",
     "tzdata",
-    "cryptography",
+    "cryptography>=49.0.0",
     "redis[hiredis]",
     "fakeredis",            # TODO: Move this to dev dependencies after switching to real redis
     "rq",
@@ -42,6 +43,5 @@ dev = [
 packages = ["authgate"]
 
 [tool.pytest.ini_options]
-filterwarnings = ["ignore::DeprecationWarning:passlib.*"]
 asyncio_mode = "auto"
 markers = ["slow: marks tests as slow (deselect with '-m \"not slow\"')"]

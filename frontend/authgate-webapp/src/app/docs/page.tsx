@@ -633,13 +633,14 @@ int main() {
     try {
         rageauth_loader_gateway::HardwareIds hardware{
             "stable-machine-hwid",
-            "optional-stable-gpu-hwid"
+            "stable-gpu-hwid"
         };
 
         auto login = client.login("rage-license-key", hardware);
+        auto presence = client.heartbeat(hardware);
         auto session = client.check_session(hardware);
         auto result = client.protected_action(hardware);
-        client.logout();
+        client.logout(hardware);
     } catch (const rageauth_loader_gateway::GatewayError& error) {
         std::cerr << "Auth failed: " << error.what() << std::endl;
     }
@@ -1379,19 +1380,25 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
               <ol className="list-decimal space-y-2 pl-5">
                 <li>
                   Generate a stable hardware ID from multiple machine traits and
-                  pass a separate GPU hardware ID when available.
+                  a separate stable GPU hardware ID. Both are required.
                 </li>
                 <li>
                   Send the license, HWID, GPU HWID, and loader version to
                   `https://api.ragebyte.xyz/loader-gateway/auth/login`.
                 </li>
                 <li>
-                  Store the returned gateway session token in memory only.
+                  Let the SDK keep the returned gateway session and proof key in
+                  private memory; do not expose or log either value.
                 </li>
                 <li>
                   Send `Authorization: Bearer &lt;session&gt;` on gateway
                   protected calls with the same HWID/GPU HWID and loader
                   version.
+                </li>
+                <li>
+                  Keep the managed 20-second presence heartbeat enabled. The
+                  server marks the session offline after 75 seconds without a
+                  valid heartbeat.
                 </li>
                 <li>
                   Never trust loader-side checks alone; enforce access on the
@@ -1400,13 +1407,19 @@ POST /api/reseller/users/{user_id}/add_time`}</CodeBlock>
               </ol>
               <CodeBlock>{`POST /loader-gateway/auth/login
 {
-  "license": "rage-j-d-9-6-i-1-50-c",
+  "license": "rage-your-license-key",
   "hardware_id": "stable-machine-hwid",
-  "gpu_hardware_id": "optional-stable-gpu-hwid",
+  "gpu_hardware_id": "stable-gpu-hwid",
   "loader_version": "1.0.0"
 }
 
 POST /loader-gateway/auth/session
+Authorization: Bearer <gateway-session>
+
+POST /loader-gateway/presence/heartbeat
+Authorization: Bearer <gateway-session>
+
+POST /loader-gateway/auth/logout
 Authorization: Bearer <gateway-session>`}</CodeBlock>
             </div>
           </Section>

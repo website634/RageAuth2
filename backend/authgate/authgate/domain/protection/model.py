@@ -640,6 +640,8 @@ class Session:
         user_agent,
         auth_method,
         device_id,
+        last_seen_at=None,
+        disconnected_at=None,
     ):
         self.session_token = session_token
         self.application_id = application_id
@@ -650,7 +652,19 @@ class Session:
         self.user_agent = user_agent
         self.auth_method = auth_method
         self.device_id = device_id
+        self.last_seen_at = last_seen_at or issued_at
+        self.disconnected_at = disconnected_at
         self.events = []
+
+    def record_seen(self, seen_at=None):
+        if self.disconnected_at is not None:
+            raise exceptions.InvalidSessionToken()
+        self.last_seen_at = seen_at or datetime.now(UTC)
+
+    def disconnect(self, disconnected_at=None):
+        occurred_at = disconnected_at or datetime.now(UTC)
+        self.last_seen_at = occurred_at
+        self.disconnected_at = occurred_at
 
 
 @dataclass
@@ -725,6 +739,8 @@ def authenticate_user(authenticated_application, session_token, session_reposito
         raise exceptions.AuthMethodDisabled()
     session = session_repository.get(session_token)
     if not session:
+        raise exceptions.InvalidSessionToken()
+    if session.disconnected_at is not None:
         raise exceptions.InvalidSessionToken()
     if session.expires_at < datetime.now(session.expires_at.tzinfo):
         raise exceptions.SessionExpired()

@@ -2,7 +2,7 @@ export type StoredSession = {
   tokenHash: string;
   rageAuthUserId: string;
   hwidHash: string;
-  gpuHwidHash?: string;
+  gpuHwidHash: string;
   encryptedRageAuthSessionToken: string;
   encryptedSessionProofKey: string;
   loaderVersion: string;

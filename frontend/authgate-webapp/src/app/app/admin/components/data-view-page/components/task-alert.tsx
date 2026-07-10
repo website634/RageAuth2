@@ -36,7 +36,7 @@ const formatDate = (dateString: string | null, dateFormat: string, timeFormat: s
     const date = parseISO(dateString);
     const combinedFormat = `${dateFormat} ${timeFormat}`;
     return formatInTimeZone(date, timeZone, combinedFormat);
-  } catch (error) {
+  } catch {
     return "Invalid date";
   }
 };

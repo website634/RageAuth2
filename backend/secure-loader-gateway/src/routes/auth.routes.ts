@@ -272,30 +272,48 @@ export function authRoutes(deps: {
 
       const rageAuthToken = deps.sessionService.getRageAuthSessionToken(session);
       await deps.rageAuthService.assertSessionAllowed(rageAuthToken);
-      const rotated = await deps.sessionService.createSession({
-        rageAuthUserId: session.rageAuthUserId,
-        hardwareId: input.hardware_id,
-        gpuHardwareId: input.gpu_hardware_id,
-        rageAuthSessionToken: rageAuthToken,
-        loaderVersion: input.loader_version,
-        ipAddress: getClientIp(req)
-      });
+      const rotationTtlSeconds = Math.max(
+        30,
+        Math.ceil((session.expiresAt.getTime() - Date.now()) / 1000)
+      );
+      const rotationStarted = await deps.sessionService.beginRotation(session, rotationTtlSeconds);
+      if (!rotationStarted) {
+        throw new AppError(409, "Session rotation is already in progress.", "session_rotation_replayed");
+      }
 
-      sendEncryptedSessionJson({
-        req,
-        res,
-        sessionService: deps.sessionService,
-        session,
-        rawToken: match[1],
-        body: {
-          success: true,
-          session: rotated.rawToken,
-          proof_key: rotated.proofKey,
-          expires_in: rotated.expiresIn,
-          expires_at: rotated.session.expiresAt.toISOString()
+      let oldSessionRevoked = false;
+      try {
+        const rotated = await deps.sessionService.createSession({
+          rageAuthUserId: session.rageAuthUserId,
+          hardwareId: input.hardware_id,
+          gpuHardwareId: input.gpu_hardware_id,
+          rageAuthSessionToken: rageAuthToken,
+          loaderVersion: input.loader_version,
+          ipAddress: getClientIp(req)
+        });
+
+        await deps.sessionService.revoke(match[1]);
+        oldSessionRevoked = true;
+        sendEncryptedSessionJson({
+          req,
+          res,
+          sessionService: deps.sessionService,
+          session,
+          rawToken: match[1],
+          body: {
+            success: true,
+            session: rotated.rawToken,
+            proof_key: rotated.proofKey,
+            expires_in: rotated.expiresIn,
+            expires_at: rotated.session.expiresAt.toISOString()
+          }
+        });
+      } catch (error) {
+        if (!oldSessionRevoked) {
+          await deps.sessionService.releaseRotation(session);
         }
-      });
-      await deps.sessionService.revoke(match[1]);
+        throw error;
+      }
     } catch (error) {
       next(error);
     }
@@ -365,6 +383,20 @@ export function authRoutes(deps: {
           throw new AppError(401, "Invalid license or session.", sessionFailureCode(binding.failure));
         }
 
+        const rageAuthToken = deps.sessionService.getRageAuthSessionToken(
+          tokenValidation.session
+        );
+        try {
+          await deps.rageAuthService.markOffline(rageAuthToken);
+        } catch (error) {
+          recordAppError(
+            deps.securityEventService,
+            req,
+            error,
+            "session_rejected",
+            match[1]
+          );
+        }
         await deps.sessionService.revoke(match[1]);
         sendEncryptedSessionJson({
           req,

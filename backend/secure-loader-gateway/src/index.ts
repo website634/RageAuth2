@@ -4,6 +4,7 @@ import { env } from "./config/env.js";
 import { adminRoutes } from "./routes/admin.routes.js";
 import { authRoutes } from "./routes/auth.routes.js";
 import { loaderRoutes } from "./routes/loader.routes.js";
+import { presenceRoutes } from "./routes/presence.routes.js";
 import { protectedRoutes } from "./routes/protected.routes.js";
 import { LoaderStatusService } from "./services/loaderStatus.service.js";
 import { RageAuthService } from "./services/rageauth.service.js";
@@ -37,7 +38,11 @@ app.get("/health", (_req, res) => {
 
 const trustedClient = trustedClientGuard(securityEventService);
 app.use("/loader", trustedClient, loaderStatusRateLimit(securityEventService), loaderRoutes({ loaderStatusService }));
-app.use("/admin", adminRateLimit(securityEventService), adminRoutes({ loaderStatusService, securityEventService }));
+app.use("/admin", adminRateLimit(securityEventService), adminRoutes({
+  loaderStatusService,
+  securityEventService,
+  sessionService
+}));
 app.use("/auth", trustedClient, sessionRateLimit(securityEventService), authRoutes({
   rageAuthService,
   sessionService,
@@ -45,6 +50,12 @@ app.use("/auth", trustedClient, sessionRateLimit(securityEventService), authRout
   securityEventService
 }));
 app.use("/protected", trustedClient, sessionRateLimit(securityEventService), protectedRoutes({
+  rageAuthService,
+  sessionService,
+  loaderStatusService,
+  securityEventService
+}));
+app.use("/presence", trustedClient, sessionRateLimit(securityEventService), presenceRoutes({
   rageAuthService,
   sessionService,
   loaderStatusService,

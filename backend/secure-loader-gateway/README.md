@@ -7,7 +7,7 @@ stay on this backend as environment variables.
 
 ## Flow
 
-1. The loader sends `license`, `hardware_id`, optional `gpu_hardware_id`, and `loader_version` to `POST /auth/login`.
+1. The loader sends `license`, `hardware_id`, `gpu_hardware_id`, and `loader_version` to `POST /auth/login`.
 2. The gateway checks the loader version and rate limits by IP and HWID.
 3. The gateway calls RageAuth `/auth/login` with the license key and HWID.
 4. RageAuth validates the license, creates the license user on first valid use, checks membership and device rules, and returns a RageAuth session token.
@@ -55,7 +55,7 @@ admin panel. Do not put this key in the loader.
 {
   "license": "rage-x-x-x",
   "hardware_id": "stable-device-hwid",
-  "gpu_hardware_id": "optional-gpu-hwid",
+  "gpu_hardware_id": "stable-gpu-hwid",
   "loader_version": "1.0.0"
 }
 ```
@@ -141,6 +141,7 @@ Body before SDK encryption:
 ```json
 {
   "hardware_id": "stable-device-hwid",
+  "gpu_hardware_id": "stable-gpu-hwid",
   "loader_version": "1.0.0"
 }
 ```
@@ -169,10 +170,30 @@ backend-session-token
 ```
 
 Use the `proof_key` as the HMAC-SHA256 key. The AES-256-GCM key is derived from
-the proof key and backend session token with HKDF-SHA256. `/auth/session` and
-`/auth/logout` use the same format with their own path. When
+the proof key and backend session token with HKDF-SHA256. `/auth/session`,
+`/presence/heartbeat`, and `/auth/logout` use the same format with their own path. When
 `REQUIRE_ENCRYPTED_SESSION_PAYLOADS=true`, authenticated unencrypted request
 bodies are rejected.
+
+### `POST /presence/heartbeat`
+
+Securely refreshes server-derived online presence. It requires the encrypted
+device body, one-time nonce, proof signature, machine HWID, GPU HWID, and loader
+version. The client cannot submit a status or timestamp.
+
+Decrypted response body:
+
+```json
+{
+  "success": true,
+  "presence_status": "online",
+  "server_time": "2026-07-10T00:00:00.000Z",
+  "next_heartbeat_seconds": 20
+}
+```
+
+The backend marks a session offline after its configured presence timeout when
+heartbeats stop. This covers process termination and network loss.
 
 ### `POST /auth/logout`
 
@@ -191,6 +212,9 @@ Response:
 ```json
 { "success": true }
 ```
+
+An authenticated logout also marks the upstream RageAuth session offline before
+the gateway token is revoked.
 
 ## Security Notes
 
@@ -215,36 +239,26 @@ Response:
 Use this only from trusted backend/admin infrastructure. Never expose
 `LOADER_GATEWAY_ADMIN_KEY` in browser JavaScript or the loader.
 
-```bash
-curl -X GET https://api.ragebyte.xyz/loader-gateway/admin/loader-status \
-  -H "x-admin-api-key: <loader_gateway_admin_key>"
+Every admin request requires the static key plus a fresh HMAC proof:
+
+```text
+x-admin-api-key
+x-admin-timestamp
+x-admin-nonce
+x-admin-signature: v1,hmac-sha256,<base64url-hmac>
 ```
 
-```bash
-curl -X PUT https://api.ragebyte.xyz/loader-gateway/admin/loader-status \
-  -H "content-type: application/json" \
-  -H "x-admin-api-key: <loader_gateway_admin_key>" \
-  -d '{
-    "status": "update",
-    "title": "Loader update required",
-    "message": "Download the latest loader before continuing."
-  }'
-```
+The signed canonical value is `METHOD`, the complete gateway path including its
+query string, SHA-256 of the exact request body, timestamp, and nonce joined by
+newlines. The HMAC key is `LOADER_GATEWAY_ADMIN_KEY`. Timestamps must be within
+`ADMIN_SIGNATURE_WINDOW_SECONDS`, and each nonce is accepted once.
 
-Set it back online:
+Admin endpoints:
 
-```bash
-curl -X PUT https://api.ragebyte.xyz/loader-gateway/admin/loader-status \
-  -H "content-type: application/json" \
-  -H "x-admin-api-key: <loader_gateway_admin_key>" \
-  -d '{"status":"online","title":"Loader online","message":"The loader is accepting sign-ins."}'
-```
-
-Read recent gateway security alerts:
-
-```bash
-curl -X GET 'https://api.ragebyte.xyz/loader-gateway/admin/security-events?limit=50&minutes=60' \
-  -H "x-admin-api-key: <loader_gateway_admin_key>"
+```text
+GET /admin/loader-status
+PUT /admin/loader-status
+GET /admin/security-events?limit=50&minutes=60
 ```
 
 The response includes a summary and recent records for codes such as

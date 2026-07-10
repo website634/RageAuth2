@@ -66,14 +66,18 @@ rageauth_loader_gateway::Client client({
     false,    // Require TLS public key pin
     false,    // Allow non-HTTPS outside localhost
     true,     // Auto-rotate short-lived sessions
+    256 * 1024, // Maximum response size
+    true,     // Send managed presence heartbeats
+    20,       // Heartbeat interval in seconds
 });
 
 rageauth_loader_gateway::HardwareIds hardware{
     "stable-machine-hwid",
-    "optional-stable-gpu-hwid",
+    "stable-gpu-hwid",
 };
 
 auto login = client.login("rage-x-x-x", hardware);
+auto presence = client.heartbeat(hardware); // Optional immediate check
 auto session = client.check_session(hardware);
 auto result = client.protected_action(hardware);
 client.logout(hardware);
@@ -125,6 +129,15 @@ The SDK also rotates the temporary gateway session automatically when it is near
 expiry. Rotation is an encrypted and signed `/auth/rotate` request that returns
 a new session token and proof key, then the gateway revokes the old token.
 
+After a successful login, the SDK starts a managed presence heartbeat every 20
+seconds by default. Heartbeats use `/presence/heartbeat` with the same encrypted
+body, one-time nonce, session proof, machine HWID, GPU HWID, and loader-version
+binding as other authenticated calls. The backend alone determines whether a
+session is online. Explicit logout marks it offline immediately; a crash or lost
+network connection becomes offline after the server presence timeout (75
+seconds by default). Set `auto_presence_heartbeat` to `false` only when the host
+application calls `heartbeat(hardware)` itself on a reliable schedule.
+
 ## Authentication error handling
 
 `Client` throws `rageauth_loader_gateway::GatewayError` for rejected requests.
@@ -172,6 +185,7 @@ loader_version_not_allowed
 loader_version_mismatch
 loader_manifest_signature_missing
 loader_manifest_signature_invalid
+tls_pin_mismatch
 network_error
 ```
 
@@ -180,11 +194,13 @@ network_error
 - Keep the gateway session token in memory only.
 - Keep the session proof key in memory only.
 - Keep `LOADER_GATEWAY_REQUIRE_ENCRYPTED_PAYLOADS=true` in production.
-- Send both the machine HWID and GPU HWID when GPU binding is enabled.
+- Send both the machine HWID and GPU HWID. The gateway rejects missing device identifiers.
+- Do not copy `Client` instances or expose gateway session/proof material to application code.
 - Use HTTPS only.
 - Enable TLS public-key pinning when the deployment certificate lifecycle is
   stable enough for your release process.
 - Keep automatic session rotation enabled.
+- Keep automatic presence heartbeat enabled, or call `heartbeat()` every 10-60 seconds.
 - Configure loader manifest verification when you can safely distribute the
   manifest verification key to the loader developer.
 - Do not trust loader-side checks for paid features; call gateway protected

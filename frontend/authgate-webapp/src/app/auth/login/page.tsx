@@ -3,14 +3,14 @@ import { AuthErrorCode } from "@/lib/auth-errors";
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "./login-form";
 export default async function Page(props: {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }) {
   const {
     error,
     logout_reason
-  } = props.searchParams;
+  } = await props.searchParams;
   let errorMessage = undefined;
   if (error) {
     errorMessage = {

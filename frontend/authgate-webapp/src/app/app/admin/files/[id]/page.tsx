@@ -3,6 +3,7 @@
 import { useApplication } from "@/app/app/providers/application-provider/context";
 import { client } from "@/lib/api";
 import type { components } from "@/lib/api/openapi";
+import { useParams } from "next/navigation";
 import { DataUpdatePage, PollingConfig } from "../../components/data-update-page";
 import { DownloadAction } from "./actions/download-action";
 import { UpdateFileForm } from "./form";
@@ -29,13 +30,8 @@ const getFileAutoUpdateFields = (oldFile: ApiFile, newFile: ApiFile): Partial<Ap
   });
   return fieldsToUpdate;
 };
-export default function FileUpdatePage({
-  params
-}: {
-  params: {
-    id: string;
-  };
-}) {
+export default function FileUpdatePage() {
+  const params = useParams<{ id: string }>();
   const application = useApplication();
   const fetchFile = async (): Promise<ApiFile | null> => {
     try {

@@ -6,6 +6,7 @@
 
 #include <windows.h>
 #include <winhttp.h>
+#include <wincrypt.h>
 
 #include <cstdarg>
 #include <cstdlib>
@@ -14,6 +15,7 @@
 #include <vector>
 
 #pragma comment(lib, "winhttp.lib")
+#pragma comment(lib, "crypt32.lib")
 
 typedef enum {
     CURLE_OK = 0,
@@ -23,7 +25,8 @@ typedef enum {
     CURLE_HTTP_RETURNED_ERROR = 22,
     CURLE_WRITE_ERROR = 23,
     CURLE_OPERATION_TIMEDOUT = 28,
-    CURLE_SSL_CONNECT_ERROR = 35
+    CURLE_SSL_CONNECT_ERROR = 35,
+    CURLE_SSL_PINNEDPUBKEYNOTMATCH = 90
 } CURLcode;
 
 typedef enum {
@@ -64,6 +67,7 @@ struct CURL {
     void* write_data = nullptr;
     long timeout_seconds = 15;
     long response_code = 0;
+    std::string pinned_public_key;
 };
 
 inline int curl_global_init(long) {
@@ -144,10 +148,16 @@ inline CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
             break;
         case CURLOPT_SSL_VERIFYPEER:
         case CURLOPT_SSL_VERIFYHOST:
-        case CURLOPT_USERAGENT:
-        case CURLOPT_PINNEDPUBLICKEY:
-            (void)va_arg(args, void*);
+            (void)va_arg(args, long);
             break;
+        case CURLOPT_USERAGENT:
+            (void)va_arg(args, const char*);
+            break;
+        case CURLOPT_PINNEDPUBLICKEY: {
+            const char* value = va_arg(args, const char*);
+            curl->pinned_public_key = value ? value : "";
+            break;
+        }
         default:
             break;
     }
@@ -163,6 +173,102 @@ inline std::wstring curl_widen(const std::string& value) {
     std::wstring output(count, L'\0');
     MultiByteToWideChar(CP_UTF8, 0, value.data(), static_cast<int>(value.size()), output.data(), count);
     return output;
+}
+
+inline bool curl_constant_time_equal(const std::string& left, const std::string& right) {
+    if (left.size() != right.size()) {
+        return false;
+    }
+    unsigned char difference = 0;
+    for (size_t index = 0; index < left.size(); ++index) {
+        difference |= static_cast<unsigned char>(left[index] ^ right[index]);
+    }
+    return difference == 0;
+}
+
+inline bool curl_pin_list_contains(const std::string& pins, const std::string& actual_pin) {
+    size_t start = 0;
+    while (start <= pins.size()) {
+        const size_t end = pins.find(';', start);
+        const std::string candidate = pins.substr(start, end == std::string::npos ? std::string::npos : end - start);
+        if (curl_constant_time_equal(candidate, actual_pin)) {
+            return true;
+        }
+        if (end == std::string::npos) {
+            break;
+        }
+        start = end + 1;
+    }
+    return false;
+}
+
+inline bool curl_verify_pinned_public_key(HINTERNET request, const std::string& expected_pins) {
+    if (expected_pins.empty()) {
+        return true;
+    }
+
+    PCCERT_CONTEXT certificate = nullptr;
+    DWORD certificate_size = sizeof(certificate);
+    if (!WinHttpQueryOption(request, WINHTTP_OPTION_SERVER_CERT_CONTEXT, &certificate, &certificate_size) || !certificate) {
+        return false;
+    }
+
+    BYTE* encoded_key = nullptr;
+    DWORD encoded_key_size = 0;
+    const BOOL encoded = CryptEncodeObjectEx(
+        X509_ASN_ENCODING,
+        X509_PUBLIC_KEY_INFO,
+        &certificate->pCertInfo->SubjectPublicKeyInfo,
+        CRYPT_ENCODE_ALLOC_FLAG,
+        nullptr,
+        &encoded_key,
+        &encoded_key_size
+    );
+    CertFreeCertificateContext(certificate);
+    if (!encoded || !encoded_key) {
+        return false;
+    }
+
+    BYTE digest[32]{};
+    DWORD digest_size = sizeof(digest);
+    const BOOL hashed = CryptHashCertificate2(
+        L"SHA256",
+        0,
+        nullptr,
+        encoded_key,
+        encoded_key_size,
+        digest,
+        &digest_size
+    );
+    LocalFree(encoded_key);
+    if (!hashed) {
+        return false;
+    }
+
+    DWORD encoded_digest_size = 0;
+    if (!CryptBinaryToStringA(
+            digest,
+            digest_size,
+            CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF,
+            nullptr,
+            &encoded_digest_size)) {
+        return false;
+    }
+
+    std::string encoded_digest(encoded_digest_size, '\0');
+    if (!CryptBinaryToStringA(
+            digest,
+            digest_size,
+            CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF,
+            encoded_digest.data(),
+            &encoded_digest_size)) {
+        return false;
+    }
+    if (!encoded_digest.empty() && encoded_digest.back() == '\0') {
+        encoded_digest.pop_back();
+    }
+
+    return curl_pin_list_contains(expected_pins, "sha256//" + encoded_digest);
 }
 
 inline CURLcode curl_easy_perform(CURL* curl) {
@@ -224,6 +330,13 @@ inline CURLcode curl_easy_perform(CURL* curl) {
         WinHttpCloseHandle(connection);
         WinHttpCloseHandle(session);
         return CURLE_COULDNT_CONNECT;
+    }
+
+    if (!curl_verify_pinned_public_key(request, curl->pinned_public_key)) {
+        WinHttpCloseHandle(request);
+        WinHttpCloseHandle(connection);
+        WinHttpCloseHandle(session);
+        return CURLE_SSL_PINNEDPUBKEYNOTMATCH;
     }
 
     DWORD status = 0;

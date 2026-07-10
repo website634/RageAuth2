@@ -20,6 +20,20 @@
 static constexpr const char* kGatewayUrl = "https://api.ragebyte.xyz/loader-gateway";
 static constexpr const char* kLoaderVersion = "1.0.0";
 
+static std::string read_environment(const char* name) {
+    const DWORD required = GetEnvironmentVariableA(name, nullptr, 0);
+    if (required == 0) {
+        return "";
+    }
+    std::string value(required, '\0');
+    const DWORD written = GetEnvironmentVariableA(name, value.data(), required);
+    if (written == 0 || written >= required) {
+        return "";
+    }
+    value.resize(written);
+    return value;
+}
+
 static std::string narrow(const std::wstring& value) {
     if (value.empty()) {
         return "";
@@ -155,28 +169,47 @@ int main(int argc, char** argv) {
     try {
         std::string license;
         bool no_wait = false;
+        bool test_rotation = false;
+        int hold_seconds = 0;
         for (int i = 1; i < argc; ++i) {
             std::string arg = argv[i];
             if (arg == "--license" && i + 1 < argc) {
                 license = argv[++i];
             } else if (arg == "--no-wait") {
                 no_wait = true;
+            } else if (arg == "--test-rotation") {
+                test_rotation = true;
+            } else if (arg == "--hold-seconds" && i + 1 < argc) {
+                hold_seconds = std::clamp(std::stoi(argv[++i]), 0, 600);
             }
         }
 
         auto hardware = create_hardware_ids();
+        const std::string tls_pin = read_environment("RAGEAUTH_TLS_PIN");
         std::cout << "RageAuth C++ SDK loader\n";
         std::cout << "Gateway: " << kGatewayUrl << "\n";
         std::cout << "Loader version: " << kLoaderVersion << "\n";
         std::cout << "HWID: " << hardware.hardware_id << "\n";
         std::cout << "GPU HWID: " << hardware.gpu_hardware_id << "\n\n";
+        std::cout << "TLS public-key pinning: " << (tls_pin.empty() ? "disabled" : "enabled") << "\n\n";
 
-        rageauth_loader_gateway::Client client({
-            kGatewayUrl,
-            kLoaderVersion,
-            "",
-            15
-        });
+        rageauth_loader_gateway::Config config{};
+        config.gateway_url = kGatewayUrl;
+        config.loader_version = kLoaderVersion;
+        config.pinned_public_key_sha256 = tls_pin;
+        config.timeout_seconds = 15;
+        config.session_rotation_window_seconds = 60;
+        config.require_tls_public_key_pin = !tls_pin.empty();
+        config.auto_rotate_session = true;
+        config.max_response_bytes = 256 * 1024;
+        config.auto_presence_heartbeat = true;
+        config.presence_heartbeat_seconds = 20;
+        rageauth_loader_gateway::Client client(std::move(config));
+
+        const auto loader_status = client.check_loader_status();
+        std::cout << ">> loader status\n";
+        std::cout << "[+] " << loader_status.status << "\n";
+        std::cout << "    revision: " << loader_status.revision << "\n";
 
         if (license.empty()) {
             std::cout << "Enter license key: ";
@@ -185,8 +218,26 @@ int main(int argc, char** argv) {
 
         std::cout << "\n>> login\n";
         auto login = client.login(license, hardware);
+        if (!license.empty()) {
+            SecureZeroMemory(license.data(), license.size());
+            license.clear();
+        }
         std::cout << "[+] sign-in successful\n";
         std::cout << "    gateway session ttl: " << login.expires_in << " seconds\n";
+        std::cout << "    gateway session expires at: " << login.expires_at << "\n";
+
+        const auto presence = client.heartbeat(hardware);
+        std::cout << "\n>> presence\n";
+        std::cout << "[+] " << presence.presence_status << "\n";
+        std::cout << "    next heartbeat: " << presence.next_heartbeat_seconds << " seconds\n";
+
+        if (test_rotation) {
+            std::cout << "\n>> forced session rotation\n";
+            const auto rotated = client.rotate_session(hardware);
+            std::cout << "[+] session rotated\n";
+            std::cout << "    replacement session ttl: " << rotated.expires_in << " seconds\n";
+            std::cout << "    replacement session expires at: " << rotated.expires_at << "\n";
+        }
 
         std::cout << "\n>> session\n";
         auto session = client.check_session(hardware);
@@ -203,6 +254,13 @@ int main(int argc, char** argv) {
         std::cout << "\n>> protected gateway check\n";
         auto protected_response = client.protected_action(hardware);
         std::cout << "[+] " << protected_response.value("message", std::string("OK")) << "\n";
+
+        if (hold_seconds > 0) {
+            std::cout << "\n>> presence hold\n";
+            std::cout << "[+] keeping the authenticated session online for "
+                      << hold_seconds << " seconds\n";
+            Sleep(static_cast<DWORD>(hold_seconds) * 1000);
+        }
 
         client.logout(hardware);
         std::cout << "\n[+] logout complete\n";

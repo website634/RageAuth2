@@ -13,11 +13,14 @@
 
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <iomanip>
+#include <mutex>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -38,12 +41,13 @@ struct Config {
     bool require_tls_public_key_pin = false;
     bool allow_insecure_http = false;
     bool auto_rotate_session = true;
+    size_t max_response_bytes = 256 * 1024;
+    bool auto_presence_heartbeat = true;
+    long presence_heartbeat_seconds = 20;
 };
 
 struct LoginResult {
     bool success = false;
-    std::string session;
-    std::string proof_key;
     int expires_in = 0;
     std::string expires_at;
 };
@@ -60,6 +64,13 @@ struct SessionStatus {
     std::string user_id;
     std::string expires_at;
     MembershipInfo membership;
+};
+
+struct PresenceStatus {
+    bool success = false;
+    std::string presence_status;
+    std::string server_time;
+    long next_heartbeat_seconds = 20;
 };
 
 struct LoaderStatus {
@@ -126,32 +137,68 @@ public:
         if (config_.require_tls_public_key_pin && config_.pinned_public_key_sha256.empty()) {
             throw std::invalid_argument("pinned_public_key_sha256 is required when require_tls_public_key_pin is true");
         }
+        if (config_.max_response_bytes < 4096 || config_.max_response_bytes > 4 * 1024 * 1024) {
+            throw std::invalid_argument("max_response_bytes must be between 4096 and 4194304");
+        }
+        if (config_.presence_heartbeat_seconds < 10 || config_.presence_heartbeat_seconds > 60) {
+            throw std::invalid_argument("presence_heartbeat_seconds must be between 10 and 60");
+        }
+    }
+
+    Client(const Client&) = delete;
+    Client& operator=(const Client&) = delete;
+    Client(Client&&) = delete;
+    Client& operator=(Client&&) = delete;
+
+    ~Client() {
+        stop_presence_heartbeat();
+        std::lock_guard<std::recursive_mutex> lock(session_mutex_);
+        clear_session_secrets();
     }
 
     LoginResult login(const std::string& license, const HardwareIds& hardware) {
-        enforce_loader_online();
-
-        nlohmann::json body = {
-            {"license", license},
-            {"hardware_id", hardware.hardware_id},
-            {"loader_version", config_.loader_version},
-        };
-        if (!hardware.gpu_hardware_id.empty()) {
-            body["gpu_hardware_id"] = hardware.gpu_hardware_id;
+        validate_hardware_ids(hardware);
+        if (license.size() < 3 || license.size() > 256) {
+            throw std::invalid_argument("license must be between 3 and 256 characters");
         }
+        stop_presence_heartbeat();
+        LoginResult result;
+        {
+            std::lock_guard<std::recursive_mutex> lock(session_mutex_);
+            clear_session_secrets();
+            enforce_loader_online();
 
-        const auto response = post_json("/auth/login", body, "");
-        session_ = response.body.value("session", "");
-        proof_key_ = response.body.value("proof_key", "");
-        session_expires_at_unix_ = current_unix_seconds() + response.body.value("expires_in", 0);
+            nlohmann::json body = {
+                {"license", license},
+                {"hardware_id", hardware.hardware_id},
+                {"gpu_hardware_id", hardware.gpu_hardware_id},
+                {"loader_version", config_.loader_version},
+            };
 
-        return LoginResult{
-            response.body.value("success", false),
-            session_,
-            proof_key_,
-            response.body.value("expires_in", 0),
-            response.body.value("expires_at", ""),
-        };
+            const auto response = post_json("/auth/login", body, "");
+            const std::string replacement_session = response.body.value("session", "");
+            const std::string replacement_proof_key = response.body.value("proof_key", "");
+            if (replacement_session.empty() || replacement_proof_key.empty()) {
+                throw GatewayError(0, "Gateway returned an incomplete session", "invalid_gateway_session");
+            }
+            session_ = replacement_session;
+            proof_key_ = replacement_proof_key;
+            session_expires_at_unix_ = current_unix_seconds() + response.body.value("expires_in", 0);
+
+            result = LoginResult{
+                response.body.value("success", false),
+                response.body.value("expires_in", 0),
+                response.body.value("expires_at", ""),
+            };
+        }
+        try {
+            start_presence_heartbeat(hardware);
+        } catch (...) {
+            std::lock_guard<std::recursive_mutex> lock(session_mutex_);
+            clear_session_secrets();
+            throw;
+        }
+        return result;
     }
 
     LoaderStatus check_loader_status() const {
@@ -170,6 +217,7 @@ public:
     }
 
     SessionStatus check_session(const HardwareIds& hardware) {
+        std::lock_guard<std::recursive_mutex> lock(session_mutex_);
         require_session();
         rotate_if_needed(hardware);
         const auto response = post_json("/auth/session", device_body(hardware), session_);
@@ -188,50 +236,73 @@ public:
     }
 
     nlohmann::json protected_action(const HardwareIds& hardware) {
+        std::lock_guard<std::recursive_mutex> lock(session_mutex_);
         require_session();
         rotate_if_needed(hardware);
         return post_json("/protected/action", device_body(hardware), session_).body;
     }
 
     LoginResult rotate_session(const HardwareIds& hardware) {
+        std::lock_guard<std::recursive_mutex> lock(session_mutex_);
+        validate_hardware_ids(hardware);
         require_session();
         const auto response = post_json("/auth/rotate", device_body(hardware), session_);
-        session_ = response.body.value("session", "");
-        proof_key_ = response.body.value("proof_key", "");
+        const std::string replacement_session = response.body.value("session", "");
+        const std::string replacement_proof_key = response.body.value("proof_key", "");
+        if (replacement_session.empty() || replacement_proof_key.empty()) {
+            throw GatewayError(0, "Gateway returned an incomplete rotated session", "invalid_gateway_session");
+        }
+        clear_session_secrets();
+        session_ = replacement_session;
+        proof_key_ = replacement_proof_key;
         session_expires_at_unix_ = current_unix_seconds() + response.body.value("expires_in", 0);
         return LoginResult{
             response.body.value("success", false),
-            session_,
-            proof_key_,
             response.body.value("expires_in", 0),
             response.body.value("expires_at", ""),
         };
     }
 
+    PresenceStatus heartbeat(const HardwareIds& hardware) {
+        std::lock_guard<std::recursive_mutex> lock(session_mutex_);
+        require_session();
+        rotate_if_needed(hardware);
+        const auto response = post_json(
+            "/presence/heartbeat",
+            device_body(hardware),
+            session_
+        );
+        return PresenceStatus{
+            response.body.value("success", false),
+            response.body.value("presence_status", ""),
+            response.body.value("server_time", ""),
+            response.body.value(
+                "next_heartbeat_seconds",
+                config_.presence_heartbeat_seconds
+            ),
+        };
+    }
+
     void logout(const HardwareIds& hardware) {
+        stop_presence_heartbeat();
+        std::lock_guard<std::recursive_mutex> lock(session_mutex_);
         if (session_.empty()) {
             return;
         }
         try {
             post_json("/auth/logout", device_body(hardware), session_);
         } catch (...) {
-            session_.clear();
-            proof_key_.clear();
+            clear_session_secrets();
             throw;
         }
-        session_.clear();
-        proof_key_.clear();
-        session_expires_at_unix_ = 0;
+        clear_session_secrets();
     }
 
     void logout() = delete;
 
-    bool has_session() const noexcept {
+    bool has_session() const {
+        std::lock_guard<std::recursive_mutex> lock(session_mutex_);
         return !session_.empty();
-    }
-
-    const std::string& session() const noexcept {
-        return session_;
     }
 
 private:
@@ -240,10 +311,93 @@ private:
         nlohmann::json body;
     };
 
+    struct ResponseBuffer {
+        std::string body;
+        size_t max_bytes = 0;
+        bool exceeded = false;
+    };
+
+    void start_presence_heartbeat(const HardwareIds& hardware) {
+        if (!config_.auto_presence_heartbeat) {
+            return;
+        }
+        {
+            std::lock_guard<std::mutex> lock(heartbeat_mutex_);
+            heartbeat_stop_requested_ = false;
+        }
+        heartbeat_thread_ = std::thread([this, hardware]() {
+            long interval_seconds = config_.presence_heartbeat_seconds;
+            std::unique_lock<std::mutex> heartbeat_lock(heartbeat_mutex_);
+            while (!heartbeat_cv_.wait_for(
+                heartbeat_lock,
+                std::chrono::seconds(interval_seconds),
+                [this]() { return heartbeat_stop_requested_; }
+            )) {
+                heartbeat_lock.unlock();
+                bool permanent_failure = false;
+                try {
+                    const auto status = heartbeat(hardware);
+                    interval_seconds = std::clamp<long>(
+                        status.next_heartbeat_seconds,
+                        10,
+                        60
+                    );
+                } catch (const GatewayError& error) {
+                    permanent_failure = is_permanent_presence_failure(error);
+                } catch (...) {
+                    // A temporary local or network failure makes presence age out
+                    // server-side. The worker retries without weakening auth checks.
+                }
+
+                if (permanent_failure) {
+                    std::lock_guard<std::recursive_mutex> session_lock(session_mutex_);
+                    clear_session_secrets();
+                }
+
+                heartbeat_lock.lock();
+                if (permanent_failure) {
+                    heartbeat_stop_requested_ = true;
+                    break;
+                }
+            }
+        });
+    }
+
+    void stop_presence_heartbeat() noexcept {
+        {
+            std::lock_guard<std::mutex> lock(heartbeat_mutex_);
+            heartbeat_stop_requested_ = true;
+        }
+        heartbeat_cv_.notify_all();
+        if (!heartbeat_thread_.joinable()) {
+            return;
+        }
+        try {
+            if (heartbeat_thread_.get_id() == std::this_thread::get_id()) {
+                heartbeat_thread_.detach();
+            } else {
+                heartbeat_thread_.join();
+            }
+        } catch (...) {
+            // Destruction and logout must still zero local credentials.
+        }
+    }
+
+    static bool is_permanent_presence_failure(const GatewayError& error) {
+        return error.status_code() == 401 ||
+            error.status_code() == 403 ||
+            error.status_code() == 423;
+    }
+
     static size_t write_callback(void* contents, size_t size, size_t nmemb, void* userp) {
-        auto* output = static_cast<std::string*>(userp);
-        output->append(static_cast<char*>(contents), size * nmemb);
-        return size * nmemb;
+        auto* output = static_cast<ResponseBuffer*>(userp);
+        const size_t bytes = size * nmemb;
+        if (bytes > output->max_bytes || output->body.size() > output->max_bytes - bytes) {
+            output->exceeded = true;
+            return 0;
+        }
+        output->body.append(static_cast<char*>(contents), bytes);
+        return bytes;
     }
 
     HttpResponse post_json(
@@ -256,7 +410,7 @@ private:
             throw GatewayError(0, "Failed to initialize HTTP client", "http_client_init_failed");
         }
 
-        std::string response_body;
+        ResponseBuffer response_buffer{"", config_.max_response_bytes, false};
         std::string payload = body.dump();
         if (!bearer_token.empty()) {
             payload = encrypt_session_payload(path, payload, bearer_token, "request").dump();
@@ -279,7 +433,7 @@ private:
         curl_easy_setopt(curl, CURLOPT_POSTFIELDS, payload.c_str());
         curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(payload.size()));
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
-        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_body);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_buffer);
         curl_easy_setopt(curl, CURLOPT_TIMEOUT, config_.timeout_seconds);
         curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
         curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L);
@@ -298,14 +452,20 @@ private:
         curl_slist_free_all(headers);
         curl_easy_cleanup(curl);
 
+        if (response_buffer.exceeded) {
+            throw GatewayError(status, "Gateway response exceeded the configured limit", "response_too_large");
+        }
+        if (result == CURLE_SSL_PINNEDPUBKEYNOTMATCH) {
+            throw GatewayError(0, "Gateway TLS public key did not match the configured pin", "tls_pin_mismatch");
+        }
         if (result != CURLE_OK) {
             throw GatewayError(status, "Network request failed", "network_error");
         }
 
         nlohmann::json parsed = nlohmann::json::object();
-        if (!response_body.empty()) {
+        if (!response_buffer.body.empty()) {
             try {
-                parsed = nlohmann::json::parse(response_body);
+                parsed = nlohmann::json::parse(response_buffer.body);
             } catch (...) {
                 throw GatewayError(status, "Gateway returned invalid JSON", "invalid_gateway_json");
             }
@@ -331,13 +491,12 @@ private:
     }
 
     nlohmann::json device_body(const HardwareIds& hardware) const {
+        validate_hardware_ids(hardware);
         nlohmann::json body = {
             {"hardware_id", hardware.hardware_id},
+            {"gpu_hardware_id", hardware.gpu_hardware_id},
             {"loader_version", config_.loader_version},
         };
-        if (!hardware.gpu_hardware_id.empty()) {
-            body["gpu_hardware_id"] = hardware.gpu_hardware_id;
-        }
         return body;
     }
 
@@ -848,7 +1007,41 @@ private:
             starts_with(value, "http://[::1]");
     }
 
+    static void validate_hardware_ids(const HardwareIds& hardware) {
+        if (hardware.hardware_id.size() < 8 || hardware.hardware_id.size() > 255) {
+            throw std::invalid_argument("hardware_id must be between 8 and 255 characters");
+        }
+        if (hardware.gpu_hardware_id.size() < 8 || hardware.gpu_hardware_id.size() > 255) {
+            throw std::invalid_argument("gpu_hardware_id must be between 8 and 255 characters");
+        }
+    }
+
+    static void secure_clear(std::string& value) noexcept {
+        if (!value.empty()) {
+#ifdef _WIN32
+            SecureZeroMemory(value.data(), value.size());
+#else
+            volatile char* bytes = value.data();
+            for (size_t index = 0; index < value.size(); ++index) {
+                bytes[index] = 0;
+            }
+#endif
+        }
+        value.clear();
+    }
+
+    void clear_session_secrets() noexcept {
+        secure_clear(session_);
+        secure_clear(proof_key_);
+        session_expires_at_unix_ = 0;
+    }
+
     Config config_;
+    mutable std::recursive_mutex session_mutex_;
+    std::mutex heartbeat_mutex_;
+    std::condition_variable heartbeat_cv_;
+    std::thread heartbeat_thread_;
+    bool heartbeat_stop_requested_ = true;
     std::string session_;
     std::string proof_key_;
     long long session_expires_at_unix_ = 0;

@@ -16,6 +16,10 @@ type EncryptedEnvelope = {
 const ENCRYPTED_PAYLOAD_HEADER = "encrypted-v1";
 const REQUEST_INFO = "rageauth-loader-gateway/request/v1";
 const RESPONSE_INFO = "rageauth-loader-gateway/response/v1";
+const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/;
+const IV_ENCODED_LENGTH = 16;
+const TAG_ENCODED_LENGTH = 22;
+const MAX_CIPHERTEXT_ENCODED_LENGTH = 16 * 1024;
 
 export function decryptSessionRequestBody(input: {
   req: Request;
@@ -150,8 +154,17 @@ function isEncryptedEnvelope(value: unknown): value is EncryptedEnvelope {
   return (
     candidate.enc === "v1" &&
     candidate.alg === "aes-256-gcm" &&
-    typeof candidate.iv === "string" &&
-    typeof candidate.ciphertext === "string" &&
-    typeof candidate.tag === "string"
+    isBase64Url(candidate.iv, IV_ENCODED_LENGTH, IV_ENCODED_LENGTH) &&
+    isBase64Url(candidate.ciphertext, 1, MAX_CIPHERTEXT_ENCODED_LENGTH) &&
+    isBase64Url(candidate.tag, TAG_ENCODED_LENGTH, TAG_ENCODED_LENGTH)
+  );
+}
+
+function isBase64Url(value: unknown, minLength: number, maxLength: number): value is string {
+  return (
+    typeof value === "string" &&
+    value.length >= minLength &&
+    value.length <= maxLength &&
+    BASE64URL_PATTERN.test(value)
   );
 }

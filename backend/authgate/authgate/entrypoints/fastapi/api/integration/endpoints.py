@@ -376,6 +376,26 @@ async def check_session(
     }
 
 
+@router.post("/auth/presence/offline", status_code=200)
+async def mark_session_offline(
+    uow: SqlAlchemyUnitOfWork,
+    authenticated_user: RequiredAuthenticatedUser,
+) -> dict:
+    disconnected_at = datetime.now(UTC)
+    with uow:
+        disconnected = uow.sessions.disconnect_presence(
+            authenticated_user.session_token,
+            disconnected_at,
+        )
+    if not disconnected:
+        raise HTTPException(status_code=401, detail="Invalid or expired session token")
+    return {
+        "success": True,
+        "presence_status": "offline",
+        "disconnected_at": disconnected_at,
+    }
+
+
 @router.post("/sign_up", status_code=200)
 async def sign_up(
     executor: Executor,

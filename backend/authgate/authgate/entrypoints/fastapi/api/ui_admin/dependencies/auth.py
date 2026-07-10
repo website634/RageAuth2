@@ -6,8 +6,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jwt.exceptions import InvalidTokenError
 from pydantic import BaseModel
-from authgate.config import ADMIN_PASSWORD, ADMIN_USERNAME, SECRET_KEY
+from authgate.config import ADMIN_PASSWORD, ADMIN_USERNAME
 from authgate.entrypoints.fastapi.dependencies import PasswordHasher
+from authgate.entrypoints.fastapi.jwt_security import (
+    ADMIN_JWT_AUDIENCE,
+    ADMIN_JWT_SIGNING_KEY,
+    JWT_ISSUER,
+    JWT_REQUIRED_CLAIMS,
+)
 from authgate.service_layer.interfaces import PasswordHasher as PasswordHasherInterface
 
 ALGORITHM = "HS256"
@@ -61,6 +67,7 @@ def create_token(
 ):
     to_encode = data.copy()
     to_encode.update({"token_type": token_type})
+    to_encode.update({"iss": JWT_ISSUER, "aud": ADMIN_JWT_AUDIENCE})
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:
@@ -69,7 +76,7 @@ def create_token(
     to_encode.update(
         {"jti": str(uuid.uuid4()), "iat": datetime.now(timezone.utc).timestamp()}
     )
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, ADMIN_JWT_SIGNING_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
 
@@ -83,10 +90,17 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
 
 async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            ADMIN_JWT_SIGNING_KEY,
+            algorithms=[ALGORITHM],
+            audience=ADMIN_JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
+            options={"require": JWT_REQUIRED_CLAIMS},
+        )
         username = payload.get("sub")
         token_type = payload.get("token_type")
-        if username is None or token_type != "access":
+        if username != ADMIN_USERNAME or token_type != "access":
             raise credentials_exception
         token_data = TokenData(username=username, token_type=token_type)
     except InvalidTokenError:
@@ -97,10 +111,17 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
 
 async def validate_refresh_token(refresh_token: str):
     try:
-        payload = jwt.decode(refresh_token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            refresh_token,
+            ADMIN_JWT_SIGNING_KEY,
+            algorithms=[ALGORITHM],
+            audience=ADMIN_JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
+            options={"require": JWT_REQUIRED_CLAIMS},
+        )
         username = payload.get("sub")
         token_type = payload.get("token_type")
-        if username is None or token_type != "refresh":
+        if username != ADMIN_USERNAME or token_type != "refresh":
             raise credentials_exception
         return TokenData(username=username, token_type=token_type)
     except InvalidTokenError:

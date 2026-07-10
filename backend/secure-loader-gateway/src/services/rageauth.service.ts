@@ -18,6 +18,16 @@ type RageAuthAppContext = {
   } | null;
 };
 
+type RageAuthSessionResponse = {
+  valid?: boolean;
+  server_time?: string;
+};
+
+type RageAuthOfflineResponse = {
+  success?: boolean;
+  disconnected_at?: string;
+};
+
 export type MembershipInfo = {
   isActive: boolean;
   isLifetime: boolean;
@@ -70,6 +80,31 @@ export class RageAuthService {
 
   async assertSessionAllowed(sessionToken: string): Promise<void> {
     await this.getMembershipInfo(sessionToken);
+  }
+
+  async heartbeat(sessionToken: string): Promise<{ serverTime: string | null }> {
+    const response = await this.request<RageAuthSessionResponse>("/auth/session", {
+      method: "GET",
+      bearerToken: sessionToken
+    });
+    if (response.valid !== true) {
+      throw authFailed("session_invalid");
+    }
+    return { serverTime: response.server_time ?? null };
+  }
+
+  async markOffline(sessionToken: string): Promise<void> {
+    const response = await this.request<RageAuthOfflineResponse>(
+      "/auth/presence/offline",
+      {
+        method: "POST",
+        body: {},
+        bearerToken: sessionToken
+      }
+    );
+    if (response.success !== true) {
+      throw authFailed("session_invalid");
+    }
   }
 
   private async getAppContext(sessionToken: string): Promise<RageAuthAppContext> {

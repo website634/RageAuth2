@@ -38,6 +38,15 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     return;
   }
 
+  if (isPayloadTooLargeError(error)) {
+    res.status(413).json({
+      success: false,
+      error: "Request body too large.",
+      code: "request_too_large"
+    });
+    return;
+  }
+
   if (error instanceof ZodError) {
     res.status(400).json({
       success: false,
@@ -68,5 +77,13 @@ function isJsonParseError(error: unknown): error is SyntaxError & { status?: num
     error instanceof SyntaxError &&
     typeof (error as { status?: unknown }).status === "number" &&
     (error as { type?: unknown }).type === "entity.parse.failed"
+  );
+}
+
+function isPayloadTooLargeError(error: unknown): error is Error & { status?: number; type?: string } {
+  return (
+    error instanceof Error &&
+    (error as { status?: unknown }).status === 413 &&
+    (error as { type?: unknown }).type === "entity.too.large"
   );
 }

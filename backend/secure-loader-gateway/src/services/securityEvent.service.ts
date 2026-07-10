@@ -159,6 +159,8 @@ function severityForCode(code: string): SecurityEventSeverity {
   if (
     code === "session_nonce_replayed" ||
     code === "session_signature_invalid" ||
+    code === "admin_nonce_replayed" ||
+    code === "admin_signature_invalid" ||
     code === "trusted_client_required" ||
     code === "trusted_client_invalid"
   ) {
@@ -169,6 +171,8 @@ function severityForCode(code: string): SecurityEventSeverity {
     code === "gpu_hwid_mismatch" ||
     code === "session_payload_missing" ||
     code === "session_payload_invalid" ||
+    code === "admin_signature_missing" ||
+    code === "admin_signature_stale" ||
     code === "rate_limited"
   ) {
     return "warning";

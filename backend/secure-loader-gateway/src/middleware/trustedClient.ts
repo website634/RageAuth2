@@ -20,7 +20,7 @@ export function trustedClientGuard(securityEvents: SecurityEventService) {
 
     const isValid =
       hasClient &&
-      (verified === "" || verified === "SUCCESS") &&
+      verified === "SUCCESS" &&
       trustedClientFingerprints.has(fingerprint);
 
     if (!isValid) {

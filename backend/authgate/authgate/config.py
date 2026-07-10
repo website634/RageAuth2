@@ -45,6 +45,9 @@ EVENT_QUEUE_REDIS_URL = (
 )
 TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL") or "redis://localhost:6379/2"
 SESSION_EXPIRY_SECONDS = int(os.environ.get("SESSION_EXPIRY_SECONDS", "300"))
+SESSION_PRESENCE_TIMEOUT_SECONDS = int(
+    os.environ.get("SESSION_PRESENCE_TIMEOUT_SECONDS", "75")
+)
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
@@ -126,3 +129,9 @@ def validate_security_config():
 
     if "*" in TRUSTED_HOSTS:
         raise RuntimeError("TRUSTED_HOSTS must not be '*' in production")
+
+    if not 15 <= SESSION_PRESENCE_TIMEOUT_SECONDS <= SESSION_EXPIRY_SECONDS:
+        raise RuntimeError(
+            "SESSION_PRESENCE_TIMEOUT_SECONDS must be between 15 seconds and "
+            "SESSION_EXPIRY_SECONDS"
+        )

@@ -1,0 +1,852 @@
+{
+  "authgate/alembic/env.py": {
+    "mtime": 1783267631.9606042,
+    "ast_hash": "820e2ca6d4a371821ea5e686a1ebdf1e",
+    "semantic_hash": "820e2ca6d4a371821ea5e686a1ebdf1e"
+  },
+  "authgate/alembic/versions/0001_add_initial_model.py": {
+    "mtime": 1783267632.0233045,
+    "ast_hash": "7f0c29c456d58c7b75b8c670290d4ffa",
+    "semantic_hash": "7f0c29c456d58c7b75b8c670290d4ffa"
+  },
+  "authgate/alembic/versions/0002_update_membership_tables_structure.py": {
+    "mtime": 1783267632.0308115,
+    "ast_hash": "3b5aa04dee6d82a2956db32945f0c64f",
+    "semantic_hash": "3b5aa04dee6d82a2956db32945f0c64f"
+  },
+  "authgate/alembic/versions/0003_update_user_model_with_credentials.py": {
+    "mtime": 1783267632.011194,
+    "ast_hash": "4c20a0e28e11ce81c97470a8f58c71e4",
+    "semantic_hash": "4c20a0e28e11ce81c97470a8f58c71e4"
+  },
+  "authgate/alembic/versions/0004_change_license_activated_field.py": {
+    "mtime": 1783267631.996172,
+    "ast_hash": "8b0a71b56a568659b76e32e6900b2332",
+    "semantic_hash": "8b0a71b56a568659b76e32e6900b2332"
+  },
+  "authgate/alembic/versions/0005_add_is_credentials_license_to_license_table.py": {
+    "mtime": 1783267632.0263119,
+    "ast_hash": "0bb3de70c1653977dbe3fcf06cc6a0a5",
+    "semantic_hash": "0bb3de70c1653977dbe3fcf06cc6a0a5"
+  },
+  "authgate/alembic/versions/0006_update_membership_extension_to_adjustment.py": {
+    "mtime": 1783267631.976148,
+    "ast_hash": "546dd5351b9353d4eeea5dbcbdd39af0",
+    "semantic_hash": "546dd5351b9353d4eeea5dbcbdd39af0"
+  },
+  "authgate/alembic/versions/0007_add_task_table.py": {
+    "mtime": 1783267631.9831526,
+    "ast_hash": "049d69fd9e0f5055b220fea87f1edc5c",
+    "semantic_hash": "049d69fd9e0f5055b220fea87f1edc5c"
+  },
+  "authgate/alembic/versions/0008_add_membership_admin_bulk_adjustment_table.py": {
+    "mtime": 1783267632.0212111,
+    "ast_hash": "96033d37277bb884351b6c9a17f69f74",
+    "semantic_hash": "96033d37277bb884351b6c9a17f69f74"
+  },
+  "authgate/alembic/versions/0009_add_reason_to_membership_admin_bulk_adjustment.py": {
+    "mtime": 1783267632.0408342,
+    "ast_hash": "00610eb084bb3a34136e7acd08bae47e",
+    "semantic_hash": "00610eb084bb3a34136e7acd08bae47e"
+  },
+  "authgate/alembic/versions/0010_add_result_to_task_table.py": {
+    "mtime": 1783267632.0283117,
+    "ast_hash": "49ff9b4ee4e5f9e97904c3fe1dd5f8e9",
+    "semantic_hash": "49ff9b4ee4e5f9e97904c3fe1dd5f8e9"
+  },
+  "authgate/alembic/versions/0011_add_file_table.py": {
+    "mtime": 1783267631.973135,
+    "ast_hash": "1b12998778dca7a903856066b9d2a414",
+    "semantic_hash": "1b12998778dca7a903856066b9d2a414"
+  },
+  "authgate/alembic/versions/0012_add_original_filename_to_file_table.py": {
+    "mtime": 1783267632.045342,
+    "ast_hash": "2b50b6013a978057712ac283facf3a31",
+    "semantic_hash": "2b50b6013a978057712ac283facf3a31"
+  },
+  "authgate/alembic/versions/0013_add_files_encryption_key_to_application_table.py": {
+    "mtime": 1783267632.042837,
+    "ast_hash": "280883bbc6784f8e86a7bf7d6dd64b64",
+    "semantic_hash": "280883bbc6784f8e86a7bf7d6dd64b64"
+  },
+  "authgate/alembic/versions/0014_add_store_encrypted_to_file_table.py": {
+    "mtime": 1783267632.0383346,
+    "ast_hash": "5de5c6dfb6e6249ef8ed338af138063d",
+    "semantic_hash": "5de5c6dfb6e6249ef8ed338af138063d"
+  },
+  "authgate/alembic/versions/0015_split_processing_status_and_storage_status.py": {
+    "mtime": 1783267631.98866,
+    "ast_hash": "b978e9d69aef7b38621fbfddd47d0f65",
+    "semantic_hash": "b978e9d69aef7b38621fbfddd47d0f65"
+  },
+  "authgate/alembic/versions/0016_embed_credentials_in_user_table.py": {
+    "mtime": 1783267631.9706275,
+    "ast_hash": "61b36f57383655dbd0135b5e00ac3aa3",
+    "semantic_hash": "61b36f57383655dbd0135b5e00ac3aa3"
+  },
+  "authgate/alembic/versions/0017_add_created_at_updated_at_timestamps.py": {
+    "mtime": 1783267632.008694,
+    "ast_hash": "1b2aee97c89d46ac1487b019f4ef87fe",
+    "semantic_hash": "1b2aee97c89d46ac1487b019f4ef87fe"
+  },
+  "authgate/alembic/versions/0018_add_application_auth_settings.py": {
+    "mtime": 1783267632.0478442,
+    "ast_hash": "fba15c9419096e14dcd4ed68da8490b0",
+    "semantic_hash": "fba15c9419096e14dcd4ed68da8490b0"
+  },
+  "authgate/alembic/versions/0019_add_request_signing_key_to_application_table.py": {
+    "mtime": 1783267631.9811478,
+    "ast_hash": "abc6a42d67574111d83bf32d1067cd5e",
+    "semantic_hash": "abc6a42d67574111d83bf32d1067cd5e"
+  },
+  "authgate/alembic/versions/0020_convert_encryption_keys_to_largebinary.py": {
+    "mtime": 1783267631.9651165,
+    "ast_hash": "245d3d6460ff47721e58a8a2973e54fc",
+    "semantic_hash": "245d3d6460ff47721e58a8a2973e54fc"
+  },
+  "authgate/alembic/versions/0021_add_device_table_and_related_fields_to_user_table.py": {
+    "mtime": 1783267631.9861603,
+    "ast_hash": "453ef6172a2948845cce696427ae6e63",
+    "semantic_hash": "453ef6172a2948845cce696427ae6e63"
+  },
+  "authgate/alembic/versions/0022_add_response_signing_key_and_enable_response_signing.py": {
+    "mtime": 1783267632.006194,
+    "ast_hash": "e1347ee774ae30f55283f5459fb26edb",
+    "semantic_hash": "e1347ee774ae30f55283f5459fb26edb"
+  },
+  "authgate/alembic/versions/0023_add_admin_api_key_to_application_table.py": {
+    "mtime": 1783267632.013199,
+    "ast_hash": "9efda31342f41ccbfb5cd7168f6e4eee",
+    "semantic_hash": "9efda31342f41ccbfb5cd7168f6e4eee"
+  },
+  "authgate/alembic/versions/0024_add_known_ip_address_table.py": {
+    "mtime": 1783267631.9786477,
+    "ast_hash": "0ccd313076801bfc3596a508a6fcadc7",
+    "semantic_hash": "0ccd313076801bfc3596a508a6fcadc7"
+  },
+  "authgate/alembic/versions/0025_add_ban_tables.py": {
+    "mtime": 1783267632.0358343,
+    "ast_hash": "b66b74e68cb6bf617daed1eb8b6eca57",
+    "semantic_hash": "b66b74e68cb6bf617daed1eb8b6eca57"
+  },
+  "authgate/alembic/versions/0026_add_is_deleted_to_license_table.py": {
+    "mtime": 1783267631.993165,
+    "ast_hash": "4f22b6a6731120f2e913e2c5a56e8ffa",
+    "semantic_hash": "4f22b6a6731120f2e913e2c5a56e8ffa"
+  },
+  "authgate/alembic/versions/0027_add_membership_license_deleted_adjustment_table.py": {
+    "mtime": 1783267632.001177,
+    "ast_hash": "d76153fa346c7c49f39ccc20ecf45d7e",
+    "semantic_hash": "d76153fa346c7c49f39ccc20ecf45d7e"
+  },
+  "authgate/alembic/versions/0028_add_is_deleted_to_user_table.py": {
+    "mtime": 1783267631.9911604,
+    "ast_hash": "e13da416985d055ec0817d9b405b9acf",
+    "semantic_hash": "e13da416985d055ec0817d9b405b9acf"
+  },
+  "authgate/alembic/versions/0029_add_is_deleted_to_ban_table.py": {
+    "mtime": 1783267632.0328226,
+    "ast_hash": "cf7447ee7c1c78f515888f9c473b40a6",
+    "semantic_hash": "cf7447ee7c1c78f515888f9c473b40a6"
+  },
+  "authgate/alembic/versions/0030_replace_ban_unique_constraint_with_partial_index.py": {
+    "mtime": 1783267632.0187092,
+    "ast_hash": "7209ef23ff2f84afb517638bdc97ebf7",
+    "semantic_hash": "7209ef23ff2f84afb517638bdc97ebf7"
+  },
+  "authgate/alembic/versions/0031_add_user_variable_table.py": {
+    "mtime": 1783267631.9676278,
+    "ast_hash": "9ead18f0ca47a0332fb09dd04bc1903f",
+    "semantic_hash": "9ead18f0ca47a0332fb09dd04bc1903f"
+  },
+  "authgate/alembic/versions/0032_add_membership_admin_api_adjustment_table.py": {
+    "mtime": 1783267632.0162044,
+    "ast_hash": "afa4bbbe049dd99368ababebe61f84fa",
+    "semantic_hash": "afa4bbbe049dd99368ababebe61f84fa"
+  },
+  "authgate/alembic/versions/0033_user_variable_value_to_text.py": {
+    "mtime": 1783267631.9986722,
+    "ast_hash": "5a3bf1bebbe50f579ed9a0266be1cf5e",
+    "semantic_hash": "5a3bf1bebbe50f579ed9a0266be1cf5e"
+  },
+  "authgate/alembic/versions/0034_add_source_to_file_table.py": {
+    "mtime": 1783267632.003186,
+    "ast_hash": "8ac8335119faf99759d4dc67dc9063e6",
+    "semantic_hash": "8ac8335119faf99759d4dc67dc9063e6"
+  },
+  "authgate/alembic/versions/0035_add_license_types_and_resellers.py": {
+    "mtime": 1783273765.865663,
+    "ast_hash": "81967c1073abd753b700910e2e2e6d1b",
+    "semantic_hash": "81967c1073abd753b700910e2e2e6d1b"
+  },
+  "authgate/alembic/versions/0036_add_platform_management_tables.py": {
+    "mtime": 1783306753.2369316,
+    "ast_hash": "0f1f20de6a9dd4e99ff5630d011913cc",
+    "semantic_hash": "0f1f20de6a9dd4e99ff5630d011913cc"
+  },
+  "authgate/alembic/versions/0037_add_user_email_and_password_reset.py": {
+    "mtime": 1783307659.4421656,
+    "ast_hash": "23327e49baff1d64e41033531fea85f2",
+    "semantic_hash": "23327e49baff1d64e41033531fea85f2"
+  },
+  "authgate/alembic/versions/0038_add_license_notes_and_ban_flag.py": {
+    "mtime": 1783307969.3642468,
+    "ast_hash": "a2aa014cf88dcb8ed1d74a6d603e9195",
+    "semantic_hash": "a2aa014cf88dcb8ed1d74a6d603e9195"
+  },
+  "authgate/alembic/versions/0039_add_reseller_balance_and_seller_settings.py": {
+    "mtime": 1783311081.6085796,
+    "ast_hash": "72af583deddef6b816836a0b9e6ea9cd",
+    "semantic_hash": "72af583deddef6b816836a0b9e6ea9cd"
+  },
+  "authgate/alembic/versions/0040_encrypt_webhook_secrets.py": {
+    "mtime": 1783312643.5696807,
+    "ast_hash": "3018c48b344613184ca8371e76fec79f",
+    "semantic_hash": "3018c48b344613184ca8371e76fec79f"
+  },
+  "authgate/alembic/versions/0041_add_gpu_hardware_id_to_device.py": {
+    "mtime": 1783457969.7715569,
+    "ast_hash": "e53561d3493c9a4baa2b5caf25d16db3",
+    "semantic_hash": "e53561d3493c9a4baa2b5caf25d16db3"
+  },
+  "authgate/authgate/__init__.py": {
+    "mtime": 1783267632.0548704,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "authgate/authgate/adapters/__init__.py": {
+    "mtime": 1783267632.1134353,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "authgate/authgate/adapters/background_tasks/__init__.py": {
+    "mtime": 1783267632.145473,
+    "ast_hash": "081dc093fd0aeeb4f0b4a822b1cbb996",
+    "semantic_hash": "081dc093fd0aeeb4f0b4a822b1cbb996"
+  },
+  "authgate/authgate/adapters/background_tasks/container.py": {
+    "mtime": 1783267632.1504774,
+    "ast_hash": "be975a6b0d1116c0bd9bda66791f0063",
+    "semantic_hash": "be975a6b0d1116c0bd9bda66791f0063"
+  },
+  "authgate/authgate/adapters/background_tasks/model.py": {
+    "mtime": 1783267632.143468,
+    "ast_hash": "7d20d4e3039e29f4d1fa591564d44e57",
+    "semantic_hash": "7d20d4e3039e29f4d1fa591564d44e57"
+  },
+  "authgate/authgate/adapters/background_tasks/repository.py": {
+    "mtime": 1783267632.1479752,
+    "ast_hash": "10b86b9dbaab0dcf07526071cec0b78e",
+    "semantic_hash": "10b86b9dbaab0dcf07526071cec0b78e"
+  },
+  "authgate/authgate/adapters/background_worker.py": {
+    "mtime": 1783267632.1234477,
+    "ast_hash": "fcb5da2a7cc5516d0a2e7d908b2ac91f",
+    "semantic_hash": "fcb5da2a7cc5516d0a2e7d908b2ac91f"
+  },
+  "authgate/authgate/adapters/cache.py": {
+    "mtime": 1783267632.1284544,
+    "ast_hash": "b0fe8acc7c1702fa21f994935e544534",
+    "semantic_hash": "b0fe8acc7c1702fa21f994935e544534"
+  },
+  "authgate/authgate/adapters/file_crypto.py": {
+    "mtime": 1783267632.1109328,
+    "ast_hash": "95376c271e5c3618f6344fe1424f6028",
+    "semantic_hash": "95376c271e5c3618f6344fe1424f6028"
+  },
+  "authgate/authgate/adapters/file_storage.py": {
+    "mtime": 1783313831.1170986,
+    "ast_hash": "7d0cf8b0ba92a38569d80f7d076079d9",
+    "semantic_hash": "7d0cf8b0ba92a38569d80f7d076079d9"
+  },
+  "authgate/authgate/adapters/key_crypto.py": {
+    "mtime": 1783267632.1309564,
+    "ast_hash": "ea2a36c088e3cc1308c94a264f6ccb20",
+    "semantic_hash": "ea2a36c088e3cc1308c94a264f6ccb20"
+  },
+  "authgate/authgate/adapters/nonce_manager.py": {
+    "mtime": 1783352201.7659361,
+    "ast_hash": "306d7c0a16ff092994ab94b7806ea4b7",
+    "semantic_hash": "306d7c0a16ff092994ab94b7806ea4b7"
+  },
+  "authgate/authgate/adapters/orm.py": {
+    "mtime": 1783457285.7520273,
+    "ast_hash": "41a15a7e877a041454aba08923781f9f",
+    "semantic_hash": "41a15a7e877a041454aba08923781f9f"
+  },
+  "authgate/authgate/adapters/password_hasher.py": {
+    "mtime": 1783267632.1089332,
+    "ast_hash": "c0382d405cf49f6c59f475df6e760cda",
+    "semantic_hash": "c0382d405cf49f6c59f475df6e760cda"
+  },
+  "authgate/authgate/adapters/repositories.py": {
+    "mtime": 1783267632.1159403,
+    "ast_hash": "0111fec09942d6473e72df576f78ccac",
+    "semantic_hash": "0111fec09942d6473e72df576f78ccac"
+  },
+  "authgate/authgate/adapters/secret_crypto.py": {
+    "mtime": 1783312552.994719,
+    "ast_hash": "a7ce43b9af8277f17da7e82249406c08",
+    "semantic_hash": "a7ce43b9af8277f17da7e82249406c08"
+  },
+  "authgate/authgate/adapters/signature_provider.py": {
+    "mtime": 1783267632.1184454,
+    "ast_hash": "8fdc0046280524782be3aa3242e4cee2",
+    "semantic_hash": "8fdc0046280524782be3aa3242e4cee2"
+  },
+  "authgate/authgate/adapters/temp_file_handler.py": {
+    "mtime": 1783267632.1354628,
+    "ast_hash": "c4e3da83dadebf68658058627486dde8",
+    "semantic_hash": "c4e3da83dadebf68658058627486dde8"
+  },
+  "authgate/authgate/adapters/unit_of_work.py": {
+    "mtime": 1783267632.1329548,
+    "ast_hash": "0178d167b69229ce5a8f229eb277ac84",
+    "semantic_hash": "0178d167b69229ce5a8f229eb277ac84"
+  },
+  "authgate/authgate/config.py": {
+    "mtime": 1783352155.4299963,
+    "ast_hash": "d41b6e6410fbd212548945132a18f03c",
+    "semantic_hash": "d41b6e6410fbd212548945132a18f03c"
+  },
+  "authgate/authgate/domain/__init__.py": {
+    "mtime": 1783267632.062371,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "authgate/authgate/domain/admin/__init__.py": {
+    "mtime": 1783267632.0954156,
+    "ast_hash": "19173acc6ac98eaf6a341ab04c6ad8d1",
+    "semantic_hash": "19173acc6ac98eaf6a341ab04c6ad8d1"
+  },
+  "authgate/authgate/domain/admin/commands.py": {
+    "mtime": 1783267632.1024256,
+    "ast_hash": "8df5221ea62fd6d3c8945fbc02214f73",
+    "semantic_hash": "8df5221ea62fd6d3c8945fbc02214f73"
+  },
+  "authgate/authgate/domain/admin/exceptions.py": {
+    "mtime": 1783267632.097418,
+    "ast_hash": "9905bf4c6677ace4ed68736d5f2e4b4a",
+    "semantic_hash": "9905bf4c6677ace4ed68736d5f2e4b4a"
+  },
+  "authgate/authgate/domain/admin/factories.py": {
+    "mtime": 1783267632.0994184,
+    "ast_hash": "00233e88408e5f0c2210c95d636152e2",
+    "semantic_hash": "00233e88408e5f0c2210c95d636152e2"
+  },
+  "authgate/authgate/domain/admin/model.py": {
+    "mtime": 1783267632.0929103,
+    "ast_hash": "ffce584563c2fc285eef2a2e8a3aa1f6",
+    "semantic_hash": "ffce584563c2fc285eef2a2e8a3aa1f6"
+  },
+  "authgate/authgate/domain/commands.py": {
+    "mtime": 1783267632.0663786,
+    "ast_hash": "4ce26df05817189d40485d98d359a57e",
+    "semantic_hash": "4ce26df05817189d40485d98d359a57e"
+  },
+  "authgate/authgate/domain/events.py": {
+    "mtime": 1783267632.0643735,
+    "ast_hash": "9d240b5b393162839e2fa991fe58731f",
+    "semantic_hash": "9d240b5b393162839e2fa991fe58731f"
+  },
+  "authgate/authgate/domain/protection/__init__.py": {
+    "mtime": 1783532071.2893114,
+    "ast_hash": "027de0bf93e63ba1d2073d4b0c4143e8",
+    "semantic_hash": "027de0bf93e63ba1d2073d4b0c4143e8"
+  },
+  "authgate/authgate/domain/protection/_utils.py": {
+    "mtime": 1783267632.083905,
+    "ast_hash": "094e0f212cd4e7a401d516041806cce3",
+    "semantic_hash": "094e0f212cd4e7a401d516041806cce3"
+  },
+  "authgate/authgate/domain/protection/commands.py": {
+    "mtime": 1783534293.3066878,
+    "ast_hash": "b8411a0fc55bd64d1ed710e457bdb0e7",
+    "semantic_hash": "b8411a0fc55bd64d1ed710e457bdb0e7"
+  },
+  "authgate/authgate/domain/protection/exceptions.py": {
+    "mtime": 1783267632.0793982,
+    "ast_hash": "9e1216ef028da046f1e9015242e302f0",
+    "semantic_hash": "9e1216ef028da046f1e9015242e302f0"
+  },
+  "authgate/authgate/domain/protection/factories.py": {
+    "mtime": 1783267632.081398,
+    "ast_hash": "01fd5b4cd8ee44d2ceb864ad41ea4558",
+    "semantic_hash": "01fd5b4cd8ee44d2ceb864ad41ea4558"
+  },
+  "authgate/authgate/domain/protection/interfaces.py": {
+    "mtime": 1783267632.0743926,
+    "ast_hash": "ecf9ae4cf5d192ca379cc9e43892472a",
+    "semantic_hash": "ecf9ae4cf5d192ca379cc9e43892472a"
+  },
+  "authgate/authgate/domain/protection/license_codes.py": {
+    "mtime": 1783532064.358925,
+    "ast_hash": "ba80e08716e969c71badf833f23b7efc",
+    "semantic_hash": "ba80e08716e969c71badf833f23b7efc"
+  },
+  "authgate/authgate/domain/protection/model.py": {
+    "mtime": 1783457315.170356,
+    "ast_hash": "c8e45d4899b9d72e3b8086ca3bba6b47",
+    "semantic_hash": "c8e45d4899b9d72e3b8086ca3bba6b47"
+  },
+  "authgate/authgate/entrypoints/__init__.py": {
+    "mtime": 1783267632.1594894,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "authgate/authgate/entrypoints/asgi.py": {
+    "mtime": 1783352219.0889444,
+    "ast_hash": "b2fdaa2cd94e82094997fcff4c8c37bc",
+    "semantic_hash": "b2fdaa2cd94e82094997fcff4c8c37bc"
+  },
+  "authgate/authgate/entrypoints/background_worker.py": {
+    "mtime": 1783267632.163492,
+    "ast_hash": "22693fbba1589a3aa40ee8e221e2a375",
+    "semantic_hash": "22693fbba1589a3aa40ee8e221e2a375"
+  },
+  "authgate/authgate/entrypoints/bootstrap.py": {
+    "mtime": 1783267632.1569922,
+    "ast_hash": "8eed09bfd3eed4f3acc990afbe09daca",
+    "semantic_hash": "8eed09bfd3eed4f3acc990afbe09daca"
+  },
+  "authgate/authgate/entrypoints/fastapi/__init__.py": {
+    "mtime": 1783312609.2045033,
+    "ast_hash": "33caff903d06d7a1e7cdc3d3302f5dc6",
+    "semantic_hash": "33caff903d06d7a1e7cdc3d3302f5dc6"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/__init__.py": {
+    "mtime": 1783267632.207065,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/admin/__init__.py": {
+    "mtime": 1783267632.2561371,
+    "ast_hash": "04589104da9b964b9bfc950d45e20556",
+    "semantic_hash": "04589104da9b964b9bfc950d45e20556"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/admin/dependencies/__init__.py": {
+    "mtime": 1783267632.266649,
+    "ast_hash": "b7f0b905e05344aa6989015c2bf916c5",
+    "semantic_hash": "b7f0b905e05344aa6989015c2bf916c5"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/admin/dependencies/auth.py": {
+    "mtime": 1783352053.4838195,
+    "ast_hash": "36e48def1cc3a7154ed3553bc5d4e589",
+    "semantic_hash": "36e48def1cc3a7154ed3553bc5d4e589"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/admin/endpoints.py": {
+    "mtime": 1783457477.0928316,
+    "ast_hash": "662cb7a50508e19820cfb1acff0a8b85",
+    "semantic_hash": "662cb7a50508e19820cfb1acff0a8b85"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/admin/file_endpoints.py": {
+    "mtime": 1783352273.5982425,
+    "ast_hash": "e7da6bb9817250045a23fe38fdbc955f",
+    "semantic_hash": "e7da6bb9817250045a23fe38fdbc955f"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/__init__.py": {
+    "mtime": 1783267632.2776692,
+    "ast_hash": "41eeb44dc27908dc2e8b7ba5fcc50001",
+    "semantic_hash": "41eeb44dc27908dc2e8b7ba5fcc50001"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/_01_identify_application.py": {
+    "mtime": 1783267632.3011987,
+    "ast_hash": "e81bb6901f8d329000d19c5a7db5a5ad",
+    "semantic_hash": "e81bb6901f8d329000d19c5a7db5a5ad"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/_02_verify_signature.py": {
+    "mtime": 1783457412.8746462,
+    "ast_hash": "b6c249ca1f93a897030f1ca923dd5e6c",
+    "semantic_hash": "b6c249ca1f93a897030f1ca923dd5e6c"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/_03_authenticate_application.py": {
+    "mtime": 1783267632.2996936,
+    "ast_hash": "d06d8519467f632e972e614e4cc7fd94",
+    "semantic_hash": "d06d8519467f632e972e614e4cc7fd94"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/_04_authenticate_user.py": {
+    "mtime": 1783580899.2344902,
+    "ast_hash": "51b008553bb1fc64dea9fbb0ac0e9f0d",
+    "semantic_hash": "51b008553bb1fc64dea9fbb0ac0e9f0d"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/_05_record_ip_address.py": {
+    "mtime": 1783267632.2971935,
+    "ast_hash": "24930f0731ec59e9392cb50b3120804b",
+    "semantic_hash": "24930f0731ec59e9392cb50b3120804b"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/_06_check_anonymous_ip_ban.py": {
+    "mtime": 1783267632.2921836,
+    "ast_hash": "340130167d62ee92316d46ee2ff7f740",
+    "semantic_hash": "340130167d62ee92316d46ee2ff7f740"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/__init__.py": {
+    "mtime": 1783267632.294691,
+    "ast_hash": "adae52d03d39c176b0d09f3dd46102a5",
+    "semantic_hash": "adae52d03d39c176b0d09f3dd46102a5"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/dependencies/_utils.py": {
+    "mtime": 1783352133.355897,
+    "ast_hash": "90b0e9cf1b89ed6e07076ca50bb2f93c",
+    "semantic_hash": "90b0e9cf1b89ed6e07076ca50bb2f93c"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/endpoints.py": {
+    "mtime": 1783580883.788152,
+    "ast_hash": "366cb47a80f315718454ca58a3095314",
+    "semantic_hash": "366cb47a80f315718454ca58a3095314"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/errors.py": {
+    "mtime": 1783267632.2856793,
+    "ast_hash": "012242844953cde923187bcbbd5413b0",
+    "semantic_hash": "012242844953cde923187bcbbd5413b0"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/middleware/__init__.py": {
+    "mtime": 1783267632.3162222,
+    "ast_hash": "1e8f1b6c7882b3e6e6bf2455fdc56157",
+    "semantic_hash": "1e8f1b6c7882b3e6e6bf2455fdc56157"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/middleware/response_signing.py": {
+    "mtime": 1783352238.4157374,
+    "ast_hash": "ea12cc2c07b7d8a730b362e4fd963c3a",
+    "semantic_hash": "ea12cc2c07b7d8a730b362e4fd963c3a"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/integration/openapi.py": {
+    "mtime": 1783580962.008144,
+    "ast_hash": "0d8cf4b977b7feb9e2a62996c0f3f778",
+    "semantic_hash": "0d8cf4b977b7feb9e2a62996c0f3f778"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/reseller/__init__.py": {
+    "mtime": 1783274246.0332909,
+    "ast_hash": "30a17edefc104ef6537b96bd61cc41cb",
+    "semantic_hash": "30a17edefc104ef6537b96bd61cc41cb"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/reseller/endpoints.py": {
+    "mtime": 1783532151.276128,
+    "ast_hash": "b6e812d37ced87ab1045cdac156f6806",
+    "semantic_hash": "b6e812d37ced87ab1045cdac156f6806"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/__init__.py": {
+    "mtime": 1783306969.773643,
+    "ast_hash": "8a3bc15a3166f4e0fad28f13c6d7efda",
+    "semantic_hash": "8a3bc15a3166f4e0fad28f13c6d7efda"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/dependencies/auth.py": {
+    "mtime": 1783352065.592679,
+    "ast_hash": "dd6a4045b8c4fd947a1389d0e2e81ced",
+    "semantic_hash": "dd6a4045b8c4fd947a1389d0e2e81ced"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/__init__.py": {
+    "mtime": 1783306969.7731435,
+    "ast_hash": "29ef4a6b16aa476e99b048aed4059906",
+    "semantic_hash": "29ef4a6b16aa476e99b048aed4059906"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/admin_settings.py": {
+    "mtime": 1783267632.239105,
+    "ast_hash": "e4dc1794d7fe64f524d8c0ad02d0c3e5",
+    "semantic_hash": "e4dc1794d7fe64f524d8c0ad02d0c3e5"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/analytics.py": {
+    "mtime": 1783457528.309137,
+    "ast_hash": "8d28296c28e9471cfdda0df14f7323af",
+    "semantic_hash": "8d28296c28e9471cfdda0df14f7323af"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/application.py": {
+    "mtime": 1783267632.2411048,
+    "ast_hash": "906b30319c7a66d5cf2a5c1be060d353",
+    "semantic_hash": "906b30319c7a66d5cf2a5c1be060d353"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/ban.py": {
+    "mtime": 1783267632.2245927,
+    "ast_hash": "99b68b5da68b10293bafb4f42513a89c",
+    "semantic_hash": "99b68b5da68b10293bafb4f42513a89c"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/file.py": {
+    "mtime": 1783352281.3504505,
+    "ast_hash": "80ed4bebbd326138f394fe5f9f0238e1",
+    "semantic_hash": "80ed4bebbd326138f394fe5f9f0238e1"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/license.py": {
+    "mtime": 1783588148.1297488,
+    "ast_hash": "4c6d25d983d5690a69601375f292cd89",
+    "semantic_hash": "4c6d25d983d5690a69601375f292cd89"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/license_type.py": {
+    "mtime": 1783535366.2194042,
+    "ast_hash": "38b27e81fc3c072341b6c59484cb5e46",
+    "semantic_hash": "38b27e81fc3c072341b6c59484cb5e46"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/onboarding.py": {
+    "mtime": 1783267632.2190795,
+    "ast_hash": "c76d5c2cebef67add7ec5a0e6d7e8c7b",
+    "semantic_hash": "c76d5c2cebef67add7ec5a0e6d7e8c7b"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/platform.py": {
+    "mtime": 1783457505.6685176,
+    "ast_hash": "4c7eac8fa6df7fe18a64db6301530dc1",
+    "semantic_hash": "4c7eac8fa6df7fe18a64db6301530dc1"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/reseller.py": {
+    "mtime": 1783311125.8879764,
+    "ast_hash": "022fceb836b277110ff5d0f72c3de382",
+    "semantic_hash": "022fceb836b277110ff5d0f72c3de382"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/tasks.py": {
+    "mtime": 1783267632.236605,
+    "ast_hash": "99a99975fc08dfcb3a497eda7e5fb4ef",
+    "semantic_hash": "99a99975fc08dfcb3a497eda7e5fb4ef"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/user.py": {
+    "mtime": 1783580806.7266283,
+    "ast_hash": "4b244fe75569ad2eb0c7b32f59a8ae87",
+    "semantic_hash": "4b244fe75569ad2eb0c7b32f59a8ae87"
+  },
+  "authgate/authgate/entrypoints/fastapi/api/ui_admin/endpoints/variable.py": {
+    "mtime": 1783267632.2346025,
+    "ast_hash": "4b8389534a7f5d0a40d050addaddc906",
+    "semantic_hash": "4b8389534a7f5d0a40d050addaddc906"
+  },
+  "authgate/authgate/entrypoints/fastapi/dependencies.py": {
+    "mtime": 1783267632.1935358,
+    "ast_hash": "074a9e3dc2dd6718b880e6b91644b61f",
+    "semantic_hash": "074a9e3dc2dd6718b880e6b91644b61f"
+  },
+  "authgate/authgate/entrypoints/fastapi/downloads.py": {
+    "mtime": 1783313842.5083377,
+    "ast_hash": "7188495a6941f8fd5a6acd0ef0d7c535",
+    "semantic_hash": "7188495a6941f8fd5a6acd0ef0d7c535"
+  },
+  "authgate/authgate/entrypoints/fastapi/exception_handlers.py": {
+    "mtime": 1783267632.1985452,
+    "ast_hash": "df49864d94735bfdc166c41b832235ca",
+    "semantic_hash": "df49864d94735bfdc166c41b832235ca"
+  },
+  "authgate/authgate/entrypoints/fastapi/pydantic_models.py": {
+    "mtime": 1783267632.2010508,
+    "ast_hash": "9cca642e44a0c185aaf43e84bd381db6",
+    "semantic_hash": "9cca642e44a0c185aaf43e84bd381db6"
+  },
+  "authgate/authgate/entrypoints/fastapi/security.py": {
+    "mtime": 1783312778.5809076,
+    "ast_hash": "5c576fced7f2fddce0ae21654b9f6605",
+    "semantic_hash": "5c576fced7f2fddce0ae21654b9f6605"
+  },
+  "authgate/authgate/entrypoints/scripts/__init__.py": {
+    "mtime": 1783267632.1715086,
+    "ast_hash": "4ba1ec93daf0c804b4210fe0905e7b24",
+    "semantic_hash": "4ba1ec93daf0c804b4210fe0905e7b24"
+  },
+  "authgate/authgate/entrypoints/scripts/generate_fake_application/__init__.py": {
+    "mtime": 1783457570.0278156,
+    "ast_hash": "80992d4ceb29b0acb8ed4d8f8a2cf0a6",
+    "semantic_hash": "80992d4ceb29b0acb8ed4d8f8a2cf0a6"
+  },
+  "authgate/authgate/entrypoints/scripts/generate_fake_application/__main__.py": {
+    "mtime": 1783267632.1870306,
+    "ast_hash": "412e38c26c82b97b85e1acce9a9249d9",
+    "semantic_hash": "412e38c26c82b97b85e1acce9a9249d9"
+  },
+  "authgate/authgate/entrypoints/scripts/generate_fake_application/usernames.py": {
+    "mtime": 1783267632.1845255,
+    "ast_hash": "9560bc6cb157dcb9358be5c41e8ba5c0",
+    "semantic_hash": "9560bc6cb157dcb9358be5c41e8ba5c0"
+  },
+  "authgate/authgate/entrypoints/scripts/generate_password_hash.py": {
+    "mtime": 1783267632.1765182,
+    "ast_hash": "72e0ead647c75e411c992e6c15894dcc",
+    "semantic_hash": "72e0ead647c75e411c992e6c15894dcc"
+  },
+  "authgate/authgate/entrypoints/scripts/health_check_rq.py": {
+    "mtime": 1783267632.1690085,
+    "ast_hash": "f6974dcb779c885bcb246c24803945e1",
+    "semantic_hash": "f6974dcb779c885bcb246c24803945e1"
+  },
+  "authgate/authgate/entrypoints/scripts/import_keyauth_users.py": {
+    "mtime": 1783267632.173511,
+    "ast_hash": "4b994d32f557da65b20f556760ee2864",
+    "semantic_hash": "4b994d32f557da65b20f556760ee2864"
+  },
+  "authgate/authgate/service_layer/__init__.py": {
+    "mtime": 1783267632.3447647,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "authgate/authgate/service_layer/exceptions.py": {
+    "mtime": 1783267632.3492665,
+    "ast_hash": "e22dc64ac3f231c6bf6a24a863880bb7",
+    "semantic_hash": "e22dc64ac3f231c6bf6a24a863880bb7"
+  },
+  "authgate/authgate/service_layer/executor.py": {
+    "mtime": 1783267632.3512714,
+    "ast_hash": "609a4ad2126b6e2451dd28980b1c2e71",
+    "semantic_hash": "609a4ad2126b6e2451dd28980b1c2e71"
+  },
+  "authgate/authgate/service_layer/handlers.py": {
+    "mtime": 1783534308.0969052,
+    "ast_hash": "80c7e75e3fd68575fd4b90dabfb1f788",
+    "semantic_hash": "80c7e75e3fd68575fd4b90dabfb1f788"
+  },
+  "authgate/authgate/service_layer/interfaces.py": {
+    "mtime": 1783267632.3422568,
+    "ast_hash": "1244249645e52907ad9f75d24fe6ceea",
+    "semantic_hash": "1244249645e52907ad9f75d24fe6ceea"
+  },
+  "authgate/authgate/service_layer/repositories.py": {
+    "mtime": 1783267632.3467667,
+    "ast_hash": "3b80b00dcc0a4cd29909dd5e779c86a8",
+    "semantic_hash": "3b80b00dcc0a4cd29909dd5e779c86a8"
+  },
+  "authgate/authgate/service_layer/unit_of_work.py": {
+    "mtime": 1783267632.3592832,
+    "ast_hash": "4adadc02c80c487aefef57d3d79b1aa1",
+    "semantic_hash": "4adadc02c80c487aefef57d3d79b1aa1"
+  },
+  "authgate/authgate/service_layer/view_calculators.py": {
+    "mtime": 1783267632.3567832,
+    "ast_hash": "78b9e5297f050886d3188cb41d0be1aa",
+    "semantic_hash": "78b9e5297f050886d3188cb41d0be1aa"
+  },
+  "authgate/authgate/views/__init__.py": {
+    "mtime": 1783267632.326739,
+    "ast_hash": "f6a19afb71125e1f51865b91724718c9",
+    "semantic_hash": "f6a19afb71125e1f51865b91724718c9"
+  },
+  "authgate/authgate/views/admin.py": {
+    "mtime": 1783457444.8888574,
+    "ast_hash": "b1e8b46a72c5bbafc1f993251c35d88e",
+    "semantic_hash": "b1e8b46a72c5bbafc1f993251c35d88e"
+  },
+  "authgate/authgate/views/common.py": {
+    "mtime": 1783267632.3362546,
+    "ast_hash": "1d7eacec6fb9860c4c71bbb788bc778a",
+    "semantic_hash": "1d7eacec6fb9860c4c71bbb788bc778a"
+  },
+  "authgate/authgate/views/integration.py": {
+    "mtime": 1783267632.3332438,
+    "ast_hash": "0cecbb334cdfccb5ff3f1e25c394f07e",
+    "semantic_hash": "0cecbb334cdfccb5ff3f1e25c394f07e"
+  },
+  "authgate/authgate/views/ui_admin.py": {
+    "mtime": 1783588159.432165,
+    "ast_hash": "4e8484e73d136a9625202076b1a3c9c9",
+    "semantic_hash": "4e8484e73d136a9625202076b1a3c9c9"
+  },
+  "authgate/pyproject.toml": {
+    "mtime": 1783267631.9385767,
+    "ast_hash": "ca94cb8dd9123efd3a0796b3f4e796a2",
+    "semantic_hash": "ca94cb8dd9123efd3a0796b3f4e796a2"
+  },
+  "secure-loader-gateway/package.json": {
+    "mtime": 1783582938.0595124,
+    "ast_hash": "63be638eb2f6bd56ac7fe2a28585e4f9",
+    "semantic_hash": "63be638eb2f6bd56ac7fe2a28585e4f9"
+  },
+  "secure-loader-gateway/src/config/env.ts": {
+    "mtime": 1783654099.8883407,
+    "ast_hash": "5689eeeed3dc65f8278ed1a805d350d4",
+    "semantic_hash": "5689eeeed3dc65f8278ed1a805d350d4"
+  },
+  "secure-loader-gateway/src/index.ts": {
+    "mtime": 1783654397.5130277,
+    "ast_hash": "84850fb707b9b8efafd058a8f49653ef",
+    "semantic_hash": "84850fb707b9b8efafd058a8f49653ef"
+  },
+  "secure-loader-gateway/src/middleware/authSession.ts": {
+    "mtime": 1783654351.9614928,
+    "ast_hash": "33a8aa2b4f5b00e91cff0d07d4f3f850",
+    "semantic_hash": "33a8aa2b4f5b00e91cff0d07d4f3f850"
+  },
+  "secure-loader-gateway/src/middleware/rateLimit.ts": {
+    "mtime": 1783654172.284797,
+    "ast_hash": "acfeb541b362817c7a07fa2103f1ebd1",
+    "semantic_hash": "acfeb541b362817c7a07fa2103f1ebd1"
+  },
+  "secure-loader-gateway/src/middleware/sessionProof.ts": {
+    "mtime": 1783647917.1101482,
+    "ast_hash": "06db5a48936f3e497ca7b973837651b0",
+    "semantic_hash": "06db5a48936f3e497ca7b973837651b0"
+  },
+  "secure-loader-gateway/src/middleware/trustedClient.ts": {
+    "mtime": 1783654185.459718,
+    "ast_hash": "a32b2655a93b34074d83a152c6720cc4",
+    "semantic_hash": "a32b2655a93b34074d83a152c6720cc4"
+  },
+  "secure-loader-gateway/src/routes/admin.routes.ts": {
+    "mtime": 1783654383.6848836,
+    "ast_hash": "f7335e7cec33bbf7b4daab3a5f24fa3c",
+    "semantic_hash": "f7335e7cec33bbf7b4daab3a5f24fa3c"
+  },
+  "secure-loader-gateway/src/routes/auth.routes.ts": {
+    "mtime": 1783654285.9132605,
+    "ast_hash": "0073049473c454f1601411953903b836",
+    "semantic_hash": "0073049473c454f1601411953903b836"
+  },
+  "secure-loader-gateway/src/routes/loader.routes.ts": {
+    "mtime": 1783650588.2746012,
+    "ast_hash": "2a78f33c1b775e304d6d4532987921b7",
+    "semantic_hash": "2a78f33c1b775e304d6d4532987921b7"
+  },
+  "secure-loader-gateway/src/routes/protected.routes.ts": {
+    "mtime": 1783654363.585123,
+    "ast_hash": "d854d6a8e78721616f7bcde7c1d7e3b9",
+    "semantic_hash": "d854d6a8e78721616f7bcde7c1d7e3b9"
+  },
+  "secure-loader-gateway/src/services/loaderStatus.service.ts": {
+    "mtime": 1783654201.232752,
+    "ast_hash": "73105604985bdaa9017275f479c67392",
+    "semantic_hash": "73105604985bdaa9017275f479c67392"
+  },
+  "secure-loader-gateway/src/services/rageauth.service.ts": {
+    "mtime": 1783587577.2075322,
+    "ast_hash": "91f47a0aee253c1c990a60d5a557fda9",
+    "semantic_hash": "91f47a0aee253c1c990a60d5a557fda9"
+  },
+  "secure-loader-gateway/src/services/securityEvent.service.ts": {
+    "mtime": 1783654148.4188118,
+    "ast_hash": "fe127922598132a016dc8703770b6540",
+    "semantic_hash": "fe127922598132a016dc8703770b6540"
+  },
+  "secure-loader-gateway/src/services/session.service.ts": {
+    "mtime": 1783652680.0907247,
+    "ast_hash": "80eb5d38f1209d90d2d7e2bf8b6688cd",
+    "semantic_hash": "80eb5d38f1209d90d2d7e2bf8b6688cd"
+  },
+  "secure-loader-gateway/src/types/loaderStatus.ts": {
+    "mtime": 1783650536.2447977,
+    "ast_hash": "88c9a183ae9bc40358dde010528e6f80",
+    "semantic_hash": "88c9a183ae9bc40358dde010528e6f80"
+  },
+  "secure-loader-gateway/src/types/securityEvent.ts": {
+    "mtime": 1783654112.1389737,
+    "ast_hash": "3ce3ceb6f969659ac90d8b1e75438aee",
+    "semantic_hash": "3ce3ceb6f969659ac90d8b1e75438aee"
+  },
+  "secure-loader-gateway/src/types/session.ts": {
+    "mtime": 1783647867.1192484,
+    "ast_hash": "87bb65d8926c70e4d964e92b1c1f862a",
+    "semantic_hash": "87bb65d8926c70e4d964e92b1c1f862a"
+  },
+  "secure-loader-gateway/src/utils/crypto.ts": {
+    "mtime": 1783581264.1890862,
+    "ast_hash": "43ba47bb8dd7c5c0959497193665ddea",
+    "semantic_hash": "43ba47bb8dd7c5c0959497193665ddea"
+  },
+  "secure-loader-gateway/src/utils/errors.ts": {
+    "mtime": 1783651855.5775192,
+    "ast_hash": "376bab315006a169c54ec3d60426de5d",
+    "semantic_hash": "376bab315006a169c54ec3d60426de5d"
+  },
+  "secure-loader-gateway/src/utils/secureEnvelope.ts": {
+    "mtime": 1783652710.7421892,
+    "ast_hash": "da246dd2a48a09d2beb265ddf4be7cfc",
+    "semantic_hash": "da246dd2a48a09d2beb265ddf4be7cfc"
+  },
+  "secure-loader-gateway/src/validators/auth.validators.ts": {
+    "mtime": 1783650544.6345744,
+    "ast_hash": "8c20a47d8c81fca2bdfd3861f5e8d467",
+    "semantic_hash": "8c20a47d8c81fca2bdfd3861f5e8d467"
+  },
+  "secure-loader-gateway/tsconfig.json": {
+    "mtime": 1783581264.1860867,
+    "ast_hash": "c4e76f79e32b97311947fdb2c82f68ae",
+    "semantic_hash": "c4e76f79e32b97311947fdb2c82f68ae"
+  }
+}

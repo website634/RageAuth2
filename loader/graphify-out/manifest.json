@@ -1,0 +1,107 @@
+{
+  "gateway-test-loader/Program.cs": {
+    "mtime": 1783584639.9193664,
+    "ast_hash": "aa3ed6e1f857daa9a7fcfa75892a9465",
+    "semantic_hash": "aa3ed6e1f857daa9a7fcfa75892a9465"
+  },
+  "gateway-test-loader/RageAuth.GatewayTestLoader.csproj": {
+    "mtime": 1783584639.9183655,
+    "ast_hash": "8cd69eb6795d60e1d4a0fe050dafcd77",
+    "semantic_hash": "8cd69eb6795d60e1d4a0fe050dafcd77"
+  },
+  "rageauth-loader-gateway-sdk/example.cpp": {
+    "mtime": 1783648049.2629614,
+    "ast_hash": "5e3c65b0bc39fe46a9088cb7a6b7d8a9",
+    "semantic_hash": "5e3c65b0bc39fe46a9088cb7a6b7d8a9"
+  },
+  "rageauth-loader-gateway-sdk/rageauth_loader_gateway.hpp": {
+    "mtime": 1783654576.243317,
+    "ast_hash": "7ec409a3787d2beffb35283f7502f571",
+    "semantic_hash": "7ec409a3787d2beffb35283f7502f571"
+  },
+  "rageauth-sdk-loader/main.cpp": {
+    "mtime": 1783650873.5157812,
+    "ast_hash": "6959ab196bf693900ada999b5fe4f9ab",
+    "semantic_hash": "6959ab196bf693900ada999b5fe4f9ab"
+  },
+  "rageauth-sdk-loader/third_party/curl/curl.h": {
+    "mtime": 1783588970.0777073,
+    "ast_hash": "f0717ffa0f96ed392bdbe76eec0f4e75",
+    "semantic_hash": "f0717ffa0f96ed392bdbe76eec0f4e75"
+  },
+  "rageauth-sdk-loader/third_party/nlohmann/json.hpp": {
+    "mtime": 1783588988.994202,
+    "ast_hash": "da34de143758ede396ba9ad3907e75c5",
+    "semantic_hash": "da34de143758ede396ba9ad3907e75c5"
+  },
+  "secure-loader-cpp-example/main.cpp": {
+    "mtime": 1783581282.0650904,
+    "ast_hash": "954d262b9dba03a892a42aaa8558f3fc",
+    "semantic_hash": "954d262b9dba03a892a42aaa8558f3fc"
+  },
+  "secure-loader-dotnet/CertificatePinning.cs": {
+    "mtime": 1783272262.678236,
+    "ast_hash": "6766c0e23794e38dbf7644a7df11a69a",
+    "semantic_hash": "6766c0e23794e38dbf7644a7df11a69a"
+  },
+  "secure-loader-dotnet/CliOptions.cs": {
+    "mtime": 1783272911.4605384,
+    "ast_hash": "5debb59205ee22e6c6841d775137ec9b",
+    "semantic_hash": "5debb59205ee22e6c6841d775137ec9b"
+  },
+  "secure-loader-dotnet/Exceptions.cs": {
+    "mtime": 1783272389.840132,
+    "ast_hash": "2bca167b6e4869d30d6c399eb5ff16ae",
+    "semantic_hash": "2bca167b6e4869d30d6c399eb5ff16ae"
+  },
+  "secure-loader-dotnet/HardwareFingerprint.cs": {
+    "mtime": 1783272352.065245,
+    "ast_hash": "827fc5593ad6b599d9bfce039cc863b1",
+    "semantic_hash": "827fc5593ad6b599d9bfce039cc863b1"
+  },
+  "secure-loader-dotnet/LoaderConfig.cs": {
+    "mtime": 1783277424.6863546,
+    "ast_hash": "f971cef1416f49ea280ff6aec4941d5a",
+    "semantic_hash": "f971cef1416f49ea280ff6aec4941d5a"
+  },
+  "secure-loader-dotnet/Models.cs": {
+    "mtime": 1783272352.065245,
+    "ast_hash": "5b13d9394022343c69d8b2deb6cb20bd",
+    "semantic_hash": "5b13d9394022343c69d8b2deb6cb20bd"
+  },
+  "secure-loader-dotnet/Program.cs": {
+    "mtime": 1783277388.3474224,
+    "ast_hash": "e135c4160a28c288f924e596e19087a1",
+    "semantic_hash": "e135c4160a28c288f924e596e19087a1"
+  },
+  "secure-loader-dotnet/ProtectedSessionStore.cs": {
+    "mtime": 1783277388.3464234,
+    "ast_hash": "83f89b551b3d3703a5f700c90663745b",
+    "semantic_hash": "83f89b551b3d3703a5f700c90663745b"
+  },
+  "secure-loader-dotnet/RageAuth.SecureLoader.csproj": {
+    "mtime": 1783272407.4545178,
+    "ast_hash": "6275a13c34c97e876e8a53379f4e87b1",
+    "semantic_hash": "6275a13c34c97e876e8a53379f4e87b1"
+  },
+  "secure-loader-dotnet/RageAuthClient.cs": {
+    "mtime": 1783277388.3434124,
+    "ast_hash": "6c9c527d70239f9b5e275af021b0fa2f",
+    "semantic_hash": "6c9c527d70239f9b5e275af021b0fa2f"
+  },
+  "secure-loader-dotnet/SecureHttpSigner.cs": {
+    "mtime": 1783277388.3459194,
+    "ast_hash": "26b5bb1363885e9f97501886f5720f1e",
+    "semantic_hash": "26b5bb1363885e9f97501886f5720f1e"
+  },
+  "secure-loader-dotnet/TargetLauncher.cs": {
+    "mtime": 1783277424.6868577,
+    "ast_hash": "8bb85ddda73320228e46dc8174b63f6b",
+    "semantic_hash": "8bb85ddda73320228e46dc8174b63f6b"
+  },
+  "secure-loader-dotnet/secure-loader.example.json": {
+    "mtime": 1783277388.3474224,
+    "ast_hash": "d37de71d5e84606b7f83e59b79860486",
+    "semantic_hash": "d37de71d5e84606b7f83e59b79860486"
+  }
+}
