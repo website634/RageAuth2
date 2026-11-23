@@ -1,0 +1,18 @@
+from . import (
+    admin_settings,
+    analytics,
+    application,
+    ban,
+    discord_bot,
+    file,
+    license,
+    license_type,
+    monitoring,
+    onboarding,
+    platform,
+    reseller,
+    tasks,
+    user,
+    variable,
+    v2_control,
+)

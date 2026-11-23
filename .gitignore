@@ -1,0 +1,25 @@
+# Local build and dependency output
+build/
+**/node_modules/
+**/.next/
+gateway/dist/
+graphify-out/
+**/.deploy-artifacts/
+**/backups/
+**/secrets/
+
+# Local caches and test output
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+*.pyo
+*.log
+
+# Local environment and secret material
+.env
+.env.*
+!.env.example
+!*.env.example
+deploy/*.env
+deploy/*.key
+deploy/*.pem

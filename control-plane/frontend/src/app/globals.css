@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.sidebar-transition {
+  transition: margin-left 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+
+.sidebar-backdrop-transition {
+  transition:
+    opacity 0.3s cubic-bezier(1, 0.5, 0.8, 1),
+    visibility 0.3s;
+}
+
+.auth-wrapper-loading-screen-transition {
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s;
+}
+
+@layer base {
+  :root {
+    --primary-color: 138 44 255;
+    --primary-color-focus: 111 0 232;
+    --rage-bg: 248 246 255;
+    --rage-surface: 255 255 255;
+    --rage-elevated: 251 249 255;
+    --rage-border: 221 210 255;
+    --rage-foreground: 24 17 36;
+    --rage-muted: 105 89 128;
+    color-scheme: light;
+  }
+
+  .dark {
+    --primary-color: 168 85 247;
+    --primary-color-focus: 192 132 252;
+    --rage-bg: 7 5 13;
+    --rage-surface: 18 14 28;
+    --rage-elevated: 28 19 43;
+    --rage-border: 59 42 84;
+    --rage-foreground: 246 241 255;
+    --rage-muted: 190 177 211;
+    color-scheme: dark;
+  }
+
+  body {
+    background: rgb(var(--rage-bg));
+  }
+
+  ::selection {
+    background: rgb(var(--primary-color) / 0.22);
+  }
+}
+
+@layer components {
+  /* Centered, branded frame for the authentication screens. */
+  .auth-shell {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 1.5rem;
+  }
+
+  .auth-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(
+        58rem 34rem at 50% -12%,
+        rgb(var(--primary-color) / 0.2),
+        transparent 62%
+      ),
+      radial-gradient(
+        38rem 26rem at 88% 118%,
+        rgb(var(--primary-color) / 0.12),
+        transparent 58%
+      );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .auth-card {
+      animation: auth-card-rise 0.4s ease-out both;
+    }
+  }
+
+  @keyframes auth-card-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

@@ -1,0 +1,221 @@
+name: rageauth-v2-production
+
+x-gateway-common: &gateway-common
+  image: ${V2_GATEWAY_IMAGE:?V2_GATEWAY_IMAGE must be an immutable image digest}
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  user: "10001:10001"
+  env_file:
+    - ${V2_GATEWAY_ENV_FILE:-./config/gateway.env}
+  volumes:
+    - type: bind
+      source: ${V2_SECRET_ROOT:?V2_SECRET_ROOT is required}
+      target: /run/rageauth-secrets
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${V2_ARTIFACT_ROOT:?V2_ARTIFACT_ROOT is required}
+      target: /opt/rageauth-v2/artifacts
+      read_only: true
+      bind:
+        create_host_path: false
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m,noexec,nosuid,nodev,mode=1770,uid=10001,gid=10001
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  mem_limit: 768m
+  cpus: 1.5
+  ulimits:
+    nofile:
+      soft: 4096
+      hard: 4096
+    nproc: 256
+  stop_grace_period: 20s
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+      ]
+    interval: 15s
+    timeout: 5s
+    retries: 4
+    start_period: 20s
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+  networks:
+    v2-edge:
+    v2-core:
+    v2-egress:
+
+x-core-adapter-common: &core-adapter-common
+  image: ${V2_GATEWAY_IMAGE:?V2_GATEWAY_IMAGE must be an immutable image digest}
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  user: "10001:10001"
+  command: ["node", "dist/coreAdapter/index.js"]
+  env_file:
+    - ${V2_CORE_ADAPTER_ENV_FILE:-./config/core-adapter.env}
+  volumes:
+    - type: bind
+      source: ${V2_CORE_ADAPTER_SECRET_ROOT:?V2_CORE_ADAPTER_SECRET_ROOT is required}
+      target: /run/rageauth-core-adapter-secrets
+      read_only: true
+      bind:
+        create_host_path: false
+  read_only: true
+  tmpfs:
+    - /tmp:size=8m,noexec,nosuid,nodev,mode=1770,uid=10001,gid=10001
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 128
+  mem_limit: 384m
+  cpus: 1.0
+  ulimits:
+    nofile:
+      soft: 2048
+      hard: 2048
+    nproc: 128
+  stop_grace_period: 15s
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3101/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+      ]
+    interval: 15s
+    timeout: 5s
+    retries: 4
+    start_period: 15s
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+  networks:
+    v2-core:
+    v2-egress:
+
+services:
+  gateway-a:
+    <<: *gateway-common
+    container_name: rageauth-v2-production-gateway-a
+    environment:
+      LOG_MONITOR_SERVICE_NAME: rageauth-v2-production-gateway-a
+      SECURITY_AUDIT_LOG_PATH: /var/log/rageauth-v2/security-audit.log
+      RAGEAUTH_BASE_URL: https://core-adapter-a:3100/api/integration/
+      RAGEAUTH_HEALTH_URL: https://core-adapter-a:3100/health/ready
+      RAGEAUTH_TLS_SPKI_SHA256_B64: ${V2_CORE_ADAPTER_TLS_SPKI_SHA256_B64:?Primary adapter TLS pin is required}
+      RAGEAUTH_TLS_BACKUP_SPKI_SHA256_B64: ${V2_CORE_ADAPTER_TLS_BACKUP_SPKI_SHA256_B64:?Backup adapter TLS pin is required}
+    volumes:
+      - type: bind
+        source: ${V2_SECRET_ROOT:?V2_SECRET_ROOT is required}
+        target: /run/rageauth-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_ARTIFACT_ROOT:?V2_ARTIFACT_ROOT is required}
+        target: /opt/rageauth-v2/artifacts
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_AUDIT_A_ROOT:?V2_AUDIT_A_ROOT is required}
+        target: /var/log/rageauth-v2
+        bind:
+          create_host_path: false
+    networks:
+      v2-edge:
+        ipv4_address: 172.31.240.10
+      v2-core:
+        ipv4_address: 172.31.242.10
+      v2-egress:
+        ipv4_address: 172.31.241.10
+    depends_on:
+      core-adapter-a:
+        condition: service_healthy
+
+  gateway-b:
+    <<: *gateway-common
+    container_name: rageauth-v2-production-gateway-b
+    environment:
+      LOG_MONITOR_SERVICE_NAME: rageauth-v2-production-gateway-b
+      SECURITY_AUDIT_LOG_PATH: /var/log/rageauth-v2/security-audit.log
+      RAGEAUTH_BASE_URL: https://core-adapter-b:3100/api/integration/
+      RAGEAUTH_HEALTH_URL: https://core-adapter-b:3100/health/ready
+      RAGEAUTH_TLS_SPKI_SHA256_B64: ${V2_CORE_ADAPTER_TLS_SPKI_SHA256_B64:?Primary adapter TLS pin is required}
+      RAGEAUTH_TLS_BACKUP_SPKI_SHA256_B64: ${V2_CORE_ADAPTER_TLS_BACKUP_SPKI_SHA256_B64:?Backup adapter TLS pin is required}
+    volumes:
+      - type: bind
+        source: ${V2_SECRET_ROOT:?V2_SECRET_ROOT is required}
+        target: /run/rageauth-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_ARTIFACT_ROOT:?V2_ARTIFACT_ROOT is required}
+        target: /opt/rageauth-v2/artifacts
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_AUDIT_B_ROOT:?V2_AUDIT_B_ROOT is required}
+        target: /var/log/rageauth-v2
+        bind:
+          create_host_path: false
+    networks:
+      v2-edge:
+        ipv4_address: 172.31.240.11
+      v2-core:
+        ipv4_address: 172.31.242.11
+      v2-egress:
+        ipv4_address: 172.31.241.11
+    depends_on:
+      core-adapter-b:
+        condition: service_healthy
+
+  core-adapter-a:
+    <<: *core-adapter-common
+    container_name: rageauth-v2-production-core-adapter-a
+    networks:
+      v2-core:
+        ipv4_address: 172.31.242.12
+      v2-egress:
+        ipv4_address: 172.31.241.12
+
+  core-adapter-b:
+    <<: *core-adapter-common
+    container_name: rageauth-v2-production-core-adapter-b
+    networks:
+      v2-core:
+        ipv4_address: 172.31.242.13
+      v2-egress:
+        ipv4_address: 172.31.241.13
+
+networks:
+  v2-edge:
+    external: true
+    name: ${V2_EDGE_NETWORK:-rageauth-v2-production-edge}
+  v2-egress:
+    external: true
+    name: ${V2_EGRESS_NETWORK:-rageauth-v2-production-egress}
+  v2-core:
+    external: true
+    name: ${V2_CORE_NETWORK:-rageauth-v2-production-core}

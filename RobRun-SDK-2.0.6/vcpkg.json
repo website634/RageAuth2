@@ -1,0 +1,16 @@
+{
+  "name": "rageauth-cpp-sdk-v2",
+  "version-string": "2.0.6-robrun.20261121",
+  "builtin-baseline": "357b1a6f8343064ca982a20771e420fcecfe7efc",
+  "dependencies": [
+    {
+      "name": "curl",
+      "default-features": false,
+      "features": [
+        "ssl"
+      ]
+    },
+    "libsodium",
+    "nlohmann-json"
+  ]
+}

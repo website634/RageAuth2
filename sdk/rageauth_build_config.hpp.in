@@ -1,0 +1,17 @@
+#pragma once
+
+#define RAGEAUTH_V2_GATEWAY_URL R"rageauth_config(@RAGEAUTH_V2_GATEWAY_URL@)rageauth_config"
+#define RAGEAUTH_V2_APPLICATION_ID R"rageauth_config(@RAGEAUTH_V2_APPLICATION_ID@)rageauth_config"
+#define RAGEAUTH_V2_LOADER_VERSION R"rageauth_config(@RAGEAUTH_V2_LOADER_VERSION@)rageauth_config"
+#define RAGEAUTH_V2_ARTIFACT_ID R"rageauth_config(@RAGEAUTH_V2_ARTIFACT_ID@)rageauth_config"
+#define RAGEAUTH_V2_FILE_ID R"rageauth_config(@RAGEAUTH_V2_FILE_ID@)rageauth_config"
+#define RAGEAUTH_V2_SIGNING_KEY_ID R"rageauth_config(@RAGEAUTH_V2_SIGNING_KEY_ID@)rageauth_config"
+#define RAGEAUTH_V2_SERVER_PUBLIC_KEY R"rageauth_config(@RAGEAUTH_V2_SERVER_PUBLIC_KEY@)rageauth_config"
+#define RAGEAUTH_V2_SECONDARY_SIGNING_KEY_ID R"rageauth_config(@RAGEAUTH_V2_SECONDARY_SIGNING_KEY_ID@)rageauth_config"
+#define RAGEAUTH_V2_SECONDARY_SERVER_PUBLIC_KEY R"rageauth_config(@RAGEAUTH_V2_SECONDARY_SERVER_PUBLIC_KEY@)rageauth_config"
+#define RAGEAUTH_V2_TLS_SPKI_PIN R"rageauth_config(@RAGEAUTH_V2_TLS_SPKI_PIN@)rageauth_config"
+#define RAGEAUTH_V2_TLS_CA_PEM R"rageauth_config(@RAGEAUTH_V2_TLS_CA_PEM@)rageauth_config"
+#define RAGEAUTH_HARDWARE_INVENTORY_CONSENT_VERSION R"rageauth_config(@RAGEAUTH_HARDWARE_INVENTORY_CONSENT_VERSION@)rageauth_config"
+#cmakedefine01 RAGEAUTH_ENABLE_HARDWARE_INVENTORY
+#cmakedefine01 RAGEAUTH_ENABLE_EXTENDED_DEVICE_TELEMETRY
+#cmakedefine01 RAGEAUTH_ENABLE_USER_CONFIRMED_MAINTENANCE_RESTART

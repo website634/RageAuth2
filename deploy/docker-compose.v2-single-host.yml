@@ -1,0 +1,486 @@
+name: rageauth-v2-single-host
+
+x-application-common: &application-common
+  image: ${V2_GATEWAY_IMAGE:?V2_GATEWAY_IMAGE must be an immutable image digest}
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  user: "10001:10001"
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  stop_grace_period: 20s
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+x-gateway-common: &gateway-common
+  <<: *application-common
+  env_file:
+    - ${V2_GATEWAY_ENV_FILE:?V2_GATEWAY_ENV_FILE is required}
+  volumes:
+    - type: bind
+      source: ${V2_GATEWAY_SECRET_ROOT:?V2_GATEWAY_SECRET_ROOT is required}
+      target: /run/rageauth-secrets
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${V2_ARTIFACT_ROOT:?V2_ARTIFACT_ROOT is required}
+      target: /opt/rageauth-v2/artifacts
+      read_only: true
+      bind:
+        create_host_path: false
+  tmpfs:
+    - /tmp:size=16m,noexec,nosuid,nodev,mode=1770,uid=10001,gid=10001
+  pids_limit: 192
+  mem_limit: 384m
+  cpus: 1.0
+  ulimits:
+    nofile:
+      soft: 4096
+      hard: 4096
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+      ]
+    interval: 15s
+    timeout: 5s
+    retries: 4
+    start_period: 30s
+
+x-core-adapter-common: &core-adapter-common
+  <<: *application-common
+  command: ["node", "dist/coreAdapter/index.js"]
+  env_file:
+    - ${V2_CORE_ADAPTER_ENV_FILE:?V2_CORE_ADAPTER_ENV_FILE is required}
+  volumes:
+    - type: bind
+      source: ${V2_CORE_ADAPTER_SECRET_ROOT:?V2_CORE_ADAPTER_SECRET_ROOT is required}
+      target: /run/rageauth-core-adapter-secrets
+      read_only: true
+      bind:
+        create_host_path: false
+  tmpfs:
+    - /tmp:size=8m,noexec,nosuid,nodev,mode=1770,uid=10001,gid=10001
+  pids_limit: 96
+  mem_limit: 192m
+  cpus: 0.75
+  ulimits:
+    nofile:
+      soft: 2048
+      hard: 2048
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3101/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+      ]
+    interval: 15s
+    timeout: 5s
+    retries: 4
+    start_period: 20s
+
+x-trust-common: &trust-common
+  <<: *application-common
+  command: ["node", "dist/singleHostTrust/index.js"]
+  tmpfs:
+    - /tmp:size=8m,noexec,nosuid,nodev,mode=1770,uid=10001,gid=10001
+  pids_limit: 64
+  mem_limit: 128m
+  cpus: 0.5
+  ulimits:
+    nofile:
+      soft: 1024
+      hard: 1024
+
+services:
+  edge-v2:
+    image: ${V2_EDGE_IMAGE:?V2_EDGE_IMAGE must be an immutable image digest}
+    pull_policy: never
+    container_name: rageauth-v2-single-host-edge
+    restart: unless-stopped
+    init: true
+    user: "101:101"
+    command: ["nginx", "-g", "daemon off;"]
+    ports:
+      - ${V2_PUBLIC_TLS_BIND:-0.0.0.0:8443}:8443
+    volumes:
+      - type: bind
+        source: ${V2_EDGE_CONFIG_FILE:?V2_EDGE_CONFIG_FILE is required}
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_EDGE_SECRET_ROOT:?V2_EDGE_SECRET_ROOT is required}
+        target: /run/rageauth-edge-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid,nodev,mode=1770,uid=101,gid=101
+      - /var/cache/nginx:size=8m,noexec,nosuid,nodev,mode=0750,uid=101,gid=101
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 48
+    mem_limit: 96m
+    cpus: 0.5
+    ulimits:
+      nofile:
+        soft: 2048
+        hard: 2048
+    stop_grace_period: 20s
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -T 3 --no-check-certificate -O /dev/null https://127.0.0.1:8443/v2-loader-gateway/health/ready",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+    networks:
+      v2-edge:
+        ipv4_address: 172.31.244.3
+    depends_on:
+      gateway-a:
+        condition: service_healthy
+      gateway-b:
+        condition: service_healthy
+
+  v1-core-bridge:
+    image: ${V2_EDGE_IMAGE:?V2_EDGE_IMAGE must be an immutable image digest}
+    pull_policy: never
+    container_name: rageauth-v2-single-host-v1-core-bridge
+    restart: unless-stopped
+    init: true
+    user: "101:101"
+    command: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - type: bind
+        source: ${V2_V1_BRIDGE_CONFIG_FILE:?V2_V1_BRIDGE_CONFIG_FILE is required}
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_V1_BRIDGE_SECRET_ROOT:?V2_V1_BRIDGE_SECRET_ROOT is required}
+        target: /run/rageauth-v1-bridge-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:size=4m,noexec,nosuid,nodev,mode=1770,uid=101,gid=101
+      - /var/cache/nginx:size=4m,noexec,nosuid,nodev,mode=0750,uid=101,gid=101
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 32
+    mem_limit: 64m
+    cpus: 0.25
+    ulimits:
+      nofile:
+        soft: 1024
+        hard: 1024
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -T 3 --no-check-certificate -O /dev/null https://127.0.0.1:3240/api/health",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"
+    networks:
+      v2-egress:
+        ipv4_address: 172.31.248.3
+      v1-core: {}
+
+  redis-v2:
+    image: ${V2_REDIS_IMAGE:?V2_REDIS_IMAGE must be an immutable image digest}
+    pull_policy: never
+    container_name: rageauth-v2-single-host-redis
+    restart: unless-stopped
+    init: true
+    user: "999:999"
+    command: ["redis-server", "/run/rageauth-redis/redis.conf"]
+    volumes:
+      - type: bind
+        source: ${V2_REDIS_CONFIG_ROOT:?V2_REDIS_CONFIG_ROOT is required}
+        target: /run/rageauth-redis
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_REDIS_DATA_ROOT:?V2_REDIS_DATA_ROOT is required}
+        target: /data
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid,nodev,mode=1770,uid=999,gid=999
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
+    mem_limit: 256m
+    cpus: 0.75
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 4096
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "REDISCLI_AUTH=$$(cat /run/rageauth-redis/health-password) redis-cli --no-auth-warning --tls --cacert /run/rageauth-redis/ca.pem --user health -h redis-v2 ping | grep -qx PONG",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"
+    networks:
+      v2-state:
+        ipv4_address: 172.31.247.2
+
+  signer-v2:
+    <<: *trust-common
+    container_name: rageauth-v2-single-host-signer
+    env_file:
+      - ${V2_SIGNER_ENV_FILE:?V2_SIGNER_ENV_FILE is required}
+    volumes:
+      - type: bind
+        source: ${V2_SIGNER_SECRET_ROOT:?V2_SIGNER_SECRET_ROOT is required}
+        target: /run/rageauth-signer-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3201/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+    networks:
+      v2-trust:
+        ipv4_address: 172.31.246.12
+      v2-state:
+        ipv4_address: 172.31.247.14
+    depends_on:
+      redis-v2:
+        condition: service_healthy
+
+  audit-v2:
+    <<: *trust-common
+    container_name: rageauth-v2-single-host-audit
+    env_file:
+      - ${V2_AUDIT_ENV_FILE:?V2_AUDIT_ENV_FILE is required}
+    volumes:
+      - type: bind
+        source: ${V2_AUDIT_SECRET_ROOT:?V2_AUDIT_SECRET_ROOT is required}
+        target: /run/rageauth-audit-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_REMOTE_AUDIT_ROOT:?V2_REMOTE_AUDIT_ROOT is required}
+        target: /var/lib/rageauth-v2-audit
+        bind:
+          create_host_path: false
+    mem_limit: 192m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3211/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+    networks:
+      v2-trust:
+        ipv4_address: 172.31.246.13
+      v2-state:
+        ipv4_address: 172.31.247.9
+    depends_on:
+      redis-v2:
+        condition: service_healthy
+
+  core-adapter-a:
+    <<: *core-adapter-common
+    container_name: rageauth-v2-single-host-core-adapter-a
+    networks:
+      v2-core:
+        ipv4_address: 172.31.245.12
+      v2-state:
+        ipv4_address: 172.31.247.12
+      v2-egress:
+        ipv4_address: 172.31.248.12
+    depends_on:
+      redis-v2:
+        condition: service_healthy
+
+  core-adapter-b:
+    <<: *core-adapter-common
+    container_name: rageauth-v2-single-host-core-adapter-b
+    networks:
+      v2-core:
+        ipv4_address: 172.31.245.13
+      v2-state:
+        ipv4_address: 172.31.247.13
+      v2-egress:
+        ipv4_address: 172.31.248.13
+    depends_on:
+      redis-v2:
+        condition: service_healthy
+
+  gateway-a:
+    <<: *gateway-common
+    container_name: rageauth-v2-single-host-gateway-a
+    environment:
+      LOG_MONITOR_SERVICE_NAME: rageauth-v2-single-host-gateway-a
+      SECURITY_AUDIT_LOG_PATH: /var/log/rageauth-v2/security-audit.log
+      RAGEAUTH_BASE_URL: https://core-adapter-a:3100/api/integration/
+      RAGEAUTH_HEALTH_URL: https://core-adapter-a:3100/health/ready
+    volumes:
+      - type: bind
+        source: ${V2_GATEWAY_SECRET_ROOT:?V2_GATEWAY_SECRET_ROOT is required}
+        target: /run/rageauth-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_ARTIFACT_ROOT:?V2_ARTIFACT_ROOT is required}
+        target: /opt/rageauth-v2/artifacts
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_LOCAL_AUDIT_A_ROOT:?V2_LOCAL_AUDIT_A_ROOT is required}
+        target: /var/log/rageauth-v2
+        bind:
+          create_host_path: false
+    networks:
+      v2-edge:
+        ipv4_address: 172.31.244.10
+      v2-core:
+        ipv4_address: 172.31.245.10
+      v2-trust:
+        ipv4_address: 172.31.246.10
+      v2-state:
+        ipv4_address: 172.31.247.10
+    depends_on:
+      core-adapter-a:
+        condition: service_healthy
+      signer-v2:
+        condition: service_healthy
+      audit-v2:
+        condition: service_healthy
+
+  gateway-b:
+    <<: *gateway-common
+    container_name: rageauth-v2-single-host-gateway-b
+    environment:
+      LOG_MONITOR_SERVICE_NAME: rageauth-v2-single-host-gateway-b
+      SECURITY_AUDIT_LOG_PATH: /var/log/rageauth-v2/security-audit.log
+      RAGEAUTH_BASE_URL: https://core-adapter-b:3100/api/integration/
+      RAGEAUTH_HEALTH_URL: https://core-adapter-b:3100/health/ready
+    volumes:
+      - type: bind
+        source: ${V2_GATEWAY_SECRET_ROOT:?V2_GATEWAY_SECRET_ROOT is required}
+        target: /run/rageauth-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_ARTIFACT_ROOT:?V2_ARTIFACT_ROOT is required}
+        target: /opt/rageauth-v2/artifacts
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V2_LOCAL_AUDIT_B_ROOT:?V2_LOCAL_AUDIT_B_ROOT is required}
+        target: /var/log/rageauth-v2
+        bind:
+          create_host_path: false
+    networks:
+      v2-edge:
+        ipv4_address: 172.31.244.11
+      v2-core:
+        ipv4_address: 172.31.245.11
+      v2-trust:
+        ipv4_address: 172.31.246.11
+      v2-state:
+        ipv4_address: 172.31.247.11
+    depends_on:
+      core-adapter-b:
+        condition: service_healthy
+      signer-v2:
+        condition: service_healthy
+      audit-v2:
+        condition: service_healthy
+
+networks:
+  v2-edge:
+    external: true
+    name: ${V2_EDGE_NETWORK:-rageauth-v2-single-host-edge}
+  v2-core:
+    external: true
+    name: ${V2_CORE_NETWORK:-rageauth-v2-single-host-core}
+  v2-trust:
+    external: true
+    name: ${V2_TRUST_NETWORK:-rageauth-v2-single-host-trust}
+  v2-state:
+    external: true
+    name: ${V2_STATE_NETWORK:-rageauth-v2-single-host-state}
+  v2-egress:
+    external: true
+    name: ${V2_EGRESS_NETWORK:-rageauth-v2-single-host-egress}
+  v1-core:
+    external: true
+    name: ${V1_CORE_NETWORK:?V1_CORE_NETWORK is required}

@@ -1,0 +1,19 @@
+FROM redis:8.2.11-alpine@sha256:da23c2478319ceb4903857d77a2fd7aa5137d9e9d4c8165dafbacedac6403e95 AS redis
+FROM node:22.23.1-alpine3.24@sha256:16e22a550f3863206a3f701448c45f7912c6896a62de43add43bb9c86130c3e2
+
+WORKDIR /app
+COPY --from=redis /usr/local/bin/redis-server /usr/local/bin/redis-server
+RUN redis-server --version | grep -E '^Redis server v=8\.2\.11( |$)'
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack enable \
+    && corepack prepare pnpm@11.9.0 --activate \
+    && pnpm install --frozen-lockfile --ignore-scripts
+COPY tsconfig.json ./
+COPY src ./src
+COPY tests ./tests
+RUN pnpm run build
+
+ENV NODE_ENV=test \
+    RAGEAUTH_TEST_REDIS_SERVER=/usr/local/bin/redis-server
+USER node
+CMD ["node", "--test", "--test-concurrency=1", "tests/real-redis-integration.test.mjs", "tests/presence-store-integration.test.mjs"]
